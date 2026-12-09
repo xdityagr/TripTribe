@@ -14,7 +14,7 @@ from PIL import Image, ImageOps
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from .catalog import CITIES, PLACES
+from .catalog import CITIES, PLACES, HOME_CITIES, HOLIDAYS, LONG_WEEKENDS, CITY_INFO
 from .engine import generate, proposal, balances, MODES, schedule, origin, leg, hop, best_insertion, replan
 from .assistant import classify
 
@@ -52,7 +52,10 @@ with db() as con:
     CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY, owner TEXT, body TEXT);
     CREATE TABLE IF NOT EXISTS stories(id TEXT PRIMARY KEY, trip TEXT UNIQUE, body TEXT);
     CREATE TABLE IF NOT EXISTS blocks(user TEXT, target TEXT, PRIMARY KEY(user,target));
+    CREATE TABLE IF NOT EXISTS prefs(user TEXT PRIMARY KEY, body TEXT);
     """)
+PACES=["Relaxed","Balanced","Packed"]
+INTERESTS=["Food","History","Heritage","Craft","Shopping","Nature"]
 @app.middleware("http")
 async def session(request:Request,call_next):
     token=request.cookies.get("tt_session")
@@ -101,11 +104,36 @@ def home(r:Request):
         for row in c.execute("select t.* from trips t join access a on a.trip=t.id where a.user=? order by t.rowid desc",(user,)):
             t=json.loads(row["body"])
             trips.append({k:t[k] for k in ("id","title","city","date","duration")})
-        return dict(cities=CITIES,places=PLACES,trips=trips,name=profile["name"],dna=json.loads(profile["dna"]),modes=list(MODES))
+        mine=prefs(c,user)
+        return dict(cities=CITIES,places=PLACES,trips=trips,name=profile["name"],dna=json.loads(profile["dna"]),modes=list(MODES),
+            home=mine.get("home"),style=mine.get("style"),home_cities=HOME_CITIES,holidays=HOLIDAYS,
+            long_weekends=LONG_WEEKENDS,city_info=CITY_INFO)
+# Home city and travel style live apart from profiles.dna, which the learn action overwrites.
+def prefs(c,user):
+    row=c.execute("select body from prefs where user=?",(user,)).fetchone()
+    return json.loads(row[0]) if row else {}
+def travel_style(style):
+    if not isinstance(style,dict): fail("Choose a travel style.")
+    pace=style.get("pace")
+    tags=style.get("interests")
+    if pace not in PACES: fail("Choose a pace: Relaxed, Balanced or Packed.")
+    if not isinstance(tags,list) or any(x not in INTERESTS for x in tags): fail("Unknown interest.")
+    return dict(name=clean(style.get("name"),40),pace=pace,interests=list(dict.fromkeys(tags)))
 @app.post("/api/profile")
 def profile(payload:dict,r:Request):
+    if not any(k in payload for k in ("name","home","style")): fail("Enter a name, home city or travel style.")
+    name=clean(payload["name"],40) if "name" in payload else None
+    home=payload.get("home")
+    if home is not None and home not in HOME_CITIES: fail("Choose a home city from the list.")
+    style=payload.get("style")
+    if style is not None: style=travel_style(style)
     with db() as c:
-        c.execute("update profiles set name=? where id=?",(clean(payload.get("name"),40),r.state.user))
+        if name is not None: c.execute("update profiles set name=? where id=?",(name,r.state.user))
+        if "home" in payload or "style" in payload:
+            mine=prefs(c,r.state.user)
+            if "home" in payload: mine["home"]=home
+            if "style" in payload: mine["style"]=style
+            c.execute("insert into prefs values(?,?) on conflict(user) do update set body=excluded.body",(r.state.user,json.dumps(mine)))
     return {"ok":True}
 @app.post("/api/trips")
 def new_trip(p:dict,r:Request):
@@ -119,9 +147,9 @@ def new_trip(p:dict,r:Request):
     if len(set(names))!=len(names): fail("Give each traveller a distinct name.")
     pace=p.get("pace","Balanced")
     mode=p.get("mode","Auto")
-    if mode not in MODES or pace not in ["Relaxed","Balanced","Packed"]: fail("Unknown pace or transport.")
+    if mode not in MODES or pace not in PACES: fail("Unknown pace or transport.")
     tags=p.get("interests",[])
-    if not isinstance(tags,list) or any(x not in ["Food","History","Heritage","Craft","Shopping","Nature"] for x in tags): fail("Unknown interest.")
+    if not isinstance(tags,list) or any(x not in INTERESTS for x in tags): fail("Unknown interest.")
     start=number(p.get("start",540),360,1080)
     end=number(p.get("end",1080),start+60,1380)
     base=p.get("origin_id")
