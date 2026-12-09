@@ -150,7 +150,7 @@ def profile(payload:dict,r:Request):
     if not any(k in payload for k in ("name","home","style")): fail("Enter a name, home city or travel style.")
     name=clean(payload["name"],40) if "name" in payload else None
     home=payload.get("home")
-    if home is not None and home not in HOME_CITIES: fail("Choose a home city from the list.")
+    if home is not None and (not isinstance(home,str) or home not in HOME_CITIES): fail("Choose a home city from the list.")
     style=payload.get("style")
     if style is not None: style=travel_style(style)
     with db() as c:

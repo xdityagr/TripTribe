@@ -82,7 +82,7 @@ class ProfileTests(ApiCase):
 
     def test_invalid_fields_are_refused_and_nothing_changes(self):
         self.a.post("/api/profile", json=dict(name="Aanya", home="Kochi", style=STYLE))
-        for body in ({}, dict(name=""), dict(name="x"*41), dict(home="Atlantis"), dict(home=7),
+        for body in ({}, dict(name=""), dict(name="x"*41), dict(home="Atlantis"), dict(home=7), dict(home=["Kochi"]),
                      dict(style="Relaxed"), dict(style=dict(STYLE, pace="Slow")),
                      dict(style=dict(STYLE, interests=["Beaches"])), dict(style=dict(STYLE, interests="Food")),
                      dict(style=dict(STYLE, name="x"*41)), dict(style=dict(pace="Relaxed", interests=[])),
