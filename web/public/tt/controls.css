@@ -281,3 +281,25 @@
 .tt-kit-melt-text .tt-kit-display {
   font-size: 64px;
 }
+
+/* Less transparency asked for: glass controls become solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .tt-btn-glass,
+  .tt-ibtn-glass-photo,
+  .tt-chip-photo,
+  .tt-seg-glass,
+  .tt-toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .tt-btn-glass,
+  .tt-ibtn-glass-photo,
+  .tt-chip-photo,
+  .tt-seg-glass {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tt-ink);
+  }
+  .tt-toast {
+    background: var(--tt-ink);
+  }
+}

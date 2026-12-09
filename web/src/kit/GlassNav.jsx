@@ -17,7 +17,7 @@ const TABS = [
 export function GlassNav({ route, go, onPlan }) {
   const active = activeTab(route);
   return (
-    <nav className="tt tt-nav" aria-label="Main">
+    <m.nav layoutRoot className="tt tt-nav" aria-label="Main">
       {TABS.map(({ route: r, tab, icon, label }) => {
         const on = active === tab;
         return (
@@ -38,6 +38,6 @@ export function GlassNav({ route, go, onPlan }) {
       <Pressable className="tt-nav-tab tt-nav-add" aria-label="Plan a new trip" onClick={onPlan}>
         <TTIcon name="plus" size={26} />
       </Pressable>
-    </nav>
+    </m.nav>
   );
 }

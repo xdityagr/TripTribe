@@ -186,6 +186,20 @@ def check_calendar_keyboard(browser, ctx):
     cal.get_by_role("button", name="Next month").click()
     page.wait_for_timeout(500)
     expect("January 2027" in cal.inner_text(), "next month heading is not January 2027")
+    # Arrow keys keep working after a month change, from whichever day has focus.
+    day("2027-01-11").focus()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(350)
+    expect(page.evaluate("document.activeElement.dataset.date") == "2027-01-12",
+           "ArrowRight after changing month did not move to 12 Jan")
+    expect("January 2027" in cal.inner_text(), "arrow key after a month change jumped to another month")
+    day("2027-01-31").focus()
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(450)
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(450)
+    expect(page.evaluate("document.activeElement.dataset.date") == "2027-02-08",
+           "after crossing into February by keyboard, ArrowRight did not reach 8 Feb")
     return page.errors
 
 
@@ -198,6 +212,14 @@ def check_sheet_keyboard(browser, ctx):
     dialog = page.locator('[role="dialog"][aria-modal="true"]')
     expect(dialog.is_visible(), "sheet did not open")
     expect(page.evaluate("!!document.activeElement.closest('[role=dialog]')"), "focus did not move into the sheet")
+    inside = "!!document.activeElement.closest('[role=dialog]')"
+    page.locator('[role="dialog"] button').last.focus()
+    page.keyboard.press("Tab")
+    expect(page.evaluate(inside), "Tab from the last control left the sheet")
+    page.locator('[role="dialog"] button:not([disabled])').first.focus()
+    page.keyboard.press("Shift+Tab")
+    expect(page.evaluate(inside) and page.evaluate("document.activeElement.tagName") == "BUTTON",
+           "Shift+Tab from the first control did not wrap to a button in the sheet")
     page.keyboard.press("Escape")
     page.wait_for_timeout(700)
     expect(dialog.count() == 0, "Escape did not close the sheet")

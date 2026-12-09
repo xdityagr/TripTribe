@@ -16,6 +16,7 @@
   bottom: 0;
   max-width: 480px;
   max-height: 88vh;
+  max-height: 88dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -78,17 +79,22 @@
 }
 .tt-toast-act {
   padding: 0 12px;
-  height: 36px;
+  height: 44px;
   display: grid;
   place-items: center;
   color: var(--tt-coral);
   font-weight: 800;
 }
 .tt-toast-x {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   color: rgba(255, 255, 255, 0.75);
+}
+
+/* The panel takes focus when the sheet opens; the ring would outline its whole top edge. */
+.tt .tt-sheet-panel:focus-visible {
+  outline: none;
 }

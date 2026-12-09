@@ -43,3 +43,12 @@
 .tt-mute {
   color: var(--tt-mute);
 }
+
+/* Headings and paragraphs inside new screens take nothing from the old stylesheets. */
+:where(.tt) :where(h1, h2, h3, h4, h5, h6, p) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+}

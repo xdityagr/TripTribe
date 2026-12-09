@@ -30,14 +30,14 @@ const behind = (w) => (parseFloat(push.behindOffset) / 100) * w;
 const variants = {
   enter: ({ dir, w }) =>
     dir === "push" ? { x: w, zIndex: 2 } : dir === "pop" ? { x: behind(w), zIndex: 0 } : dir === "switch" ? { opacity: 0 } : {},
-  center: { x: 0, y: 0, opacity: 1, transition: ease },
+  center: ({ dir }) => ({ x: 0, y: 0, opacity: 1, transition: dir === "switch" ? { duration: 0.18 } : ease }),
   exit: ({ dir, w, shift }) =>
     dir === "push"
-      ? { x: behind(w), y: shift, zIndex: 0, transition: ease }
+      ? { x: behind(w), y: shift, zIndex: 0, transition: { ...ease, y: { duration: 0 } } }
       : dir === "pop"
-        ? { x: w, y: shift, zIndex: 2, transition: ease }
+        ? { x: w, y: shift, zIndex: 2, transition: { ...ease, y: { duration: 0 } } }
         : dir === "switch"
-          ? { opacity: 0, y: shift, transition: { duration: 0.18 } }
+          ? { opacity: 0, y: shift, transition: { duration: 0.18, y: { duration: 0 } } }
           : { opacity: 0, y: shift, transition: { duration: 0 } },
 };
 
@@ -71,7 +71,7 @@ export function Screen({ route, children }) {
     const scrolls = read(SCROLL_KEY, {});
     scrolls[nav.from] = nav.fromScroll;
     write(SCROLL_KEY, scrolls);
-    window.scrollTo(0, nav.toScroll || 0);
+    window.scrollTo({ top: nav.toScroll || 0, behavior: "instant" });
   }, [nav.route]);
 
   if (!xs.current.has(route)) xs.current.set(route, motionValue(0));
