@@ -207,6 +207,63 @@ def check_sheet_keyboard(browser, ctx):
     return page.errors
 
 
+def check_nav_overlap(browser, ctx):
+    page = open_page(browser)
+    trip = ctx["create_trip"](page)
+    for route in ("home", "trips", f"trip/{trip}", "community"):
+        goto(page, route)
+        expect(page.locator(".tt-nav").is_visible(), f"navbar not visible on #{route}")
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_timeout(400)
+        covered = page.evaluate(
+            """() => {
+                const els = [...document.querySelectorAll('main a, main button, main input, main select, main textarea')]
+                  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0
+                                 && getComputedStyle(e).visibility !== 'hidden'; });
+                const last = els[els.length - 1];
+                if (!last) return 'no focusable element in main';
+                const r = last.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 1));
+                return hit && (hit === last || last.contains(hit)) ? '' : (last.textContent || last.tagName).trim().slice(0, 40);
+            }"""
+        )
+        expect(not covered, f"#{route}: last control is covered: {covered}")
+    goto(page, "plan/Udaipur/1")
+    expect(page.locator(".tt-nav").count() == 0, "navbar should be hidden in the plan flow")
+    goto(page, "map")
+    expect(page.get_by_text("Map", exact=True).first.is_visible(), "#map shows no Map screen")
+    return page.errors
+
+
+def check_nav_fallback(browser, ctx):
+    page = open_page(browser)
+    emulate_features(page, [{"name": "prefers-reduced-transparency", "value": "reduce"}])
+    goto(page, "trips")
+    style = page.evaluate(
+        "(() => { const s = getComputedStyle(document.querySelector('.tt-nav')); return [s.backdropFilter, s.backgroundColor]; })()"
+    )
+    expect(style[0] in ("none", ""), f"navbar still uses backdrop-filter: {style[0]}")
+    expect(style[1].startswith("rgb(") or style[1].endswith(", 1)"), f"navbar background not opaque: {style[1]}")
+    page.screenshot(path=str(SHOTS / "nav-fallback.png"))
+    return page.errors
+
+
+def check_kit_reduced(browser, ctx):
+    page = open_page(browser, media={"reduced_motion": "reduce"})
+    emulate_features(page, [{"name": "prefers-reduced-motion", "value": "reduce"},
+                            {"name": "prefers-reduced-transparency", "value": "reduce"}])
+    goto(page, "kit")
+    radios = page.locator('[data-kit="segmented"] [role="radiogroup"]').first.locator('[role="radio"]')
+    radios.nth(3).click()
+    page.wait_for_timeout(50)
+    transform = page.evaluate(
+        "getComputedStyle(document.querySelector('[data-kit=segmented] .tt-seg-lens')).transform"
+    )
+    expect(transform in ("none", "matrix(1, 0, 0, 1, 0, 0)"), f"lens still animating under reduced motion: {transform}")
+    page.screenshot(path=str(SHOTS / "kit-reduced.png"), full_page=True)
+    return page.errors
+
+
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
 
 

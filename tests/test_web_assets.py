@@ -39,6 +39,21 @@ class WebAssetTests(unittest.TestCase):
         for name in ("style.css", "travel.css", "discover.css"):
             self.assertIn(f'@import url("/{name}") layer(legacy);', css)
 
+    def test_manifest_makes_the_app_installable(self):
+        r = self.client.get("/manifest.webmanifest")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers["content-type"], "application/manifest+json")
+        m = r.json()
+        self.assertEqual((m["name"], m["short_name"], m["display"], m["start_url"]), ("TripTribe", "TripTribe", "standalone", "/"))
+        self.assertEqual({i["sizes"] for i in m["icons"]}, {"192x192", "512x512"})
+        for i in m["icons"]:
+            self.assertEqual(self.client.get(i["src"]).status_code, 200)
+
+    def test_index_supports_safe_areas_and_install(self):
+        html = self.client.get("/").text
+        for needle in ('viewport-fit=cover', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color" content="#ffffff"'):
+            self.assertIn(needle, html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,8 @@ import { IconSprite } from "./kit/icons";
 import { MotionRoot } from "./kit/MotionRoot";
 import { KitPage } from "./kit/KitPage";
 import { Toast } from "./kit/Toast";
+import { GlassNav } from "./kit/GlassNav";
+import { MapSoon } from "./kit/MapSoon";
 function App() {
   const lastExploreView = useRef({});
   const [data, D] = useState(null),
@@ -118,7 +120,8 @@ function App() {
       <div
         className={
           "shell " +
-          (page === "home" || page === "saved" ? "discovery-shell" : "")
+          (page === "home" || page === "saved" ? "discovery-shell" : "") +
+          (page !== "plan" ? " tt-with-nav" : "")
         }
       >
         <header className="nav">
@@ -236,6 +239,8 @@ function App() {
               notify={M}
               reload={reload}
             />
+          ) : route === "map" ? (
+            <MapSoon />
           ) : route === "community" ? (
             <Community data={data} notify={M} />
           ) : route.startsWith("story/") ? (
@@ -272,18 +277,7 @@ function App() {
       </div>
       <Toast message={msg} onClose={() => M("")} />
       {page !== "plan" && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          {[...links, ["saved", "Saved", "heart"]].map(([r, label, icon]) => (
-            <button
-              key={r}
-              aria-current={active === r ? "page" : undefined}
-              onClick={() => go(r)}
-            >
-              <Icon name={icon} size={20} />
-              {label}
-            </button>
-          ))}
-        </nav>
+        <GlassNav route={route} go={go} onPlan={() => plan(cities[0])} />
       )}
       {profile && (
         <Modal title="Traveller profile" close={() => P(false)}>
