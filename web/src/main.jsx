@@ -8,6 +8,8 @@ import Journey, { cities } from "./journey";
 import { Guide } from "./explore";
 import { Discover } from "./discover";
 import { IconSprite } from "./kit/icons";
+import { MotionRoot } from "./kit/MotionRoot";
+import { KitPage } from "./kit/KitPage";
 function App() {
   const lastExploreView = useRef({});
   const [data, D] = useState(null),
@@ -59,6 +61,13 @@ function App() {
         .catch((e) => M(e.message));
     }
   }, [route, !!data]);
+  if (route === "kit")
+    return (
+      <>
+        <IconSprite />
+        <KitPage />
+      </>
+    );
   if (!data)
     return (
       <main>
@@ -328,4 +337,8 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <MotionRoot>
+    <App />
+  </MotionRoot>,
+);

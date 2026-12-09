@@ -133,6 +133,38 @@ def check_legacy_unchanged(browser, ctx):
     expect(not bad, "; ".join(bad))
 
 
+def check_kit(browser, ctx):
+    page = open_page(browser)
+    goto(page, "kit")
+    expect(page.locator(".tt-kit").is_visible(), ".tt-kit not visible")
+    for section in ("buttons", "chips", "segmented", "stepper"):
+        expect(page.locator(f'[data-kit="{section}"]').count() == 1, f"kit section {section} missing")
+    unnamed = page.evaluate(
+        """() => [...document.querySelectorAll('.tt-kit button')]
+              .filter(b => !b.textContent.trim() && !b.getAttribute('aria-label')).length"""
+    )
+    expect(unnamed == 0, f"{unnamed} kit buttons have neither text nor aria-label")
+    page.screenshot(path=str(SHOTS / "kit.png"), full_page=True)
+    return page.errors
+
+
+def check_segmented_keyboard(browser, ctx):
+    page = open_page(browser)
+    goto(page, "kit")
+    radios = page.locator('[data-kit="segmented"] [role="radiogroup"]').first.locator('[role="radio"]')
+    expect(radios.count() >= 2, "segmented control needs at least two options")
+    radios.nth(0).click()
+    radios.nth(0).focus()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(100)
+    expect(radios.nth(1).get_attribute("aria-checked") == "true", "ArrowRight did not select the second option")
+    expect(page.evaluate("document.activeElement.getAttribute('aria-checked')") == "true", "focus did not follow selection")
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_timeout(100)
+    expect(radios.nth(0).get_attribute("aria-checked") == "true", "ArrowLeft did not select the first option")
+    return page.errors
+
+
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
 
 

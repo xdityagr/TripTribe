@@ -1,0 +1,272 @@
+/* Buttons, chips, segmented switch, stepper. Mockup values x1.3. */
+
+.tt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--tt-h-btn);
+  padding: 0 22px;
+  border-radius: var(--tt-r-pill);
+  font: 700 15.5px/1 var(--tt-sans);
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.tt-btn-primary,
+.tt-btn-cta {
+  background: var(--tt-ink);
+  color: #fff;
+}
+.tt-btn-cta {
+  display: flex;
+  width: 100%;
+  height: var(--tt-h-cta);
+  font-size: 17px;
+  box-shadow: 0 18px 30px -18px rgba(18, 19, 23, 0.7);
+}
+.tt-btn-secondary {
+  background: #fff;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-btn-glass {
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: var(--tt-glass-photo-filter);
+  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-btn:disabled,
+.tt-ibtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tt-ibtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tt-tap);
+  height: var(--tt-tap);
+  border-radius: 50%;
+  color: var(--tt-ink);
+}
+.tt-ibtn-soft {
+  background: var(--tt-surface-2);
+}
+.tt-ibtn-glass-photo {
+  width: 49px;
+  height: 49px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.tt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--tt-h-chip);
+  padding: 0 16px 0 13px;
+  border-radius: var(--tt-r-pill);
+  font: 600 14.5px/1 var(--tt-sans);
+  white-space: nowrap;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-chip.is-on {
+  background: var(--tt-ink);
+  color: #fff;
+}
+.tt-chip-photo {
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: var(--tt-glass-photo-filter);
+  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-chip-photo.is-on {
+  background: #fff;
+  color: var(--tt-ink);
+}
+
+/* Segmented switch. glass = .xtabs (trip tabs on a photo), light = .seg (pace). */
+.tt-seg {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 28px;
+}
+.tt-seg-glass {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(21px) saturate(180%);
+  -webkit-backdrop-filter: blur(21px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 13px 26px -20px rgba(18, 19, 23, 0.5);
+}
+.tt-seg-light {
+  border-radius: 23px;
+  background: rgba(18, 19, 23, 0.05);
+}
+.tt-seg-opt {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 22px;
+  font: 600 14.5px/1 var(--tt-sans);
+  color: #3c414c;
+  white-space: nowrap;
+}
+.tt-seg-light .tt-seg-opt {
+  border-radius: 18px;
+  color: var(--tt-ink-2);
+}
+.tt-seg-opt.is-on {
+  color: var(--tt-ink);
+  font-weight: 700;
+}
+.tt-seg-lens {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(18, 19, 23, 0.06), 0 8px 16px -8px rgba(18, 19, 23, 0.3);
+}
+.tt-seg-light .tt-seg-lens {
+  box-shadow: 0 3px 10px -4px rgba(18, 19, 23, 0.3);
+}
+.tt-seg-label {
+  position: relative;
+}
+
+/* Stepper = .stepper in the plan-flow mockup. */
+.tt-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+}
+.tt-stepper-val {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 800;
+}
+.tt-stepper-val b {
+  font-weight: 800;
+}
+
+/* Kit page layout. */
+.tt-kit {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px var(--tt-gutter) 140px;
+  background: #fff;
+  min-height: 100vh;
+}
+.tt-kit-head {
+  margin-bottom: 8px;
+}
+.tt-kit-h1 {
+  margin: 4px 0 0;
+  font-size: var(--tt-t-h1);
+  line-height: 1.05;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.tt-kit-h1 b {
+  font-weight: 800;
+}
+.tt-kit-sec {
+  padding: 26px 0;
+  border-top: 1px solid var(--tt-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.tt-kit-sec > h2 {
+  margin: 0;
+}
+.tt-kit-sec p {
+  margin: 0;
+}
+.tt-kit-display {
+  font-size: var(--tt-t-display);
+  line-height: 1;
+}
+.tt-kit-meta {
+  font-size: var(--tt-t-meta);
+  font-weight: 600;
+}
+.tt-kit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tt-kit-wrap {
+  flex-wrap: wrap;
+}
+.tt-kit-label {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.tt-kit-label span {
+  font-size: var(--tt-t-meta);
+}
+.tt-kit-photo {
+  position: relative;
+  padding: 14px;
+  border-radius: var(--tt-r-card);
+  background-size: cover;
+  background-position: 70% 40%;
+  overflow: hidden;
+}
+.tt-kit-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 16, 0.18);
+}
+.tt-kit-photo > * {
+  position: relative;
+}
+.tt-kit-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.tt-kit-swatches div,
+.tt-kit-icons div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--tt-mute);
+}
+.tt-kit-swatches i {
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.06);
+}
+.tt-kit-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px 6px;
+  color: var(--tt-ink);
+}
