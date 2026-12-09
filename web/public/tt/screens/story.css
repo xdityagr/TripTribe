@@ -1,1 +1,386 @@
-/* story screen. Classes are prefixed tt-story-. */
+/* story screen. Classes are prefixed tt-story-. Full screen; built from the system
+   (photo melt, admission ticket with a photo stub, postmark, glass on photos). */
+
+.tt-story {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0d0e12;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tt-story h1,
+.tt-story h2,
+.tt-story p {
+  margin: 0;
+  letter-spacing: normal;
+}
+.tt-story small {
+  display: block;
+  color: inherit;
+  font-size: inherit;
+}
+.tt-story img {
+  max-width: none;
+}
+.tt-story.is-loading {
+  display: grid;
+  place-items: center;
+}
+.tt-story-loading {
+  font: 400 26px/1 var(--tt-serif);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tt-story-stage {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.tt-story-page {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- top: progress segments, brand, close ---------- */
+.tt-story-top {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 0;
+  pointer-events: none;
+}
+.tt-story-bars {
+  display: flex;
+  gap: 5px;
+}
+.tt-story-bars span {
+  flex: 1;
+  height: 3.5px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.34);
+}
+.tt-story-bars i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transform-origin: left center;
+}
+.tt-story-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-left: 4px;
+}
+.tt-story-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.tt-story-brand b {
+  font: 400 23px/1 var(--tt-serif);
+}
+.tt-story-brand span {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.tt-story-close {
+  pointer-events: auto;
+  width: 44px !important;
+  height: 44px !important;
+}
+
+/* Keyboard and screen-reader steps: hidden until focused. */
+.tt-story-nav {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: 50%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+}
+.tt-story-step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: auto;
+}
+.tt-story-step:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  outline: 2.5px solid #fff !important;
+}
+.tt-story-step:disabled {
+  visibility: hidden;
+}
+
+/* ---------- cover: the city photo melting into white, the title in serif ---------- */
+.tt-story-cover {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  color: var(--tt-ink);
+}
+.tt-story-cover .tt-melt-photo {
+  left: -40px;
+  right: -40px;
+}
+.tt-story-cover-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--tt-gutter) calc(env(safe-area-inset-bottom, 0px) + 44px);
+}
+.tt-story-cover-body .tt-kicker {
+  color: var(--tt-coral-text);
+}
+.tt-story-title {
+  margin-top: 10px !important;
+  font: 400 56px/0.98 var(--tt-serif) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--tt-ink);
+  text-wrap: balance;
+}
+.tt-story-cover-body p {
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-story-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 26px;
+  height: 40px;
+  padding: 0 14px 0 18px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+}
+
+/* ---------- a place visited: admission ticket with a photo stub ---------- */
+.tt-story-visit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: 96px 24px 40px;
+}
+.tt-story-backdrop {
+  position: absolute;
+  inset: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  object-fit: cover;
+  filter: blur(34px) saturate(1.3) brightness(0.55);
+}
+.tt-story-ticket-wrap {
+  position: relative;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.35)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+.tt-story-ticket {
+  --stub: min(46vh, 330px);
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--tt-ink);
+  -webkit-mask: radial-gradient(circle 13px at 0 var(--stub), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--stub), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 var(--stub), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--stub), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-story-ticket-ph {
+  position: relative;
+  height: var(--stub);
+  overflow: hidden;
+  background: #22242b;
+}
+.tt-story-ticket-ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-story-ticket-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(10, 12, 18, 0.55));
+}
+.tt-story-ticket-ph span {
+  position: absolute;
+  z-index: 1;
+  left: 22px;
+  bottom: 18px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #fff;
+}
+.tt-story-ticket-bd {
+  padding: 20px 22px 24px;
+  border-top: 1.5px dashed var(--tt-line);
+}
+.tt-story-ticket-bd small {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tt-mute);
+}
+.tt-story-ticket-bd b {
+  display: block;
+  margin-top: 6px;
+  font: 400 40px/1.02 var(--tt-serif);
+  text-wrap: balance;
+}
+.tt-story-ticket-bd p {
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-story-ticket-bd q {
+  display: block;
+  margin-top: 12px;
+  font: italic 400 19px/1.3 var(--tt-serif);
+  color: var(--tt-ink-2);
+  quotes: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Struck across the photo stub, just above the perforation, running off the edge. */
+.tt-story-postmark {
+  position: absolute;
+  right: -18px;
+  top: calc(min(46vh, 330px) - 96px);
+  width: 158px;
+  height: 77px;
+  transform: rotate(-9deg);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.92;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.tt-story-postmark text {
+  fill: #fff;
+  stroke: none;
+  font: 800 7.6px var(--tt-sans);
+  letter-spacing: 0.12em;
+}
+
+/* ---------- a photo from the journal ---------- */
+.tt-story-photo,
+.tt-story-end {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tt-story-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-story-photo::after,
+.tt-story-end::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.5) 0px, rgba(8, 10, 16, 0) 170px, rgba(8, 10, 16, 0) 55%,
+      rgba(8, 10, 16, 0.6) 100%);
+}
+.tt-story-photo-cap {
+  position: absolute;
+  z-index: 1;
+  left: var(--tt-gutter);
+  right: var(--tt-gutter);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+}
+.tt-story-photo-cap span {
+  display: block;
+  margin-top: 6px;
+  font: 400 30px/1.05 var(--tt-serif);
+}
+
+/* ---------- the end: an invitation to plan your own ---------- */
+.tt-story-end::after {
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.5) 0px, rgba(8, 10, 16, 0.05) 170px, rgba(8, 10, 16, 0.3) 42%,
+      rgba(8, 10, 16, 0.7) 62%, rgba(8, 10, 16, 0.9) 100%);
+}
+.tt-story-end-body {
+  position: absolute;
+  z-index: 1;
+  left: var(--tt-gutter);
+  right: var(--tt-gutter);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  cursor: default;
+}
+.tt-story-end-body .tt-kicker {
+  color: rgba(255, 255, 255, 0.85);
+}
+.tt-story-end-h {
+  margin-top: 8px !important;
+  font: 400 50px/0.98 var(--tt-serif) !important;
+  letter-spacing: -0.01em !important;
+  color: #fff;
+  text-wrap: balance;
+}
+.tt-story-end-body p {
+  margin-top: 12px;
+  max-width: 330px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+.tt-story-cta {
+  display: flex !important;
+  width: 100%;
+  height: var(--tt-h-cta) !important;
+  margin-top: 24px;
+  font-size: 17px !important;
+  box-shadow: 0 18px 30px -18px rgba(0, 0, 0, 0.7) !important;
+}
+.tt-story-end-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tt-story-end-row .tt-btn {
+  width: 100%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tt-story-end-row .tt-btn-glass {
+    background: rgba(18, 19, 23, 0.6);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
