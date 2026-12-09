@@ -13,6 +13,13 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765
 
 Open http://127.0.0.1:8765. The local API reference is at /docs. To rebuild the browser bundle after editing web/src, install the dependencies with npm install and run npm run build. Run backend tests with python -m unittest discover -s tests.
 
+## Design system and checks
+
+The app is being redesigned screen by screen; the plan is in docs/superpowers/specs/2026-12-10-design-overhaul-design.md. Open http://127.0.0.1:8765/#kit in a phone-sized window to see the new design system: type, colours, icons, buttons, chips, segmented controls, stepper, calendar, photo melt, sheet and toast. New styles live in web/public/tt/ and use `tt-` class names; the old stylesheets load into a lower CSS layer through web/public/legacy.css, so the new styles always win.
+
+- `npm run test:web` runs the browser-logic unit tests (calendar, routes, motion, photo melt).
+- `python tools/ui_check.py all` builds nothing; run `npm run build` first. It starts its own server on port 8766 with a throwaway database, drives Chromium through Playwright at phone size, and checks keyboard use, the navbar, reduced motion and transparency, back and forward, and swipe back. Screenshots go to tools/shots/. Install Playwright once with `python -m pip install playwright` and `python -m playwright install chromium`.
+
 ## Try a complete trip
 
 On Explore, choose a city from the photo strip. Open **Area map** on mobile or use **Area preview** beside the featured destination on desktop. Select a neighbourhood to inspect its places, compare two areas, then choose **Start my trip here** to carry the first listed landmark into the planner. The illustrated guide works offline after loading. **Street map** opens an online OpenStreetMap view centred on the landmark.

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, m, motionValue, useIsPresent, useReducedMotion } from "motion/react";
+import { AnimatePresence, animateValue, m, motionValue, useIsPresent, useReducedMotion } from "motion/react";
 import { navDirection } from "./routes.js";
 import { push, shouldSwipeBack, springs } from "./motion.js";
 
@@ -130,7 +130,8 @@ function EdgeSwipe({ x }) {
     if (start.current === null) return;
     start.current = null;
     if (shouldSwipeBack(x.get(), x.getVelocity(), window.innerWidth)) history.back();
-    else animate(x, 0, springs.press);
+    // animateValue, not animate(): the full animate() pulls in Motion's sequence engine.
+    else animateValue({ keyframes: [x.get(), 0], velocity: x.getVelocity(), ...springs.press, onUpdate: (v) => x.set(v) });
   };
   return (
     <div

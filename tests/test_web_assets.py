@@ -5,6 +5,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from backend import app as module
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 class WebAssetTests(unittest.TestCase):
     def setUp(self):
@@ -53,6 +55,14 @@ class WebAssetTests(unittest.TestCase):
         html = self.client.get("/").text
         for needle in ('viewport-fit=cover', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color" content="#ffffff"'):
             self.assertIn(needle, html)
+
+    def test_bundle_stays_within_the_phone_budget(self):
+        # Before the overhaul: 66,124 bytes gzipped. Motion with LazyMotion + domMax,
+        # AnimatePresence and drag measures ~59 KB on its own, so ~136 KB is the floor
+        # with the kit. Resolving Motion's CommonJS build instead gave ~169 KB.
+        import gzip
+        app = (ROOT / "web" / "public" / "app.js").read_bytes()
+        self.assertLess(len(gzip.compress(app)), 140_000)
 
 
 if __name__ == "__main__":
