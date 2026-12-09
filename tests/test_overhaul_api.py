@@ -345,6 +345,55 @@ class BaseTests(ApiCase):
         self.assertIn("Day 1 has a pinned time", self.refused(t, "base", origin_id=None, start=600))
 
 
+class WeatherTests(ApiCase):
+    DAILY = dict(time=["2026-12-10"], temperature_2m_max=[27.1], precipitation_probability_max=[10])
+
+    def weather(self, city, reply):
+        from unittest import mock
+        urls = []
+
+        def fake(url):
+            urls.append(url)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        with mock.patch.object(module, "fetch_json", fake):
+            r = self.a.get("/api/weather/" + city)
+        return r, urls
+
+    def test_current_conditions_come_with_the_forecast(self):
+        now = dict(time="2026-12-10T18:00", interval=900, temperature_2m=23.6, weather_code=2, is_day=0)
+        r, urls = self.weather("Udaipur", dict(daily=self.DAILY, current=now))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json(), dict(daily=self.DAILY, source="Open-Meteo",
+                                        current=dict(temp=24, code=2, condition="Partly cloudy", is_day=False)))
+        self.assertIn("latitude=24.575&longitude=73.681", urls[0])
+        self.assertIn("current=temperature_2m,weather_code,is_day", urls[0])
+
+    def test_codes_map_to_short_conditions(self):
+        for code, condition in ((0, "Clear"), (3, "Cloudy"), (45, "Fog"), (61, "Light rain"), (63, "Rain"),
+                                (81, "Showers"), (95, "Thunderstorm"), (42, "Changeable")):
+            now = dict(temperature_2m=30, weather_code=code, is_day=1)
+            current = self.weather("Kochi", dict(daily=self.DAILY, current=now))[0].json()["current"]
+            self.assertEqual((current["condition"], current["is_day"]), (condition, True))
+
+    def test_offline_or_odd_replies_leave_current_empty(self):
+        from urllib.error import URLError
+        for reply in (URLError("offline"), TimeoutError(), ValueError("bad json"), [], {}):
+            r = self.weather("Jaipur", reply)[0]
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual((r.json()["daily"], r.json()["current"]), (None, None), reply)
+        for now in (None, dict(temperature_2m=None, weather_code=1, is_day=1), dict(weather_code=1)):
+            r = self.weather("Jaipur", dict(daily=self.DAILY, current=now))[0].json()
+            self.assertEqual((r["daily"], r["current"]), (self.DAILY, None))
+
+    def test_home_cities_have_weather_and_unknown_places_do_not(self):
+        r, urls = self.weather("Bengaluru", dict(daily=self.DAILY))
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("latitude=12.9716&longitude=77.5946", urls[0])
+        self.assertEqual(self.weather("Atlantis", dict(daily=self.DAILY))[0].status_code, 400)
+
+
 class StoredTripTests(ApiCase):
     """Trips saved before the overhaul keep loading, with defaults for the new fields."""
     def store_as_before(self, t, change):

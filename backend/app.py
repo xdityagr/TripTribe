@@ -450,15 +450,31 @@ def story(key:str):
         if not row: fail("This story is no longer shared.",404)
         return json.loads(row[0])
 
+# WMO weather interpretation codes, as Open-Meteo reports them, in a few words.
+CONDITIONS={0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Fog",48:"Fog",
+    51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Freezing drizzle",57:"Freezing drizzle",
+    61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",
+    71:"Snow",73:"Snow",75:"Heavy snow",77:"Snow",80:"Showers",81:"Showers",82:"Heavy showers",
+    85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"}
+def fetch_json(url):
+    """The one network call behind /api/weather; tests replace it."""
+    with urlopen(url,timeout=3) as response:
+        return json.load(response)
+def current_weather(now):
+    try:
+        code=int(now["weather_code"])
+        return dict(temp=round(now["temperature_2m"]),code=code,condition=CONDITIONS.get(code,"Changeable"),is_day=bool(now["is_day"]))
+    except (KeyError,TypeError,ValueError):
+        return None
 @app.get("/api/weather/{city}")
 def weather(city:str):
-    if city not in CITIES: fail("Unknown destination.")
-    lat,lon=CITIES[city][2:]
+    if city not in HOME_CITIES: fail("Unknown destination.")
+    lat,lon=HOME_CITIES[city]["lat"],HOME_CITIES[city]["lon"]
     try:
-        with urlopen(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_max,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=7",timeout=3) as response:
-            return {"daily":json.load(response)["daily"],"source":"Open-Meteo"}
-    except (OSError,ValueError,KeyError):
-        return {"daily":None,"source":"Forecast unavailable. Rain simulation remains available."}
+        data=fetch_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=temperature_2m_max,precipitation_probability_max&current=temperature_2m,weather_code,is_day&timezone=Asia%2FKolkata&forecast_days=7")
+        return {"daily":data["daily"],"current":current_weather(data.get("current")),"source":"Open-Meteo"}
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return {"daily":None,"current":None,"source":"Forecast unavailable. Rain simulation remains available."}
 
 @app.get("/api/community/{city}")
 def community(city:str,r:Request):
