@@ -5,6 +5,7 @@ import sqlite3
 import secrets
 import base64
 import io
+import mimetypes
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -391,4 +392,7 @@ def interact(key:str,p:dict,r:Request):
         c.execute("update posts set body=? where id=?",(json.dumps(item),key))
         return {"ok":True}
 
+# Windows registries often lack these, and browsers expect the right types.
+mimetypes.add_type("font/woff2",".woff2")
+mimetypes.add_type("application/manifest+json",".webmanifest")
 app.mount("/",StaticFiles(directory=ROOT/"web/public",html=True),name="web")

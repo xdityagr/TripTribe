@@ -1,0 +1,45 @@
+/* Base for new UI. Everything is scoped under .tt so old screens are untouched. */
+
+.tt {
+  font-family: var(--tt-sans);
+  font-size: var(--tt-t-body);
+  line-height: 1.45;
+  color: var(--tt-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+.tt *,
+.tt *::before,
+.tt *::after {
+  box-sizing: border-box;
+}
+
+/* Strip the old global button/input/link styles from new controls.
+   Zero specificity, so every component rule overrides it; unlayered, so it beats the legacy layer. */
+:where(.tt) :where(button, input, a):where([class*="tt-"]) {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+:where(.tt) [class*="tt-"]:focus-visible {
+  outline: 2.5px solid var(--tt-ink);
+  outline-offset: 3px;
+}
+
+.tt-num {
+  font-variant-numeric: tabular-nums;
+}
+.tt-kicker {
+  font-size: var(--tt-t-kicker);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tt-serif {
+  font-family: var(--tt-serif);
+  font-weight: 400;
+}
+.tt-mute {
+  color: var(--tt-mute);
+}

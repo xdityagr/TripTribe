@@ -1,0 +1,172 @@
+"""Browser checks for the TripTribe UI.
+
+Usage:
+    python tools/ui_check.py <check> [<check> ...]
+    python tools/ui_check.py all
+
+Starts its own server on port 8766 with a throwaway data folder, so it never
+touches real trips. Screenshots go to tools/shots/. Exits non-zero if any check fails.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SHOTS = ROOT / "tools" / "shots"
+PORT = 8766
+BASE = f"http://127.0.0.1:{PORT}"
+PHONE = {"width": 390, "height": 844}
+DESKTOP = {"width": 1280, "height": 900}
+SKIP_IN_ALL = {"baseline", "legacy_unchanged"}
+LEGACY_ROUTES = ["home", "trips", "community"]
+
+
+class CheckFailed(AssertionError):
+    pass
+
+
+def expect(cond, message):
+    if not cond:
+        raise CheckFailed(message)
+
+
+def start_server(data_dir):
+    env = dict(os.environ, TRIPTRIBE_DATA=data_dir)
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", str(PORT)],
+        cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    for _ in range(100):
+        try:
+            with urllib.request.urlopen(BASE + "/api/home", timeout=1) as r:
+                if r.status == 200:
+                    return proc
+        except OSError:
+            time.sleep(0.1)
+    proc.kill()
+    raise RuntimeError("UI check server did not start on port %d" % PORT)
+
+
+def open_page(browser, viewport=PHONE, init_script=None, media=None):
+    ctx = browser.new_context(viewport=viewport, device_scale_factor=2, color_scheme="light")
+    if init_script:
+        ctx.add_init_script(init_script)
+    page = ctx.new_page()
+    page.errors = []
+    page.on("console", lambda m: m.type == "error" and page.errors.append(m.text))
+    page.on("pageerror", lambda e: page.errors.append(str(e)))
+    if media:
+        page.emulate_media(**media)
+    return page
+
+
+def emulate_features(page, features):
+    """Emulate CSS media features Playwright has no option for (e.g. reduced transparency)."""
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Emulation.setEmulatedMedia", {"features": features})
+    return cdp
+
+
+def goto(page, route):
+    page.goto(f"{BASE}/#{route}")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(400)
+
+
+def create_trip(page):
+    if not page.url.startswith(BASE):
+        goto(page, "home")
+    return page.evaluate(
+        """async () => {
+            const r = await fetch('/api/trips', {method: 'POST', headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({city: 'Udaipur', date: '2026-12-25', members: ['Aanya', 'Rohan', 'Kabir', 'Isha'],
+                                    interests: ['Heritage', 'Food']})});
+            const j = await r.json();
+            if (!r.ok) throw new Error(JSON.stringify(j));
+            return j.id;
+        }"""
+    )
+
+
+def legacy_shots(browser, prefix):
+    out = []
+    for vp in (PHONE, DESKTOP):
+        for route in LEGACY_ROUTES:
+            page = open_page(browser, vp)
+            goto(page, route)
+            page.wait_for_timeout(600)
+            path = SHOTS / f"{prefix}-{route}-{vp['width']}.png"
+            page.screenshot(path=str(path), full_page=True)
+            out.append(path)
+            page.context.close()
+    return out
+
+
+# ---- checks -------------------------------------------------------------
+
+def check_baseline(browser, ctx):
+    paths = legacy_shots(browser, "baseline")
+    expect(all(p.exists() for p in paths), "baseline screenshots missing")
+
+
+def check_legacy_unchanged(browser, ctx):
+    paths = legacy_shots(browser, "now")
+    bad = []
+    for p in paths:
+        base = SHOTS / p.name.replace("now-", "baseline-", 1)
+        expect(base.exists(), f"no baseline for {p.name}; run the baseline check first")
+        a, b = Image.open(base).convert("RGB"), Image.open(p).convert("RGB")
+        if a.size != b.size:
+            bad.append(f"{p.name}: size {a.size} -> {b.size}")
+            continue
+        box = ImageChops.difference(a, b).getbbox()
+        if box:
+            ImageChops.difference(a, b).save(SHOTS / p.name.replace("now-", "diff-", 1))
+            bad.append(f"{p.name}: differs in {box}")
+    expect(not bad, "; ".join(bad))
+
+
+CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
+
+
+def main(argv):
+    names = list(CHECKS) if argv == ["all"] else argv
+    if argv == ["all"]:
+        names = [n for n in names if n not in SKIP_IN_ALL]
+    unknown = [n for n in names if n not in CHECKS]
+    if not names or unknown:
+        print("Unknown check(s): %s\nAvailable: %s" % (", ".join(unknown) or "(none given)", ", ".join(CHECKS)))
+        return 2
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    with tempfile.TemporaryDirectory() as data_dir:
+        server = start_server(data_dir)
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                ctx = {"base": BASE, "open_page": lambda **kw: open_page(browser, **kw), "create_trip": create_trip}
+                for name in names:
+                    try:
+                        result = CHECKS[name](browser, ctx)
+                        errors = result or []
+                        expect(not errors, "console errors: " + " | ".join(errors))
+                        print(f"PASS {name}")
+                    except Exception as e:  # noqa: BLE001 - report every failure
+                        failed += 1
+                        print(f"FAIL {name}: {e}")
+                browser.close()
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

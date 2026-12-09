@@ -5,3 +5,4 @@ data/
 *.b64
 *.log
 .superpowers/
+tools/shots/
