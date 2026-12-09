@@ -270,3 +270,14 @@
   gap: 16px 6px;
   color: var(--tt-ink);
 }
+.tt-kit-bleed {
+  margin: 0 calc(-1 * var(--tt-gutter));
+  min-height: 520px;
+}
+.tt-kit-melt-text {
+  padding: 150px var(--tt-gutter) 0;
+  color: #fff;
+}
+.tt-kit-melt-text .tt-kit-display {
+  font-size: 64px;
+}

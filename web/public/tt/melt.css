@@ -1,0 +1,38 @@
+/* Photo melt header (spec section 5), mockup recipe x1.3. No backdrop-filter. */
+.tt-melt {
+  position: relative;
+}
+.tt-melt-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--tt-melt-h, 572px);
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.tt-melt-photo {
+  position: absolute;
+  left: -78px;
+  right: -78px;
+  top: 0;
+  height: 100%;
+  background-size: cover;
+}
+.tt-melt-soft {
+  filter: blur(24px) saturate(1.2);
+}
+.tt-melt-scrim,
+.tt-melt-wash {
+  position: absolute;
+  inset: 0;
+}
+.tt-melt-scrim {
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.5) 0px, rgba(8, 10, 16, 0.2) 143px,
+      rgba(8, 10, 16, 0.12) 247px, rgba(8, 10, 16, 0) 390px);
+}
+.tt-melt-content {
+  position: relative;
+  z-index: 1;
+}

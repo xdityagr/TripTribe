@@ -9,6 +9,7 @@ import { Calendar } from "./Calendar";
 import { nightsBetween } from "./calendar-grid.js";
 import { Sheet } from "./Sheet";
 import { Toast } from "./Toast";
+import { PhotoMelt } from "./PhotoMelt";
 
 // Living style guide at #kit. Not linked from the app.
 const SWATCHES = [
@@ -143,6 +144,16 @@ export function KitPage() {
           marks={{ "2026-12-25": "holiday" }} />
         <p className="tt-cal-note"><i />Holidays are marked, so long weekends stand out</p>
         <Button variant="cta" icon="arrow" disabled={!dates.end}>Continue · {readout}</Button>
+      </Section>
+
+      <Section name="melt" title="Photo melt">
+        <PhotoMelt src="/lake.webp" height={520} className="tt-kit-bleed">
+          <div className="tt-kit-melt-text">
+            <p className="tt-kicker">Kit</p>
+            <p className="tt-serif tt-kit-display">Photo melt</p>
+          </div>
+        </PhotoMelt>
+        <p className="tt-mute">The photo blurs and eases into the white page, with no visible band.</p>
       </Section>
 
       <Section name="sheet" title="Sheet and toast">
