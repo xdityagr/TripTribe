@@ -186,6 +186,27 @@ def check_calendar_keyboard(browser, ctx):
     return page.errors
 
 
+def check_sheet_keyboard(browser, ctx):
+    page = open_page(browser)
+    goto(page, "kit")
+    opener = page.locator('[data-kit="open-sheet"]')
+    opener.click()
+    page.wait_for_timeout(500)
+    dialog = page.locator('[role="dialog"][aria-modal="true"]')
+    expect(dialog.is_visible(), "sheet did not open")
+    expect(page.evaluate("!!document.activeElement.closest('[role=dialog]')"), "focus did not move into the sheet")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(700)
+    expect(dialog.count() == 0, "Escape did not close the sheet")
+    expect(page.evaluate("document.activeElement.dataset.kit") == "open-sheet", "focus did not return to the opener")
+    page.locator('[data-kit="show-toast"]').click()
+    page.wait_for_timeout(400)
+    toast = page.locator(".tt-toast")
+    expect(toast.is_visible(), "toast did not appear")
+    expect(toast.get_by_role("button", name="Undo").count() == 1, "toast has no Undo action")
+    return page.errors
+
+
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
 
 

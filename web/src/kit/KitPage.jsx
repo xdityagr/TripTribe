@@ -7,6 +7,8 @@ import { Segmented } from "./Segmented";
 import { Stepper } from "./Stepper";
 import { Calendar } from "./Calendar";
 import { nightsBetween } from "./calendar-grid.js";
+import { Sheet } from "./Sheet";
+import { Toast } from "./Toast";
 
 // Living style guide at #kit. Not linked from the app.
 const SWATCHES = [
@@ -32,6 +34,8 @@ export function KitPage() {
   const [pace, setPace] = useState("Balanced");
   const [people, setPeople] = useState(4);
   const [dates, setDates] = useState({ start: null, end: null });
+  const [sheet, setSheet] = useState(false);
+  const [toast, setToast] = useState("");
   const nights = dates.start && dates.end ? nightsBetween(dates.start, dates.end) : null;
   const readout = !dates.start
     ? "Pick your dates"
@@ -140,6 +144,26 @@ export function KitPage() {
         <p className="tt-cal-note"><i />Holidays are marked, so long weekends stand out</p>
         <Button variant="cta" icon="arrow" disabled={!dates.end}>Continue · {readout}</Button>
       </Section>
+
+      <Section name="sheet" title="Sheet and toast">
+        <div className="tt-kit-row tt-kit-wrap">
+          <Button variant="secondary" icon="plus" data-kit="open-sheet" onClick={() => setSheet(true)}>Open a sheet</Button>
+          <Button variant="secondary" icon="check" data-kit="show-toast"
+            onClick={() => setToast("Gangaur Ghat removed from Day 1")}>Show a toast</Button>
+        </div>
+      </Section>
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Lake-view dinner">
+        <p className="tt-mute">Drag the handle down, tap outside, or press Escape to close.</p>
+        <div className="tt-kit-row" style={{ marginTop: 18 }}>
+          <span className="tt-kit-label"><b>Split between</b><span className="tt-mute">Everyone on the trip</span></span>
+          <Stepper label="People" value={people} min={1} max={15} onChange={setPeople} />
+        </div>
+        <div style={{ marginTop: 22 }}>
+          <Button variant="cta" icon="check" onClick={() => setSheet(false)}>Add ₹3,200</Button>
+        </div>
+      </Sheet>
+      <Toast message={toast} onClose={() => setToast("")}
+        action={{ label: "Undo", onPress: () => setToast("") }} />
     </div>
   );
 }

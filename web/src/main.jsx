@@ -10,6 +10,7 @@ import { Discover } from "./discover";
 import { IconSprite } from "./kit/icons";
 import { MotionRoot } from "./kit/MotionRoot";
 import { KitPage } from "./kit/KitPage";
+import { Toast } from "./kit/Toast";
 function App() {
   const lastExploreView = useRef({});
   const [data, D] = useState(null),
@@ -37,11 +38,6 @@ function App() {
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
-  useEffect(() => {
-    if (!msg) return;
-    const id = setTimeout(() => M(""), 6500);
-    return () => clearTimeout(id);
-  }, [msg]);
   useEffect(() => {
     if (!data) return;
     if (route.startsWith("join/"))
@@ -274,14 +270,7 @@ function App() {
           <span>India travel field guide</span>
         </footer>
       </div>
-      {msg && (
-        <div className="toast" role="status">
-          {msg}
-          <button aria-label="Dismiss" onClick={() => M("")}>
-            <Icon name="close" size={15} />
-          </button>
-        </div>
-      )}
+      <Toast message={msg} onClose={() => M("")} />
       {page !== "plan" && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {[...links, ["saved", "Saved", "heart"]].map(([r, label, icon]) => (
