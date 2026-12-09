@@ -1,13 +1,15 @@
 // Travel styles a person can pick on their profile. Saved as data.style = { name, pace, interests }.
 // `city` picks the stamp's photo (through cityPhoto, so real photos swap in later).
+// Mirrors the onboarding list (screens/home/styles.js on the Home builder's branch) so a style
+// picked in onboarding reads the same here; the integrator can make this import that file.
 
 export const STYLES = [
   { name: "Heritage hunter", line: "Slow mornings, long lunches and always one more fort.", pace: "Relaxed", interests: ["Heritage", "History", "Food"], city: "Jaipur" },
-  { name: "Food trail", line: "The day is planned around the next good meal.", pace: "Balanced", interests: ["Food", "Shopping"], city: "Kochi" },
-  { name: "Slow wanderer", line: "Lakes, gardens and nowhere in particular to be.", pace: "Relaxed", interests: ["Nature", "Craft"], city: "Udaipur" },
-  { name: "Craft collector", line: "Workshops, bazaars and the people who make things.", pace: "Balanced", interests: ["Craft", "Shopping", "Heritage"], city: "Mysuru" },
-  { name: "City sprinter", line: "Up early, see it all, sleep on the train home.", pace: "Packed", interests: ["History", "Heritage", "Shopping"], city: "Delhi" },
-  { name: "Coast drifter", line: "Sea air, long lunches and a sunset every evening.", pace: "Relaxed", interests: ["Nature", "Food"], city: "Panaji" },
+  { name: "Food trail", line: "The day is planned around lunch, then walked off in the market.", pace: "Balanced", interests: ["Food", "Shopping"], city: "Panaji" },
+  { name: "Slow wanderer", line: "Late starts, long walks and golden hour by the water.", pace: "Relaxed", interests: ["Nature", "Food"], city: "Kochi" },
+  { name: "Craft collector", line: "Workshops, weavers and a bag that will not quite close.", pace: "Balanced", interests: ["Craft", "Shopping"], city: "Udaipur" },
+  { name: "History buff", line: "Museums at opening time, monuments until closing.", pace: "Packed", interests: ["History", "Heritage"], city: "Delhi" },
+  { name: "See-it-all", line: "Up at dawn, every sight on the list, no regrets.", pace: "Packed", interests: ["Heritage", "Nature", "Food", "Shopping"], city: "Mysuru" },
 ];
 
 export const PACE_LABEL = { Relaxed: "Easy pace", Balanced: "Balanced pace", Packed: "Packed days" };

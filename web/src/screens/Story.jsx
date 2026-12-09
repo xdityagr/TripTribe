@@ -53,6 +53,7 @@ export default function Story({ storyKey }) {
     if (!count) return;
     const onKey = (e) => {
       if (e.defaultPrevented || e.target.closest?.("input, textarea")) return;
+      if (e.key === " " && e.target.closest?.("button, a")) return; // Space presses the focused button
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault();
         step((i) => i + 1);
