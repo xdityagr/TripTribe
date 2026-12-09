@@ -51,7 +51,9 @@ export default function Trips() {
           <m.section className="tt-trips-next" aria-labelledby="tt-trips-next-h" {...rise(0)}>
             <div className="tt-trips-sec">
               <h2 id="tt-trips-next-h">{live ? "On the road" : "Next up"}</h2>
-              {upcoming.length > 0 && <span className="tt-num">{upcoming.length} planned</span>}
+              {live
+                ? further.length > 0 && <span className="tt-num">{further.length} more planned</span>
+                : upcoming.length > 0 && <span className="tt-num">{upcoming.length} planned</span>}
             </div>
             {next ? (
               <BoardingPass trip={next} data={data} today={today} onOpen={() => go(`trip/${next.id}`)} />
