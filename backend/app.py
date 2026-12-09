@@ -73,6 +73,9 @@ async def session(request:Request,call_next):
         resp.set_cookie("tt_session",token,httponly=True,samesite="strict",max_age=31536000)
     if request.url.path.startswith("/api"):
         resp.headers["Cache-Control"]="no-store"
+    elif "cache-control" not in resp.headers:
+        # Revalidate the app's files on every load (cheap 304s), so a rebuilt bundle shows at once.
+        resp.headers["Cache-Control"]="no-cache"
     return resp
 
 def fetch(c,tid,user):

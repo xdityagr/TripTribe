@@ -56,6 +56,12 @@ class WebAssetTests(unittest.TestCase):
         for needle in ('viewport-fit=cover', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color" content="#ffffff"'):
             self.assertIn(needle, html)
 
+    def test_static_files_are_revalidated_so_updates_show_without_a_hard_reload(self):
+        for path in ("/", "/app.js", "/tt.css", "/tt/tokens.css"):
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertIn("no-cache", r.headers.get("cache-control", ""), path)
+
     def test_bundle_stays_within_the_phone_budget(self):
         # Before the overhaul: 66,124 bytes gzipped. Motion with LazyMotion + domMax,
         # AnimatePresence and drag measures ~59 KB on its own, so ~136 KB is the floor
