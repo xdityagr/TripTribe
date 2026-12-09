@@ -1,0 +1,106 @@
+/* Custom calendar = .cal in the plan-flow mockup, x1.3 (day cells raised to 44px for touch). */
+.tt-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tt-cal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.tt-cal-nav {
+  display: flex;
+  gap: 8px;
+}
+.tt-cal-wd,
+.tt-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.tt-cal-wd {
+  margin-top: 12px;
+  height: 24px;
+  align-items: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9aa0ab;
+}
+.tt-cal-clip {
+  position: relative;
+  overflow: hidden;
+}
+.tt-cal-grid {
+  row-gap: 4px;
+  margin-top: 6px;
+}
+.tt-cal-d {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  font: 600 15.5px/1 var(--tt-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--tt-ink);
+}
+.tt-cal-d:focus-visible {
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.tt-cal-d.is-past {
+  color: #c9cdd5;
+  cursor: default;
+}
+.tt-cal-d.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tt-ink);
+}
+.tt-cal-d.is-hol::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+  z-index: 2;
+}
+.tt-cal-d.is-in {
+  background: #f1f2f5;
+}
+.tt-cal-d.is-start {
+  background: linear-gradient(90deg, transparent 50%, #f1f2f5 50%);
+}
+.tt-cal-d.is-end {
+  background: linear-gradient(90deg, #f1f2f5 50%, transparent 50%);
+}
+.tt-cal-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tt-ink);
+  color: #fff;
+}
+.tt-cal-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--tt-t-meta);
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-cal-note i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+}

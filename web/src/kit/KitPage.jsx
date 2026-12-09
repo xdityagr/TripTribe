@@ -5,6 +5,8 @@ import { Button, IconButton } from "./Button";
 import { Chip } from "./Chip";
 import { Segmented } from "./Segmented";
 import { Stepper } from "./Stepper";
+import { Calendar } from "./Calendar";
+import { nightsBetween } from "./calendar-grid.js";
 
 // Living style guide at #kit. Not linked from the app.
 const SWATCHES = [
@@ -29,6 +31,15 @@ export function KitPage() {
   const [tab, setTab] = useState("Plan");
   const [pace, setPace] = useState("Balanced");
   const [people, setPeople] = useState(4);
+  const [dates, setDates] = useState({ start: null, end: null });
+  const nights = dates.start && dates.end ? nightsBetween(dates.start, dates.end) : null;
+  const readout = !dates.start
+    ? "Pick your dates"
+    : nights === null
+      ? "Now pick the last day"
+      : nights === 0
+        ? "Day trip"
+        : nights + (nights === 1 ? " night" : " nights");
   const toggle = (x) => setPicked((p) => (p.includes(x) ? p.filter((y) => y !== x) : [...p, x]));
   return (
     <div className="tt tt-kit">
@@ -121,6 +132,13 @@ export function KitPage() {
           </span>
           <Stepper label="Travellers" value={people} min={1} max={15} onChange={setPeople} />
         </div>
+      </Section>
+
+      <Section name="calendar" title="Calendar">
+        <Calendar value={dates} onChange={setDates} today="2026-12-10" month={{ year: 2026, month0: 11 }}
+          marks={{ "2026-12-25": "holiday" }} />
+        <p className="tt-cal-note"><i />Holidays are marked, so long weekends stand out</p>
+        <Button variant="cta" icon="arrow" disabled={!dates.end}>Continue · {readout}</Button>
       </Section>
     </div>
   );

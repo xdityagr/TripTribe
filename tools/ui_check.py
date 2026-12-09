@@ -165,6 +165,27 @@ def check_segmented_keyboard(browser, ctx):
     return page.errors
 
 
+def check_calendar_keyboard(browser, ctx):
+    page = open_page(browser)
+    goto(page, "kit")
+    cal = page.locator('[data-kit="calendar"]')
+    day = lambda iso: cal.locator(f'[data-date="{iso}"]')
+    expect(day("2026-12-09").is_disabled(), "past day 9 Dec should be disabled")
+    day("2026-12-25").click()
+    day("2026-12-25").focus()
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(150)
+    expect(day("2026-12-27").get_attribute("aria-pressed") == "true", "27 Dec not selected as the end")
+    expect("2 nights" in cal.inner_text(), "readout does not say 2 nights")
+    expect("is-in" in (day("2026-12-26").get_attribute("class") or ""), "26 Dec not marked inside the range")
+    cal.get_by_role("button", name="Next month").click()
+    page.wait_for_timeout(500)
+    expect("January 2027" in cal.inner_text(), "next month heading is not January 2027")
+    return page.errors
+
+
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}
 
 
