@@ -5,11 +5,9 @@
 }
 .tt-screen {
   position: relative;
-  /* Opaque so the screen sliding over another hides it; matches the old page colours. */
-  background: #f8f7f1;
-}
-.discovery-shell .tt-screen {
-  background: #121715;
+  /* Opaque so the screen sliding over another hides it. */
+  background: var(--tt-surface);
+  min-height: 100vh;
 }
 .tt-edge-swipe {
   position: fixed;

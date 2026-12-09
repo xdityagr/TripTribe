@@ -1,0 +1,32 @@
+import React from "react";
+import { initials } from "./format.js";
+import { useApp } from "./context.js";
+import { IconButton } from "../kit/Button";
+
+const TONES = ["#ffd9c9", "#d8e8ff", "#dff3e6", "#f3e3ff", "#ffeec2", "#e3e6ea"];
+const toneOf = (name = "") => TONES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+
+// Serif-initial monogram (the avatar until a photo exists).
+export function Monogram({ name, size = 40, you = false, className = "" }) {
+  return (
+    <span className={"tt-mono " + className} style={{ width: size, height: size, fontSize: size * 0.46, background: toneOf(name) }}
+      title={name} aria-label={you ? `${name} (you)` : name} role="img">
+      {initials(name)}
+    </span>
+  );
+}
+// Overlapping faces, "+3" after max.
+export function Faces({ names = [], max = 4, size = 30, className = "" }) {
+  const shown = names.slice(0, max), rest = names.length - shown.length;
+  return (
+    <span className={"tt-faces " + className} aria-label={names.join(", ")}>
+      {shown.map((n) => <Monogram key={n} name={n} size={size} />)}
+      {rest > 0 && <span className="tt-mono tt-mono-more" style={{ width: size, height: size, fontSize: size * 0.36 }}>+{rest}</span>}
+    </span>
+  );
+}
+// Back button. onPhoto = glass button for use over a photo.
+export function BackButton({ fallback = "home", onPhoto = false, label = "Back" }) {
+  const { back } = useApp();
+  return <IconButton icon="chevl" label={label} variant={onPhoto ? "glass-photo" : "soft"} onClick={() => back(fallback)} />;
+}
