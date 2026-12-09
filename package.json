@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "build": "node build.cjs",
-    "start": "python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765"
+    "start": "python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765",
+    "test:web": "node --test \"web/src/**/*.test.js\""
   },
   "dependencies": {
     "motion": "15.0.2",
