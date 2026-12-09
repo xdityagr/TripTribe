@@ -1,4 +1,6 @@
 import React from "react";
+import { TTIcon } from "./kit/icons";
+import { LEGACY_ALIAS } from "./kit/icon-data.js";
 export const money = (n) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -37,6 +39,7 @@ export async function api(path, body) {
   return data;
 }
 export function Icon({ name, size = 18 }) {
+  if (LEGACY_ALIAS[name]) return <TTIcon name={LEGACY_ALIAS[name]} size={size} />;
   const paths = {
     back: <path d="M20 12H4m7-7-7 7 7 7" />,
     left: <path d="m14 6-6 6 6 6" />,

@@ -7,6 +7,7 @@ import Community from "./community";
 import Journey, { cities } from "./journey";
 import { Guide } from "./explore";
 import { Discover } from "./discover";
+import { IconSprite } from "./kit/icons";
 function App() {
   const lastExploreView = useRef({});
   const [data, D] = useState(null),
@@ -61,6 +62,7 @@ function App() {
   if (!data)
     return (
       <main>
+        <IconSprite />
         <Brand />
         <p role="status">{msg || "Opening your field guide…"}</p>
       </main>
@@ -107,6 +109,7 @@ function App() {
   };
   return (
     <>
+      <IconSprite />
       <div
         className={
           "shell " +
