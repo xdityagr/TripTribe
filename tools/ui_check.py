@@ -83,7 +83,7 @@ def goto(page, route):
 def create_trip(page):
     if not page.url.startswith(BASE):
         goto(page, "home")
-    return page.evaluate(
+    trip = page.evaluate(
         """async () => {
             const r = await fetch('/api/trips', {method: 'POST', headers: {'Content-Type': 'application/json'},
               body: JSON.stringify({city: 'Udaipur', date: '2026-12-25', members: ['Aanya', 'Rohan', 'Kabir', 'Isha'],
@@ -93,6 +93,9 @@ def create_trip(page):
             return j.id;
         }"""
     )
+    page.reload()  # the app loads its trip list once; reload so it sees the new trip
+    page.wait_for_load_state("networkidle")
+    return trip
 
 
 def legacy_shots(browser, prefix):
@@ -262,6 +265,63 @@ def check_kit_reduced(browser, ctx):
     expect(transform in ("none", "matrix(1, 0, 0, 1, 0, 0)"), f"lens still animating under reduced motion: {transform}")
     page.screenshot(path=str(SHOTS / "kit-reduced.png"), full_page=True)
     return page.errors
+
+
+def open_first_trip(page):
+    goto(page, "trips")
+    page.locator("main .destcard").first.click()
+    page.wait_for_function("location.hash.startsWith('#trip/')", timeout=5000)
+    page.wait_for_timeout(700)
+
+
+def check_back_forward(browser, ctx):
+    page = open_page(browser)
+    ctx["create_trip"](page)
+    open_first_trip(page)
+    page.go_back()
+    page.wait_for_timeout(800)
+    expect(page.evaluate("location.hash") == "#trips", "back did not return to #trips")
+    expect("My trips" in page.locator("main").inner_text(), "Trips screen is blank after going back")
+    page.go_forward()
+    page.wait_for_timeout(800)
+    expect(page.evaluate("location.hash").startswith("#trip/"), "forward did not reopen the trip")
+    size = page.evaluate("(() => { const m = document.querySelector('main'); return [m.offsetHeight, m.innerText.trim().length]; })()")
+    expect(size[0] > 200 and size[1] > 0, f"trip screen blank after forward: {size}")
+    goto(page, "story/missing")
+    page.wait_for_timeout(600)
+    expect(page.locator(".tt-toast").is_visible(), "missing story link shows no message")
+    page.goto(f"{ctx['base']}/#join/bad")
+    page.wait_for_timeout(1500)
+    expect(page.evaluate("location.hash") == "#home", "a bad join link did not land on #home")
+    expect(page.locator(".tt-toast").is_visible(), "a bad join link shows no message")
+    # The app legitimately logs failed API calls (404/400) for the bad links above.
+    return [e for e in page.errors if "Failed to load resource" not in e]
+
+
+def drag_from_edge(page):
+    page.mouse.move(4, 420)
+    page.mouse.down()
+    for i in range(1, 13):
+        page.mouse.move(4 + i * 26, 420)
+        page.wait_for_timeout(16)
+    page.mouse.up()
+
+
+def check_swipe_back(browser, ctx):
+    page = open_page(browser, init_script="Object.defineProperty(navigator, 'standalone', {get: () => true})")
+    ctx["create_trip"](page)
+    open_first_trip(page)
+    drag_from_edge(page)
+    page.wait_for_timeout(1000)
+    expect(page.evaluate("location.hash") == "#trips", "edge swipe did not go back when installed")
+    errors = list(page.errors)
+    plain = open_page(browser)
+    ctx["create_trip"](plain)
+    open_first_trip(plain)
+    drag_from_edge(plain)
+    plain.wait_for_timeout(1000)
+    expect(plain.evaluate("location.hash").startswith("#trip/"), "edge swipe navigated in a browser tab")
+    return errors + plain.errors
 
 
 CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("check_")}

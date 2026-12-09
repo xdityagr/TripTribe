@@ -13,6 +13,7 @@ import { KitPage } from "./kit/KitPage";
 import { Toast } from "./kit/Toast";
 import { GlassNav } from "./kit/GlassNav";
 import { MapSoon } from "./kit/MapSoon";
+import { Screen } from "./kit/Screen";
 function App() {
   const lastExploreView = useRef({});
   const [data, D] = useState(null),
@@ -32,7 +33,6 @@ function App() {
   const go = (x) => {
     location.hash = x;
     R(x);
-    window.scrollTo(0, 0);
   };
   useEffect(() => {
     reload().catch((e) => M(e.message));
@@ -166,6 +166,7 @@ function App() {
           </div>
         </header>
         <main>
+          <Screen route={route}>
           {page === "plan" ? (
             <Journey
               key={selected}
@@ -269,6 +270,7 @@ function App() {
           ) : (
             <button onClick={() => go("home")}>Open field guide</button>
           )}
+          </Screen>
         </main>
         <footer>
           <Brand />
