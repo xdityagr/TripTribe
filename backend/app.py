@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from .catalog import CITIES, PLACES
-from .engine import generate, proposal, balances, MODES, schedule, origin, leg, best_insertion
+from .engine import generate, proposal, balances, MODES, schedule, origin, leg, hop, best_insertion, replan
 from .assistant import classify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -304,8 +304,8 @@ def options(tid:str,r:Request,day:int=0,window:int=120,at:int=540):
     for p in PLACES.values():
         if p["city"]!=t["city"] or any(s["id"]==p["id"] for s in previous) or fixed and fixed["id"]==p["id"]: continue
         coordinate=(p["lat"],p["lon"])
-        outward=leg(pos,coordinate,t["mode"])
-        back=leg(coordinate,anchor,t["mode"])
+        outward=hop(pos,coordinate,t["mode"])
+        back=hop(coordinate,anchor,t["mode"])
         visit_start=max(now+outward["minutes"],p["opens"])
         end=visit_start+p["minutes"]
         if end>p["closes"] or end+back["minutes"]>deadline: continue
