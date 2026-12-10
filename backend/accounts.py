@@ -26,7 +26,7 @@ LEVELS = ("everyone", "tribe", "nobody")
 DEFAULT_PRIVACY = dict(discoverable="everyone", add_to_trips="everyone")
 # Cities with a cover photo in web/public/photos (a test keeps this in step with the files).
 COVER_CITIES = ("Jaipur", "Udaipur", "Kochi", "Panaji", "Mysuru", "Delhi", "Bengaluru", "Mumbai", "Chennai",
-                "Kolkata", "Ahmedabad", "Lucknow")
+                "Kolkata", "Ahmedabad", "Lucknow", "Hyderabad", "Pune", "Chandigarh")
 PROVIDERS = {"google.com": "google", "password": "email", "emailLink": "email", "phone": "phone"}
 BAD_TOKEN = "Sign-in didn't go through. Please try again."
 
