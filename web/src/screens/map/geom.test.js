@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MIN_NEARBY_ZOOM, boundsOf, boxAround, boxParam, canWebGL, capBox, cluster, inIndia, movedFar, zoomBucket } from "./geom.js";
+import { MIN_NEARBY_ZOOM, boundsOf, boxAround, boxParam, canWebGL, capBox, clearOf, cluster, inIndia, movedFar, zoomBucket } from "./geom.js";
 
 test("a small visible area is sent as it is", () => {
   const box = capBox([77.2, 28.6, 77.25, 28.66]);
@@ -39,6 +39,19 @@ test("pins close together on screen gather into one cluster, apart when zoomed i
   assert.equal(single.id, "c");
   assert.equal(cluster(pts, 17, 44).length, 3);
   assert.deepEqual(cluster([], 12, 44), []);
+});
+
+test("a layer's pins give way to the Tribe picks they would sit under", () => {
+  const pick = { id: "p", lat: 28.6, lon: 77.2 };
+  const under = { id: "u", lat: 28.6001, lon: 77.2001 }; // about 15 m away
+  const beside = { id: "b", lat: 28.6, lon: 77.2012 }; // about 120 m away
+  // at zoom 16 a metre is about a pixel here: 15 m is under the pick, 120 m is clear of it
+  assert.deepEqual(clearOf([under, beside], [pick], 16, 30).map((g) => g.id), ["b"]);
+  // zoomed out, both sit on it
+  assert.deepEqual(clearOf([under, beside], [pick], 12, 30), []);
+  // nothing to give way to
+  const groups = [under, beside];
+  assert.equal(clearOf(groups, [], 16), groups);
 });
 
 test("a cluster is led by the first point given", () => {
