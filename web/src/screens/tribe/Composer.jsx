@@ -14,7 +14,6 @@ import { Pressable } from "../../kit/Pressable";
 import { Chip } from "../../kit/Chip";
 import { TTIcon } from "../../kit/icons";
 import { springs, stagger } from "../../kit/motion.js";
-import { photoSpot } from "../place/spot.js";
 import { PostItem } from "../feed/PostItem";
 import { PhotoPicker, releasePreviews, useUploads } from "../feed/PhotoPicker";
 import { mediaIds, uploadLabel, uploadSummary } from "../feed/uploads.js";
@@ -361,7 +360,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
         {places.map((p) => (
           <Pressable key={p.id} role="radio" aria-checked={d.place === p.id} className={"tt-tribe-compose-place" + (d.place === p.id ? " is-on" : "")}
             onClick={() => set({ place: p.id })}>
-            <span className="tt-tribe-compose-place-ph" style={{ backgroundImage: `url(${placePhoto(p).small})`, backgroundPosition: photoSpot(p.id) }} />
+            <span className="tt-tribe-compose-place-ph" style={{ backgroundImage: `url(${placePhoto(p).small})`, backgroundPosition: "center" }} />
             <span className="tt-tribe-compose-place-tx">
               <b>{p.name}</b>
               <small>{p.tag}</small>

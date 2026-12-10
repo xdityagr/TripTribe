@@ -5,11 +5,15 @@ GET  /api/places/config                        {"enabled", "mapsKey", "mapId"}: 
 GET  /api/places/nearby?lat=&lon=&kind=&radius= popular places of one kind around a point in India.
 GET  /api/places/search?q=&lat=&lon=           places by name, biased towards the map centre.
 GET  /api/places/details?id=                   one place in full: hours, contact, photos, summary, reviews.
-GET  /api/places/photo?name=&w=                a 302 to the photo on Google's image servers.
+GET  /api/places/photo?place=|id=&n=|name=&w=  a 302 to the photo on Google's image servers: a catalogue
+                                               place's first photo, a Google place's nth (0-9), or a named one.
 POST /api/places/picks {"items": [...]}        Google ids and a photo for our own catalogue places.
 
 Google's terms let us keep place IDs and nothing else, so no answer from Google is stored or cached
-here. The one exception is the browser's own copy of a photo redirect (private, an hour). Spending
+here. Photos are linked by place (place= or id=&n=), never by Google's photo names, which change on every
+answer: one link per photo that never changes lets the browser keep its own copy of the redirect for a
+day, as long as Google lets it keep the image. A place without a photo of its own is sent to NO_PHOTO,
+never to another place's or its city's photo. Spending
 has a daily cap per bucket (list, details, photo, free) counted in the database for every server
 instance, and each person is throttled. Keys come from the environment, or from .env when running
 locally, and are never logged. Only the browser key, which is made for browsers, leaves the server.
@@ -382,16 +386,25 @@ def hours_line(line):
     return TIME.sub(short, line)
 
 
-def photo_of(p):
+def photo_name(p):
     name = p.get("name") if isinstance(p, dict) else None
-    if not isinstance(name, str) or len(name) > 2000 or not PHOTO_NAME.fullmatch(name):
-        return None
-    return dict(url=f"/api/places/photo?name={name}&w=800", width=count(p.get("widthPx")),
+    return name if isinstance(name, str) and len(name) <= 2000 and PHOTO_NAME.fullmatch(name) else None
+
+
+def google_photos(p):
+    """A place's photos that are Google photo names, in Google's order: what n counts."""
+    return [x for x in items(p.get("photos")) if photo_name(x)]
+
+
+def photo_of(p, n):
+    """Photo n of a place, by its fixed link: the place id is the one in the photo's name."""
+    pid = photo_name(p).split("/")[1]
+    return dict(url=f"/api/places/photo?id={pid}&n={n}&w=800", width=count(p.get("widthPx")),
                 height=count(p.get("heightPx")), author=person_of(next(iter(items(p.get("authorAttributions"))), None)))
 
 
 def photos_of(p, limit):
-    return [x for x in map(photo_of, items(p.get("photos"))) if x][:limit]
+    return [photo_of(x, n) for n, x in enumerate(google_photos(p)[:limit])]
 
 
 def person_of(a):
@@ -624,20 +637,51 @@ def google_image(uri):
             and any(host == h or host.endswith("." + h) for h in PHOTO_HOSTS))
 
 
+NO_PHOTO = "/tt/no-photo.svg"  # a place without a photo of its own
+KEEP_PHOTO = "private, max-age=86400"  # Google lets the browser keep the image itself a day
+KEEP_NO_PHOTO = "private, max-age=3600"  # it may have one tomorrow
+PHOTOS_PER_PLACE = 10  # n runs 0-9, as the gallery does
+
+
 @router.get("/api/places/photo")
-def photo(r: Request, name: str | None = None, w: str | None = None):
+def photo(r: Request, name: str | None = None, place: str | None = None, id: str | None = None,
+          n: str | None = None, w: str | None = None):
     key = need_key()
-    if not isinstance(name, str) or len(name) > 2000 or not PHOTO_NAME.fullmatch(name):
+    if sum(x is not None for x in (name, place, id)) != 1 or (n is not None and id is None):
+        fail("Choose a photo.")
+    if name is not None and not (len(name) <= 2000 and PHOTO_NAME.fullmatch(name)):
+        fail("Choose a photo.")
+    if place is not None and place not in CATALOGUE:
+        fail("Choose a photo.")
+    if id is not None and not PLACE_ID.fullmatch(id):
+        fail("Choose a photo.")
+    index = 0 if n in (None, "") else number(n, 0, PHOTOS_PER_PLACE - 1, "photo number")
+    if index != int(index):
         fail("Choose a photo.")
     width = 800 if w in (None, "") else round(min(1600, max(100, number(w, -math.inf, math.inf, "width"))))
     per_person(r, "places_photo")
+    if name is not None:  # a named photo: Google's names change, so the browser keeps it only an hour
+        return media(name, width, key, "private, max-age=3600")
+    pid = linked(place, key) if place is not None else id
+    if pid is CAPPED:
+        return RedirectResponse(NO_PHOTO, 302, headers={"Cache-Control": "no-store"})  # past the free cap: ask again
+    named = nth_photo(pid, int(index), key) if pid else None
+    if named is GONE and place is not None:  # Google no longer knows the linked id: look it up again next time
+        with store.db() as c:
+            c.execute("delete from place_links where key=?", (place,))
+    if not isinstance(named, str):
+        return RedirectResponse(NO_PHOTO, 302, headers={"Cache-Control": "no-store" if named is CAPPED else KEEP_NO_PHOTO})
+    return media(named, width, key, KEEP_PHOTO)
+
+
+def media(name, width, key, keep):
     take("photo")
     answer = google(f"{API}{name}/media?maxWidthPx={width}&skipHttpRedirect=true", key)
     uri = answer.get("photoUri")
     if not google_image(uri):
         complain("media", key, "photoUri", "not on Google's image servers")
         fail(DOWN, 502)
-    return RedirectResponse(uri, 302, headers={"Cache-Control": "private, max-age=3600"})
+    return RedirectResponse(uri, 302, headers={"Cache-Control": keep})
 
 
 # ---- Catalogue places linked to Google ----------------------------------------------------------
@@ -674,11 +718,40 @@ def find(pick, key):
 
 
 GONE = object()  # Google no longer knows a linked id
+CAPPED = object()  # past the free cap for today
 
 
 def first_photo(pid, key):
     answer = google(f"{API}places/{pid}?{LANGUAGE_QUERY}", key, PICK_PHOTO_MASK, missing_ok=True)
     return GONE if answer is None else next(iter(photos_of(answer, 1)), None)
+
+
+def nth_photo(pid, index, key):
+    """The name of a Google place's photo `index`, None when it has no such photo, GONE when Google no
+    longer knows the place, CAPPED past the free cap. Place Details with photos only is the free SKU."""
+    if not spend("free", 1):
+        return CAPPED
+    answer = google(f"{API}places/{pid}?{LANGUAGE_QUERY}", key, PICK_PHOTO_MASK, missing_ok=True)
+    if answer is None:
+        return GONE
+    named = google_photos(answer)
+    return photo_name(named[index]) if index < len(named) else None
+
+
+def linked(k, key):
+    """The Google id of catalogue place k: the stored link, or a search when there is none yet (or it
+    found nothing over RETRY_NULL ago). None when Google has no match; CAPPED past the free cap."""
+    with store.db() as c:
+        row = c.execute("select google_id, checked_at from place_links where key=?", (k,)).fetchone()
+    if row and (row["google_id"] or (row["checked_at"] or 0) >= now_us() - RETRY_NULL):
+        return row["google_id"]
+    if not spend("free", 1):
+        return CAPPED
+    pid = find(k, key)
+    with store.db() as c:
+        c.execute("insert into place_links(key, google_id, checked_at) values(?,?,?) on conflict(key) "
+                  "do update set google_id=excluded.google_id, checked_at=excluded.checked_at", (k, pid, now_us()))
+    return pid
 
 
 @router.post("/api/places/picks")
@@ -719,8 +792,8 @@ def picks(r: Request, payload: Any = Body(None)):
             if picture is GONE:
                 gone.append(k)
                 ids[k] = None
-            else:
-                photos[k] = picture
+            elif picture:
+                photos[k] = dict(picture, url=f"/api/places/photo?place={k}&w=800")  # the link that never changes
         if gone:  # look these up again next time
             with store.db() as c:
                 c.execute(f"delete from place_links where key in ({marks(len(gone))})", gone)

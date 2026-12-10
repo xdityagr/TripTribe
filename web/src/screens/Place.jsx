@@ -13,7 +13,6 @@ import { PhotoMelt } from "../kit/PhotoMelt";
 import { springs, stagger } from "../kit/motion.js";
 import { bestTime, firstSentence, hourLabel, hoursLabel, listenLabel, nowMinutes, openState, restOfNote } from "./place/hours.js";
 import { nearby } from "./place/near.js";
-import { photoSpot } from "./place/spot.js";
 import { useCityTrip, planTripTo } from "./place/useCityTrip.js";
 import { monthLabel, tipFor } from "./tribe/feed.js";
 import { Glyph } from "./tribe/Glyph";
@@ -30,7 +29,6 @@ export default function Place({ id }) {
   return <PlacePage key={id} place={place} />;
 }
 
-const spot = photoSpot;
 const nameSize = (name) => (name.length > 20 ? " is-longer" : name.length > 12 ? " is-long" : "");
 
 function Missing() {
@@ -356,7 +354,7 @@ function Nearby({ list, cityTrip }) {
           return (
             <div key={p.id} className="tt-place-nc">
               <Pressable className="tt-place-nc-open" onClick={() => go("place/" + p.id)}>
-                <span className="tt-place-nc-ph" style={{ backgroundImage: `url(${ph.src})`, backgroundPosition: spot(p.id) }} />
+                <span className="tt-place-nc-ph" style={{ backgroundImage: `url(${ph.small})`, backgroundPosition: ph.position }} />
                 <b>{p.name}</b>
                 <span className="tt-place-nc-meta tt-num">
                   {minutes} min walk · {p.fee ? inr(p.fee) : "free"}

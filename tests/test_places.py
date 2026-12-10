@@ -98,7 +98,7 @@ COFFEE_HOUSE_PLACE = {
     "id": "ChIJV1KuKyb9DDkRiEOR5pkSzUM", "name": "Indian Coffee House", "kind": "cafes", "type": "Cafe",
     "lat": 28.632803, "lon": 77.219771, "rating": 4.1, "ratings": 18234, "price": 1, "openNow": True,
     "closesAt": "9 pm", "address": "Mohan Singh Place, Connaught Place, New Delhi",
-    "photo": {"url": "/api/places/photo?name=" + PHOTO + "&w=800", "width": 4032, "height": 3024,
+    "photo": {"url": "/api/places/photo?id=ChIJV1KuKyb9DDkRiEOR5pkSzUM&n=0&w=800", "width": 4032, "height": 3024,
               "author": {"name": "Rohan Mehta", "uri": "https://maps.google.com/maps/contrib/115526"}},
 }
 DHABA = {"id": "ChIJ_dhaba_connaught_01", "displayName": {"text": "Kake Da Hotel"}, "primaryType": "indian_restaurant",
@@ -439,10 +439,10 @@ class DetailsTests(PlacesCase):
                            "Wheelchair access", "Parking"],
         })
         self.assertEqual(len(photos), 10)  # the odd one out, not a Google photo name, is dropped
-        self.assertEqual(photos[0], {"url": "/api/places/photo?name=places/ChIJV1KuKyb9DDkRiEOR5pkSzUM/photos/P0&w=800",
+        self.assertEqual(photos[0], {"url": "/api/places/photo?id=ChIJV1KuKyb9DDkRiEOR5pkSzUM&n=0&w=800",
                                      "width": 1200, "height": 800,
                                      "author": {"name": "Guest 0", "uri": "https://maps.google.com/maps/contrib/0"}})
-        self.assertEqual(photos[1]["url"], "/api/places/photo?name=places/ChIJV1KuKyb9DDkRiEOR5pkSzUM/photos/P1&w=800")
+        self.assertEqual(photos[1]["url"], "/api/places/photo?id=ChIJV1KuKyb9DDkRiEOR5pkSzUM&n=1&w=800")
         self.assertEqual(len(reviews), 3)
         self.assertEqual(reviews[0], {"author": {"name": "Asha K", "uri": "https://www.google.com/maps/contrib/1/reviews"},
                                       "rating": 5, "text": "Great filter coffee. Cheap too.", "when": "2 weeks ago"})
@@ -742,7 +742,7 @@ class PicksTests(PlacesCase):
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual(r.json(), {"picks": {
             "jaipur-1": {"id": "ChIJ_hawa_mahal_000001", "photo": {
-                "url": "/api/places/photo?name=places/ChIJ_hawa_mahal_000001/photos/AXCi2Q_01&w=800",
+                "url": "/api/places/photo?place=jaipur-1&w=800",
                 "width": 800, "height": 600, "author": {"name": "Meera", "uri": "https://maps.google.com/c/9"}}},
             "jaipur-2": {"id": None, "photo": None}}})
         searches = sorted(fake.asked("text"), key=lambda c: c["body"]["textQuery"])
@@ -870,3 +870,82 @@ class NothingKeptTests(PlacesCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---- Fixed photo links: one link per photo that never changes, so the browser can keep it -------
+
+class FixedPhotoTests(PlacesCase):
+    def google(self, **answers):
+        return super().google(**dict(dict(text=lambda call: TEXT_ANSWERS[call["body"]["textQuery"]],
+                                          details=pick_details), **answers))
+
+    def test_a_catalogue_place_has_one_fixed_link_that_the_browser_keeps_a_day(self):
+        fake = self.google()
+        r = self.get("photo", place="jaipur-1", w="400")
+        self.assertEqual(r.status_code, 302, r.text)
+        self.assertEqual(r.headers["location"], PHOTO_URI)
+        self.assertEqual(r.headers["cache-control"], "private, max-age=86400")  # as long as Google lets it keep the image
+        self.assertEqual([c["what"] for c in fake.calls], ["text", "details", "photo"])
+        self.assertEqual(fake.asked("details")[0]["headers"]["x-goog-fieldmask"], "id,photos")  # the free SKU
+        self.assertEqual(fake.asked("photo")[0]["url"], "https://places.googleapis.com/v1/"
+                         + pick_photo("ChIJ_hawa_mahal_000001") + "/media?maxWidthPx=400&skipHttpRedirect=true")
+        again = self.get("photo", place="jaipur-1", w="400", client=TestClient(module.app, follow_redirects=False))
+        self.assertEqual(again.headers["location"], PHOTO_URI)
+        self.assertEqual(len(fake.asked("text")), 1)  # the link to Google is kept; the search is never repeated
+        self.assertEqual(self.picks("jaipur-1").json()["picks"]["jaipur-1"]["photo"]["url"], "/api/places/photo?place=jaipur-1&w=800")
+
+    def test_a_place_with_no_photo_of_its_own_gets_the_no_photo_picture_never_another_photo(self):
+        fake = self.google()
+        r = self.get("photo", place="jaipur-2")  # Google has no match near enough
+        self.assertEqual((r.status_code, r.headers["location"]), (302, places.NO_PHOTO))
+        self.assertEqual(r.headers["cache-control"], "private, max-age=3600")  # it may have one tomorrow
+        fake.answers["details"] = lambda call: {"id": "ChIJ_jantar_mantar_001"}  # linked, but without photos
+        r = self.get("photo", place="jaipur-3")
+        self.assertEqual(r.headers["location"], places.NO_PHOTO)
+        self.assertEqual(fake.asked("photo"), [])
+        self.assertTrue(places.NO_PHOTO.startswith("/") and not places.NO_PHOTO.startswith("//"))
+
+    def test_google_places_and_their_galleries_have_fixed_links_by_place_and_number(self):
+        fake = self.google(details=details_answer())
+        r = self.get("photo", id=COFFEE_HOUSE["id"], n="1", w="1200")
+        self.assertEqual((r.status_code, r.headers["location"]), (302, PHOTO_URI))
+        self.assertEqual(r.headers["cache-control"], "private, max-age=86400")
+        details, = fake.asked("details")
+        self.assertEqual(details["headers"]["x-goog-fieldmask"], "id,photos")
+        # number 1 counts Google's photos only: the odd one out at index 1 is skipped, as in the gallery
+        self.assertIn("/v1/places/ChIJV1KuKyb9DDkRiEOR5pkSzUM/photos/P1/media?maxWidthPx=1200&", fake.asked("photo")[0]["url"])
+        self.assertEqual(self.get("photo", id=COFFEE_HOUSE["id"]).status_code, 302)  # no number: the first
+        self.assertIn("/photos/P0/media?maxWidthPx=800&", fake.asked("photo")[-1]["url"])
+        fake.answers["details"] = pick_details  # one photo only
+        r = self.get("photo", id="ChIJ_jantar_mantar_001", n="3")
+        self.assertEqual((r.status_code, r.headers["location"]), (302, places.NO_PHOTO))
+        self.assertEqual(len(fake.asked("photo")), 2)
+
+    def test_a_google_place_that_is_gone_shows_the_no_photo_picture(self):
+        self.google(details=http_error(404, "Not found", "NOT_FOUND"))
+        r = self.get("photo", id=COFFEE_HOUSE["id"])
+        self.assertEqual((r.status_code, r.headers["location"]), (302, places.NO_PHOTO))
+
+    def test_exactly_one_well_formed_way_of_naming_the_photo(self):
+        fake = self.google()
+        for params in ({}, dict(place="jaipur-1", id=COFFEE_HOUSE["id"]), dict(name=PHOTO, place="jaipur-1"),
+                       dict(place="not-a-place"), dict(place=""), dict(id="bad id!"), dict(id=COFFEE_HOUSE["id"], n="-1"),
+                       dict(id=COFFEE_HOUSE["id"], n="x"), dict(id=COFFEE_HOUSE["id"], n="10"), dict(place="jaipur-1", n="1")):
+            self.assertRefused(self.get("photo", **params), 400, "bad_input")
+        self.assertEqual(fake.calls, [])
+
+    def test_without_a_key_fixed_links_are_off_too(self):
+        os.environ.pop("GOOGLE_PLACES_KEY")
+        fake = self.google()
+        for params in (dict(place="jaipur-1"), dict(id=COFFEE_HOUSE["id"])):
+            self.assertRefused(self.get("photo", **params), 503, "places_off")
+        self.assertEqual(fake.calls, [])
+
+    def test_past_the_free_cap_the_no_photo_picture_is_not_kept(self):
+        os.environ["PLACES_CAP_FREE"] = "0"
+        fake = self.google()
+        for params in (dict(place="jaipur-1"), dict(id=COFFEE_HOUSE["id"])):
+            r = self.get("photo", **params)
+            self.assertEqual((r.status_code, r.headers["location"]), (302, places.NO_PHOTO))
+            self.assertEqual(r.headers["cache-control"], "no-store")  # ask again next time
+        self.assertEqual(fake.calls, [])

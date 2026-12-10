@@ -20,3 +20,13 @@ test("a city shows its own photo, and only its own", () => {
   assert.equal(ownCityPhoto("Jaipur").src, "/photos/jaipur.webp");
   assert.equal(ownCityPhoto("Shillong"), null);
 });
+
+test("on the map a guide place's photo comes from its Google pick, which knows it has one, not the place link", async () => {
+  const { setPlacePhotos } = await import("../../app/photos.js");
+  setPlacePhotos(true);
+  try {
+    assert.equal(ownPhoto(spotFromPlace(lodhiArt)), null); // its pick (spot.photo) shows it, or its icon tile does
+  } finally {
+    setPlacePhotos(false);
+  }
+});

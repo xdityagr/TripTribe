@@ -121,7 +121,8 @@ export function StoryCard({ post, preview = false, onDoubleTap, eager, full }) {
   const photo = place ? placePhoto(place) : cityPhoto(post.city);
   const k = kindOf(post.kind);
   const tap = useDoubleTap(preview ? null : onDoubleTap);
-  const spot = photoSpot(post.place || post.title || "");
+  // A real place photo is centred; a city photo is cropped differently for each post, so posts in one city vary.
+  const spot = photo.google ? "center" : photoSpot(post.place || post.title || "");
   const overlay = (
     <>
       <span className="tt-tribe-badge">

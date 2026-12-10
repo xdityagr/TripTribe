@@ -1,6 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./app/api.js";
+import { setPlacePhotos } from "./app/photos.js";
 import { AppContext } from "./app/context.js";
 import { lazyScreen } from "./app/lazy.js";
 import { IconSprite } from "./kit/icons";
@@ -53,6 +54,7 @@ function App() {
 
   const reload = useCallback(async () => {
     const d = await api("home");
+    setPlacePhotos(d?.place_photos); // before any screen draws a place
     setData(d);
     return d;
   }, []);

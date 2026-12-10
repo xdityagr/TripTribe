@@ -4,7 +4,8 @@
 // only its own city photo. Everything else is drawn as its kind's icon tile.
 import { cityPhoto, placePhoto } from "../../app/photos.js";
 
-const own = (ph) => (ph && !ph.fallback && ph.src ? ph : null);
+// Not a place link (ph.google): the map knows from the place's Google pick whether it has a photo.
+const own = (ph) => (ph && !ph.fallback && !ph.google && ph.src ? ph : null);
 
 // -> { src, small, position, caption } or null
 export function ownPhoto(spot) {

@@ -18,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from .catalog import CITIES, PLACES, HOME_CITIES, HOLIDAYS, LONG_WEEKENDS, CITY_INFO
 from .engine import proposal, MODES, schedule, origin, hop, best_insertion, replan
 from .assistant import classify
-from . import accounts, feed, media, social, store
+from . import accounts, feed, media, places, social, store
 from .accounts import account_of, auth_config, person, profile as profile_row, saved_prefs
 from .moderate import check
 from .store import db
@@ -70,7 +70,8 @@ def home(r:Request):
         unread=c.execute("select count(*) as n from activity where user_id=? and seen=0",(user,)).fetchone()["n"]
         return dict(cities=CITIES,places=PLACES,trips=trips,name=profile["name"],dna=json.loads(profile["dna"]),modes=list(MODES),
             home=mine.get("home"),style=mine.get("style"),home_cities=HOME_CITIES,holidays=HOLIDAYS,
-            long_weekends=LONG_WEEKENDS,city_info=CITY_INFO,account=account_of(profile),auth=auth_config(),unread=unread)
+            long_weekends=LONG_WEEKENDS,city_info=CITY_INFO,account=account_of(profile),auth=auth_config(),unread=unread,
+            place_photos=bool(places.server_key()))
 # Home city and travel style live in prefs, apart from profiles.dna, which the learn action overwrites.
 def travel_style(style):
     if not isinstance(style,dict): fail("Choose a travel style.")

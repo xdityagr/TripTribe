@@ -15,7 +15,6 @@ import { MODE_ICON, groupByCategory, monthRibbon, monthsLabel, moodOf, moodsFor,
 import { firstSentence, nowMinutes, openState } from "./place/hours.js";
 import { tripsInCity } from "./place/fit.js";
 import { planTripTo } from "./place/useCityTrip.js";
-import { photoSpot } from "./place/spot.js";
 
 const rise = (i, reduce) =>
   reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { ...springs.sheet, delay: stagger(i) } };
@@ -228,7 +227,7 @@ function Feature({ place, saved, onHeart }) {
   return (
     <div className="tt-guide-feature">
       <Pressable className="tt-guide-feature-open" onClick={() => go("place/" + place.id)} aria-label={`${place.name}. ${place.tag}, ${meta(place)}`}>
-        <span className="tt-guide-feature-ph" style={{ backgroundImage: `url(${photo.src})`, backgroundPosition: photoSpot(place.id) }} />
+        <span className="tt-guide-feature-ph" style={{ backgroundImage: `url(${photo.src})`, backgroundPosition: photo.position }} />
         <span className="tt-guide-feature-glass">
           <small>{place.tag}{place.gem ? " · Hidden gem" : ""}</small>
           <b className="tt-serif">{place.name}</b>
@@ -252,7 +251,7 @@ function PlaceRow({ place, saved, onHeart }) {
   return (
     <div className="tt-guide-row">
       <Pressable className="tt-guide-row-open" onClick={() => go("place/" + place.id)}>
-        <span className="tt-guide-row-ph" style={{ backgroundImage: `url(${photo.src})`, backgroundPosition: photoSpot(place.id) }}>
+        <span className="tt-guide-row-ph" style={{ backgroundImage: `url(${photo.src})`, backgroundPosition: photo.position }}>
           {place.gem && (
             <span className="tt-guide-gem" title="Hidden gem">
               <TTIcon name="spark" size={13} />
