@@ -1,4 +1,4 @@
-// Which trip and day the Map shows, and how the stops sheet snaps. Pure functions, no React.
+// Which trip and day the Map shows, its stops and route, and how the sheet snaps. Pure functions.
 
 const DAY = 86400000;
 const ms = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
@@ -18,12 +18,6 @@ export function dayFor(trip, today) {
   return i >= 0 && i < (trip.duration || 1) ? i : 0;
 }
 
-// The city to show without a trip: home when it is in the catalogue, else the first city.
-export function fallbackCity(cities, home) {
-  const names = Object.keys(cities || {});
-  return names.includes(home) ? home : names[0] || null;
-}
-
 // Legs under about 1 km are walked (the backend adds leg.mode; older trips lack it).
 export function legMode(stop, tripMode = "Auto") {
   if (stop?.leg?.mode) return stop.leg.mode;
@@ -38,23 +32,18 @@ export function snapSheet(offset, velocity, travel) {
   return offset > travel / 2 ? "peek" : "half";
 }
 
-// Filter chips on the map: a category shows matching places in the city as suggestions.
-export const FILTERS = [
-  { key: "gems", label: "Hidden gems", icon: "spark", match: (p) => p.gem },
-  { key: "Food", label: "Food", icon: "bowl", match: (p) => p.tag === "Food" },
-  { key: "indoor", label: "Indoor", icon: "roof", match: (p) => p.indoor },
-  { key: "Heritage", label: "Heritage", icon: "fort", match: (p) => p.tag === "Heritage" || p.tag === "History" },
-  { key: "Nature", label: "Nature", icon: "leaf", match: (p) => p.tag === "Nature" },
-  { key: "Shopping", label: "Shops & craft", icon: "bag", match: (p) => p.tag === "Shopping" || p.tag === "Craft" },
-];
+// The day's stops in visit order, numbered, each with its catalogue place. Unknown ids are left out.
+export function dayStops(trip, day, places) {
+  const stops = (trip?.days?.[day] || []).filter((s) => places?.[s.id]);
+  return stops.map((s, i) => ({ ...s, n: i + 1, place: places[s.id] }));
+}
 
-export const TAG_ICON = { Heritage: "fort", History: "scroll", Nature: "leaf", Food: "bowl", Craft: "pot", Shopping: "bag" };
-
-// Places matching any of the selected filters, minus those already on the day.
-export function suggestions(places, city, selected, exclude = []) {
-  if (!selected.length) return [];
-  const chosen = FILTERS.filter((f) => selected.includes(f.key));
-  return Object.values(places || {}).filter(
-    (p) => p.city === city && !exclude.includes(p.id) && chosen.some((f) => f.match(p)),
-  );
+// GeoJSON for the route: one straight line per leg, marked when it is walked.
+export function routeLines(stops, tripMode) {
+  const features = stops.slice(1).map((s, i) => ({
+    type: "Feature",
+    properties: { walk: legMode(s, tripMode) === "Walk" },
+    geometry: { type: "LineString", coordinates: [[stops[i].place.lon, stops[i].place.lat], [s.place.lon, s.place.lat]] },
+  }));
+  return { type: "FeatureCollection", features };
 }

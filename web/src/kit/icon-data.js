@@ -99,3 +99,21 @@ export const LEGACY_ALIAS = {
   wallet: "wallet",
   wave: "wave",
 };
+
+// Map layers and controls (screens/MapScreen.jsx). Drawn by hand in the same 24 px, 1.8 stroke style.
+Object.assign(SYMBOLS, {
+  "landmark": '<symbol id="tt-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.3 12 4.5l8 4.8zM6.6 12.2v5.3M10.2 12.2v5.3M13.8 12.2v5.3M17.4 12.2v5.3M4.5 20.3h15"/></symbol>',
+  "cup": '<symbol id="tt-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10h11.5v4.3a4.7 4.7 0 0 1-4.7 4.7H9.2a4.7 4.7 0 0 1-4.7-4.7zM16 11.3h1.4a2.6 2.6 0 0 1 0 5.2H16M8.2 4.3c0 1.4 1.1 1.4 1.1 2.8M12 4.3c0 1.4 1.1 1.4 1.1 2.8"/></symbol>',
+  "transit": '<symbol id="tt-transit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="13.5" rx="3.5"/><path d="M6 10.5h12M9.5 6.5h5M9.2 13.8h.01M14.8 13.8h.01M9.5 17l-2 3.5M14.5 17l2 3.5"/></symbol>',
+  "bus": '<symbol id="tt-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="14" rx="2.6"/><path d="M5 8h14M5 12.5h14M8.6 15.3h.01M15.4 15.3h.01M7.8 18v2.3M16.2 18v2.3M3 9.3v2.6M21 9.3v2.6"/></symbol>',
+  "aid": '<symbol id="tt-aid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="7" width="16.4" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M12 10.5v6M9 13.5h6"/></symbol>',
+  "pill": '<symbol id="tt-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 12)"><rect x="3.2" y="8" width="17.6" height="8" rx="4"/><path d="M12 8v8"/></g></symbol>',
+  "cash": '<symbol id="tt-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.6 9.6h.01M17.4 14.4h.01"/></symbol>',
+  "fuel": '<symbol id="tt-fuel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5.6A1.6 1.6 0 0 1 6.6 4h5.8A1.6 1.6 0 0 1 14 5.6v14.9M3.5 20.5h12M5 10.3h9M14 9l2.6 2.2v5.6a1.45 1.45 0 0 0 2.9 0V9.6L17 7.2"/></symbol>',
+  "wc": '<symbol id="tt-wc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="5" r="1.6"/><circle cx="17" cy="5" r="1.6"/><path d="M7 8.6v5.6M4.8 10.8 7 8.6l2.2 2.2M5.6 20.5 7 14.2l1.4 6.3M17 8.6l-2.8 7h5.6zM15.7 15.6v4.9M18.3 15.6v4.9M12 3.5v17"/></symbol>',
+  "compass": '<symbol id="tt-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.2 14.3 12H9.7z" fill="currentColor"/><path d="M9.7 12 12 17.8 14.3 12"/></symbol>',
+  "dir": '<symbol id="tt-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.9 21.1 12 12 21.1 2.9 12z"/><path d="M9.6 14.6V12a1.6 1.6 0 0 1 1.6-1.6h4.2M13.4 8.4l2 2-2 2"/></symbol>',
+  "city": '<symbol id="tt-city" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17M5 20.5V10.5h5v10M10 20.5V5h5.5v15.5M15.5 20.5v-8H19v8M7.2 13.5h.6M7.2 16.8h.6M12.4 8.3h.7M12.4 11.6h.7M12.4 14.9h.7"/></symbol>',
+  "mapoff": '<symbol id="tt-mapoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 4 6.3v13.2l5-1.8 6 1.8 5-1.8V4.5l-5 1.8zM9 4.5v5.2M15 14.2v5.3M3 3l18 18"/></symbol>',
+  "retry": '<symbol id="tt-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.6 4.2v4.4h-4.4"/></symbol>',
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeTrip, dayFor, fallbackCity, legMode, snapSheet, suggestions } from "./trip.js";
+import { activeTrip, dayFor, dayStops, legMode, routeLines, snapSheet } from "./trip.js";
 
 const trips = [
   { id: "past", date: "2026-11-01", duration: 2 },
@@ -20,13 +20,6 @@ test("day for: today's index during the trip, Day 1 before it", () => {
   assert.equal(dayFor({ date: "2026-12-25", duration: 3 }, "2026-12-10"), 0);
 });
 
-test("fallback city", () => {
-  const cities = { Jaipur: [], Udaipur: [] };
-  assert.equal(fallbackCity(cities, "Udaipur"), "Udaipur");
-  assert.equal(fallbackCity(cities, "Bengaluru"), "Jaipur");
-  assert.equal(fallbackCity({}, null), null);
-});
-
 test("leg mode", () => {
   assert.equal(legMode({ leg: { km: 0.4, mode: "Auto" } }), "Auto");
   assert.equal(legMode({ leg: { km: 0.4 } }), "Walk");
@@ -40,14 +33,24 @@ test("sheet snaps by position, or by a flick", () => {
   assert.equal(snapSheet(190, -900, 200), "half");
 });
 
-test("suggestions match any selected filter and skip planned places", () => {
-  const places = {
-    a: { id: "a", city: "X", tag: "Food", gem: false, indoor: true },
-    b: { id: "b", city: "X", tag: "Nature", gem: true, indoor: false },
-    c: { id: "c", city: "Y", tag: "Food", gem: true, indoor: false },
-  };
-  assert.deepEqual(suggestions(places, "X", []), []);
-  assert.deepEqual(suggestions(places, "X", ["Food"]).map((p) => p.id), ["a"]);
-  assert.deepEqual(suggestions(places, "X", ["Food", "gems"]).map((p) => p.id), ["a", "b"]);
-  assert.deepEqual(suggestions(places, "X", ["Food", "gems"], ["a"]).map((p) => p.id), ["b"]);
+test("a day's stops in visit order, with their catalogue places", () => {
+  const places = { a: { id: "a", lat: 1, lon: 2 }, b: { id: "b", lat: 3, lon: 4 } };
+  const trip = { days: [[{ id: "b", arrival: 600 }, { id: "gone", arrival: 700 }, { id: "a", arrival: 800 }], []] };
+  assert.deepEqual(dayStops(trip, 0, places).map((s) => [s.id, s.n, s.place.lat]), [["b", 1, 3], ["a", 2, 1]]);
+  assert.deepEqual(dayStops(trip, 1, places), []);
+  assert.deepEqual(dayStops(trip, 5, places), []);
+  assert.deepEqual(dayStops(null, 0, places), []);
+});
+
+test("the route joins the stops in order; walked legs are marked", () => {
+  const stops = [
+    { id: "a", place: { lat: 28.6, lon: 77.2 } },
+    { id: "b", place: { lat: 28.601, lon: 77.201 }, leg: { km: 0.3 } },
+    { id: "c", place: { lat: 28.65, lon: 77.25 }, leg: { km: 6, mode: "Auto" } },
+  ];
+  const fc = routeLines(stops, "Auto");
+  assert.equal(fc.type, "FeatureCollection");
+  assert.deepEqual(fc.features.map((f) => f.geometry.coordinates), [[[77.2, 28.6], [77.201, 28.601]], [[77.201, 28.601], [77.25, 28.65]]]);
+  assert.deepEqual(fc.features.map((f) => f.properties.walk), [true, false]);
+  assert.deepEqual(routeLines(stops.slice(0, 1), "Auto").features, []);
 });

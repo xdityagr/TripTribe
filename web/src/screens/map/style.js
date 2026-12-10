@@ -1,0 +1,101 @@
+// The base map: OpenFreeMap's light "positron" style, fetched at runtime and repainted in
+// TripTribe's palette, with English labels. Pure functions, no React and no MapLibre.
+
+export const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+
+// OpenFreeMap asks for this credit wherever its tiles are shown.
+export const ATTRIBUTION = [
+  { label: "OpenFreeMap", href: "https://openfreemap.org" },
+  { label: "© OpenMapTiles", href: "https://www.openmaptiles.org/" },
+  { label: "© OpenStreetMap contributors", href: "https://www.openstreetmap.org/copyright" },
+];
+
+// English where OpenStreetMap has it, else the local name.
+export const ENGLISH = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
+
+// Light and airy: cool white land, soft sky water, pale green parks, white streets.
+export const PALETTE = {
+  land: "#f4f5f3",
+  residential: "#eff0ee",
+  park: "#dbeee2",
+  wood: "#d3e9da",
+  water: "#cbe2ee",
+  waterway: "#b5d5e6",
+  building: "#e7e8eb",
+  buildingLine: "#dcdee3",
+  road: "#ffffff",
+  path: "#e4e6ea",
+  casing: "#e0e2e7",
+  motorway: "#fde4d4",
+  motorwayCasing: "#f1cbb4",
+  rail: "#d7dae0",
+  boundary: "#c3c7cf",
+  label: "#2b2e36",
+  labelSoft: "#6b7080",
+  roadLabel: "#7a7f8c",
+  waterLabel: "#4f7a96",
+  halo: "#ffffff",
+};
+
+const PAINT = {
+  background: { "background-color": "land" },
+  park: { "fill-color": "park" },
+  water: { "fill-color": "water" },
+  landuse_residential: { "fill-color": "residential" },
+  landcover_wood: { "fill-color": "wood" },
+  waterway: { "line-color": "waterway" },
+  building: { "fill-color": "building", "fill-outline-color": "buildingLine" },
+  road_area_pier: { "fill-color": "land" },
+  road_pier: { "line-color": "land" },
+  highway_path: { "line-color": "path" },
+  highway_minor: { "line-color": "road" },
+  highway_major_casing: { "line-color": "casing" },
+  highway_major_inner: { "line-color": "road" },
+  highway_major_subtle: { "line-color": "casing" },
+  tunnel_motorway_casing: { "line-color": "motorwayCasing" },
+  tunnel_motorway_inner: { "line-color": "motorway" },
+  highway_motorway_casing: { "line-color": "motorwayCasing" },
+  highway_motorway_inner: { "line-color": "motorway" },
+  highway_motorway_subtle: { "line-color": "motorwayCasing" },
+  highway_motorway_bridge_casing: { "line-color": "motorwayCasing" },
+  highway_motorway_bridge_inner: { "line-color": "motorway" },
+  railway: { "line-color": "rail" },
+  railway_transit: { "line-color": "rail" },
+  railway_service: { "line-color": "rail" },
+  boundary_3: { "line-color": "boundary" },
+  label_city: { "text-color": "label" },
+  label_city_capital: { "text-color": "label" },
+  label_town: { "text-color": "label" },
+  label_village: { "text-color": "labelSoft" },
+  label_other: { "text-color": "labelSoft" },
+  label_state: { "text-color": "labelSoft" },
+  airport: { "text-color": "labelSoft" },
+  "highway-name-path": { "text-color": "roadLabel" },
+  "highway-name-minor": { "text-color": "roadLabel" },
+  "highway-name-major": { "text-color": "roadLabel" },
+  waterway_line_label: { "text-color": "waterLabel" },
+  water_name_point_label: { "text-color": "waterLabel" },
+  water_name_line_label: { "text-color": "waterLabel" },
+};
+// International and disputed boundary lines are left out: the app is about travel inside India,
+// and the lines OpenStreetMap draws there are not the ones Indian maps must show.
+const HIDDEN = new Set(["boundary_2", "boundary_disputed"]);
+
+const mentionsName = (field) => JSON.stringify(field).includes('"name');
+
+export function restyle(style) {
+  const out = JSON.parse(JSON.stringify(style));
+  out.layers = out.layers.map((layer) => {
+    if (HIDDEN.has(layer.id)) layer.layout = { ...layer.layout, visibility: "none" };
+    const field = layer.layout?.["text-field"];
+    if (field && mentionsName(field)) layer.layout["text-field"] = ENGLISH;
+    if (layer.type === "symbol" && field) {
+      layer.paint = { ...layer.paint, "text-halo-color": PALETTE.halo };
+    }
+    for (const [prop, key] of Object.entries(PAINT[layer.id] || {})) {
+      layer.paint = { ...layer.paint, [prop]: PALETTE[key] };
+    }
+    return layer;
+  });
+  return out;
+}
