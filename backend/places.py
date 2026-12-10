@@ -112,7 +112,9 @@ INDIA_OFFSET = 330  # minutes ahead of UTC
 CAPS = {"list": 800, "details": 500, "photo": 4000, "free": 5000}
 KEEP_DAYS = 40  # how long a day's counts stay in the database
 RETRY_NULL = 30 * 86400 * 1_000_000  # a catalogue place Google didn't have is looked up again after this
+RETRY_BARE = 86400 * 1_000_000  # one linked to a match without photos, after this
 LINK_REACH = 500  # metres: the furthest a Google place may be from our catalogue place to count as it
+NAME_REACH = 2500  # metres: as far, for one carrying every word of our name (a district, a promenade)
 MAX_PICKS = 20
 WORKERS = 6
 LIMITS.update(places_nearby=(40, 600), places_search=(60, 600), places_details=(60, 600),
@@ -662,10 +664,14 @@ def photo(r: Request, name: str | None = None, place: str | None = None, id: str
     per_person(r, "places_photo")
     if name is not None:  # a named photo: Google's names change, so the browser keeps it only an hour
         return media(name, width, key, "private, max-age=3600")
-    pid = linked(place, key) if place is not None else id
+    seen = {}
+    pid = linked(place, key, seen) if place is not None else id
     if pid is CAPPED:
         return RedirectResponse(NO_PHOTO, 302, headers={"Cache-Control": "no-store"})  # past the free cap: ask again
-    named = nth_photo(pid, int(index), key) if pid else None
+    named = nth_photo(pid, int(index), key, seen) if pid else None
+    if named is None and place is not None and index == 0 and pid and bare_for_a_day(place):
+        pid = relink(place, key, seen)  # linked to a match without photos a day ago: look again
+        named = nth_photo(pid, 0, key, seen) if pid and pid is not CAPPED else None
     if named is GONE and place is not None:  # Google no longer knows the linked id: look it up again next time
         with store.db() as c:
             c.execute("delete from place_links where key=?", (place,))
@@ -700,58 +706,120 @@ def together(job, things):
         return list(pool.map(job, things))
 
 
-def find(pick, key):
-    """The Google id of a catalogue place: the nearest Text Search result within LINK_REACH, or None."""
-    p = CATALOGUE[pick]
+# A word that finds the place rather than the area it is named after ("Bada Bazaar" alone finds the
+# neighbourhood, which has no photos; "Bada Bazaar market" finds the market).
+HINTS = {"Shopping": "market", "Craft": "crafts"}
+CHECK_MATCHES = 3  # matches per search checked for photos
+
+
+def words(text):
+    return set(re.findall(r"[a-z0-9]+", text.lower())) if isinstance(text, str) else set()
+
+
+def matches(p, query, key):
+    """Text Search results that count as catalogue place p, nearest first: [(metres, id)]. Within
+    LINK_REACH, or NAME_REACH when Google's name holds every word of ours."""
     answer = google(TEXT_SEARCH, key, PICK_MASK, dict(
-        textQuery=f"{p['name']}, {p['city']}", pageSize=5, locationBias=circle(p["lat"], p["lon"], 300), **LANGUAGE))
-    best, nearest = None, LINK_REACH
+        textQuery=query, pageSize=5, locationBias=circle(p["lat"], p["lon"], 300), **LANGUAGE))
+    out = []
     for found in items(answer.get("places")):
         pid = dig(found, "id")
         lat, lon = coordinates(found)
-        if not isinstance(pid, str) or not PLACE_ID.fullmatch(pid) or lat is None:
-            continue
-        away = metres(p["lat"], p["lon"], lat, lon)
-        if away <= nearest:
-            best, nearest = pid, away
-    return best
+        if isinstance(pid, str) and PLACE_ID.fullmatch(pid) and lat is not None:
+            away = metres(p["lat"], p["lon"], lat, lon)
+            named = words(p["name"]) <= words(dig(found, "displayName", "text"))
+            if away <= (NAME_REACH if named else LINK_REACH):
+                out.append((away, pid))
+    return sorted(out)
+
+
+def details(pid, key, seen=None):
+    """Place Details (id, photos) for pid; None when Google no longer knows it. `seen` holds the answers
+    already fetched in this request, so one request never asks twice; it is never kept past it."""
+    if seen is not None and pid in seen:
+        return seen[pid]
+    answer = google(f"{API}places/{pid}?{LANGUAGE_QUERY}", key, PICK_PHOTO_MASK, missing_ok=True)
+    if seen is not None:
+        seen[pid] = answer
+    return answer
+
+
+def has_photos(pid, key, seen=None):
+    if (seen is None or pid not in seen) and not spend("free", 1):
+        return False
+    answer = details(pid, key, seen)
+    return bool(answer and google_photos(answer))
+
+
+def find(pick, key, seen=None):
+    """The Google id of a catalogue place: the nearest match within LINK_REACH that has photos, asked as
+    "name, city" and then, for a market or crafts place, with HINTS; with no photos anywhere, the nearest
+    match; None without one. Run once a place is linked, and for a match without photos, after a day."""
+    p = CATALOGUE[pick]
+    queries = [f"{p['name']}, {p['city']}"]
+    if HINTS.get(p.get("tag")):
+        queries.append(f"{p['name']} {HINTS[p['tag']]}, {p['city']}")
+    nearest, checked = None, set()
+    for n, query in enumerate(queries):
+        if n and not spend("free", 1):
+            break
+        found = matches(p, query, key)
+        if found and (nearest is None or found[0][0] < nearest[0]):
+            nearest = found[0]
+        for _, pid in found[:CHECK_MATCHES]:
+            if pid not in checked:
+                checked.add(pid)
+                if has_photos(pid, key, seen):
+                    return pid
+    return nearest and nearest[1]
 
 
 GONE = object()  # Google no longer knows a linked id
 CAPPED = object()  # past the free cap for today
 
 
-def first_photo(pid, key):
-    answer = google(f"{API}places/{pid}?{LANGUAGE_QUERY}", key, PICK_PHOTO_MASK, missing_ok=True)
+def first_photo(pid, key, seen=None):
+    answer = details(pid, key, seen)
     return GONE if answer is None else next(iter(photos_of(answer, 1)), None)
 
 
-def nth_photo(pid, index, key):
+def nth_photo(pid, index, key, seen=None):
     """The name of a Google place's photo `index`, None when it has no such photo, GONE when Google no
     longer knows the place, CAPPED past the free cap. Place Details with photos only is the free SKU."""
-    if not spend("free", 1):
+    if (seen is None or pid not in seen) and not spend("free", 1):
         return CAPPED
-    answer = google(f"{API}places/{pid}?{LANGUAGE_QUERY}", key, PICK_PHOTO_MASK, missing_ok=True)
+    answer = details(pid, key, seen)
     if answer is None:
         return GONE
     named = google_photos(answer)
     return photo_name(named[index]) if index < len(named) else None
 
 
-def linked(k, key):
+def bare_for_a_day(k):
+    with store.db() as c:
+        row = c.execute("select checked_at from place_links where key=?", (k,)).fetchone()
+    return bool(row) and (row["checked_at"] or 0) < now_us() - RETRY_BARE
+
+
+def relink(k, key, seen=None):
+    """Look catalogue place k up again (find) and store what is found. CAPPED past the free cap."""
+    if not spend("free", 1):
+        return CAPPED
+    pid = find(k, key, seen)
+    with store.db() as c:
+        c.execute("insert into place_links(key, google_id, checked_at) values(?,?,?) on conflict(key) "
+                  "do update set google_id=excluded.google_id, checked_at=excluded.checked_at", (k, pid, now_us()))
+    return pid
+
+
+def linked(k, key, seen=None):
     """The Google id of catalogue place k: the stored link, or a search when there is none yet (or it
     found nothing over RETRY_NULL ago). None when Google has no match; CAPPED past the free cap."""
     with store.db() as c:
         row = c.execute("select google_id, checked_at from place_links where key=?", (k,)).fetchone()
     if row and (row["google_id"] or (row["checked_at"] or 0) >= now_us() - RETRY_NULL):
         return row["google_id"]
-    if not spend("free", 1):
-        return CAPPED
-    pid = find(k, key)
-    with store.db() as c:
-        c.execute("insert into place_links(key, google_id, checked_at) values(?,?,?) on conflict(key) "
-                  "do update set google_id=excluded.google_id, checked_at=excluded.checked_at", (k, pid, now_us()))
-    return pid
+    return relink(k, key, seen)
 
 
 @router.post("/api/places/picks")
@@ -777,7 +845,8 @@ def picks(r: Request, payload: Any = Body(None)):
         unknown = [k for k in ours if k not in links or (not links[k]["google_id"] and (links[k]["checked_at"] or 0) < stale)]
         # Past the free cap: what is stored, without photos.
         looked = unknown[:spend("free", len(unknown))] if unknown else []
-        found = together(lambda k: find(k, key), looked)
+        seen = {}  # details fetched while matching, reused below; gone when this request ends
+        found = together(lambda k: find(k, key, seen), looked)
         if looked:
             with store.db() as c:
                 now = now_us()
@@ -786,9 +855,11 @@ def picks(r: Request, payload: Any = Body(None)):
                               "do update set google_id=excluded.google_id, checked_at=excluded.checked_at", (k, pid, now))
                     ids[k] = pid
         linked = [k for k in ours if ids[k]]
-        shown = linked[:spend("free", len(linked))] if linked else []
+        fresh = [k for k in linked if ids[k] not in seen]
+        room = set(fresh[:spend("free", len(fresh))] if fresh else [])
+        shown = [k for k in linked if ids[k] in seen or k in room]
         gone = []
-        for k, picture in zip(shown, together(lambda k: first_photo(ids[k], key), shown)):
+        for k, picture in zip(shown, together(lambda k: first_photo(ids[k], key, seen), shown)):
             if picture is GONE:
                 gone.append(k)
                 ids[k] = None

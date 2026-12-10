@@ -753,7 +753,7 @@ class PicksTests(PlacesCase):
              "locationBias": {"circle": {"center": {"latitude": 26.9239, "longitude": 75.8267}, "radius": 300.0}}}])
         for call in searches:
             self.assertEqual(call["headers"]["x-goog-fieldmask"], "places.id,places.displayName,places.location")
-        photo_call, = fake.asked("details")
+        photo_call, = fake.asked("details")  # the check for photos, reused for the photo
         self.assertEqual(photo_call["url"], "https://places.googleapis.com/v1/places/ChIJ_hawa_mahal_000001"
                                             "?languageCode=en&regionCode=in")
         self.assertEqual(photo_call["headers"]["x-goog-fieldmask"], "id,photos")
@@ -885,7 +885,7 @@ class FixedPhotoTests(PlacesCase):
         self.assertEqual(r.status_code, 302, r.text)
         self.assertEqual(r.headers["location"], PHOTO_URI)
         self.assertEqual(r.headers["cache-control"], "private, max-age=86400")  # as long as Google lets it keep the image
-        self.assertEqual([c["what"] for c in fake.calls], ["text", "details", "photo"])
+        self.assertEqual([c["what"] for c in fake.calls], ["text", "details", "photo"])  # the check is reused
         self.assertEqual(fake.asked("details")[0]["headers"]["x-goog-fieldmask"], "id,photos")  # the free SKU
         self.assertEqual(fake.asked("photo")[0]["url"], "https://places.googleapis.com/v1/"
                          + pick_photo("ChIJ_hawa_mahal_000001") + "/media?maxWidthPx=400&skipHttpRedirect=true")
@@ -949,3 +949,96 @@ class FixedPhotoTests(PlacesCase):
             self.assertEqual((r.status_code, r.headers["location"]), (302, places.NO_PHOTO))
             self.assertEqual(r.headers["cache-control"], "no-store")  # ask again next time
         self.assertEqual(fake.calls, [])
+
+
+# ---- Matching a catalogue place to the Google place that shows it ------------------------------
+
+BARE = ("ChIJ_bada_bazar_area01", "ChIJ_hawa_mahal_000001")  # Google places without photos, in these tests
+
+
+def photo_details(bare=BARE):
+    return lambda call: {"id": urlparse(call["url"]).path.split("/")[-1]} if urlparse(call["url"]).path.split("/")[-1] in bare \
+        else pick_details(call)
+
+
+class MatchTests(PlacesCase):
+    def google(self, **answers):
+        texts = dict(TEXT_ANSWERS, **{
+            "Bada Bazaar, Udaipur": {"places": [near("udaipur-5", 239, "ChIJ_bada_bazar_area01", "Bada Bazar")]},
+            "Bada Bazaar market, Udaipur": {"places": [near("udaipur-5", 494, "ChIJ_bada_bazaar_mkt01", "Bada Bazaar"),
+                                                       near("udaipur-5", 239, "ChIJ_bada_bazar_area01", "Bada Bazar")]}})
+        return super().google(**dict(dict(text=lambda call: texts[call["body"]["textQuery"]], details=photo_details()), **answers))
+
+    def link(self, k):
+        with store.db() as c:
+            row = c.execute("select google_id from place_links where key=?", (k,)).fetchone()
+        return row and row["google_id"]
+
+    def test_a_market_named_after_its_area_is_found_by_asking_for_the_market(self):
+        self.assertEqual(CATALOGUE["udaipur-5"]["tag"], "Shopping")
+        fake = self.google()
+        r = self.get("photo", place="udaipur-5")
+        self.assertEqual((r.status_code, r.headers["location"]), (302, PHOTO_URI))
+        self.assertEqual([c["body"]["textQuery"] for c in fake.asked("text")], ["Bada Bazaar, Udaipur", "Bada Bazaar market, Udaipur"])
+        self.assertEqual(self.link("udaipur-5"), "ChIJ_bada_bazaar_mkt01")
+
+    def test_the_nearest_match_with_photos_wins(self):
+        fake = self.google()
+        self.get("photo", place="jaipur-1")  # Hawa Mahal: the nearest match (55 m) has no photos here; the next (330 m) has
+        self.assertEqual(self.link("jaipur-1"), "ChIJ_hawa_mahal_view01")
+        self.assertEqual(len(fake.asked("text")), 1)  # a heritage place: no second search
+
+    def test_with_no_photos_anywhere_the_nearest_match_is_kept(self):
+        self.google(details=lambda call: {"id": urlparse(call["url"]).path.split("/")[-1]})
+        r = self.get("photo", place="jaipur-1")
+        self.assertEqual(r.headers["location"], places.NO_PHOTO)
+        self.assertEqual(self.link("jaipur-1"), "ChIJ_hawa_mahal_000001")
+
+    def test_a_place_linked_to_a_match_without_photos_is_matched_again_after_a_day(self):
+        hour = 3600 * 1_000_000
+        with store.db() as c:
+            c.execute("insert into place_links(key, google_id, checked_at) values(?,?,?)",
+                      ("udaipur-5", "ChIJ_bada_bazar_area01", util.now_us() - 2 * hour))
+        fake = self.google()
+        self.assertEqual(self.get("photo", place="udaipur-5").headers["location"], places.NO_PHOTO)
+        self.assertEqual(fake.asked("text"), [])  # matched two hours ago: not yet
+        with store.db() as c:
+            c.execute("update place_links set checked_at=?", (util.now_us() - 25 * hour,))
+        r = self.get("photo", place="udaipur-5")
+        self.assertEqual(r.headers["location"], PHOTO_URI)
+        self.assertEqual(self.link("udaipur-5"), "ChIJ_bada_bazaar_mkt01")
+        self.assertEqual(self.picks("udaipur-5").json()["picks"]["udaipur-5"]["id"], "ChIJ_bada_bazaar_mkt01")
+
+
+class SpreadOutPlaceTests(PlacesCase):
+    """A district or a promenade is spread out: Google's pin for it can be well away from ours."""
+
+    def answer(self, *found):
+        return self.google(text=lambda call: {"places": list(found)}, details=photo_details(bare=()))
+
+    def link(self, k):
+        with store.db() as c:
+            row = c.execute("select google_id from place_links where key=?", (k,)).fetchone()
+        return row and row["google_id"]
+
+    def test_the_same_name_counts_further_away(self):
+        self.assertEqual(CATALOGUE["delhi-5"]["name"], "Lodhi Art District")
+        self.answer(near("delhi-5", 536, "ChIJ_lodhi_art_distr01", "Lodhi Art District"))
+        self.get("photo", place="delhi-5")
+        self.assertEqual(self.link("delhi-5"), "ChIJ_lodhi_art_distr01")
+
+    def test_every_word_of_our_name_in_theirs_counts(self):
+        self.assertEqual(CATALOGUE["panaji-2"]["name"], "Mandovi promenade")
+        self.answer(near("panaji-2", 1920, "ChIJ_mandovi_prom_0001", "Mandovi Riverfront Promenade"))
+        self.get("photo", place="panaji-2")
+        self.assertEqual(self.link("panaji-2"), "ChIJ_mandovi_prom_0001")
+
+    def test_another_name_still_has_to_be_close(self):
+        self.answer(near("delhi-5", 536, "ChIJ_khan_market_0001", "Khan Market"))
+        self.get("photo", place="delhi-5")
+        self.assertIsNone(self.link("delhi-5"))
+
+    def test_even_the_same_name_is_not_taken_from_across_town(self):
+        self.answer(near("panaji-2", 2600, "ChIJ_mandovi_prom_0002", "Mandovi promenade"))
+        self.get("photo", place="panaji-2")
+        self.assertIsNone(self.link("panaji-2"))
