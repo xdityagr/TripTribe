@@ -74,7 +74,7 @@ function PlacePage({ place }) {
 
   return (
     <article className="tt-place">
-      <PhotoMelt src={photo.src} position="62% 35%">
+      <PhotoMelt src={photo.src} position={photo.position}>
         <div className="tt-place-top">
           <BackButton onPhoto fallback={"guide/" + place.city} />
           <span className="tt-place-sp" />

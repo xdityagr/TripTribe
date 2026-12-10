@@ -126,7 +126,7 @@ function Drift({ src, className = "", position }) {
 }
 
 function Page({ page, story, count, onPlan, onReplay, onHome }) {
-  const city = cityPhoto(story.city).src;
+  const { src: city, position: cityAt } = cityPhoto(story.city);
   if (page.kind === "cover") {
     const visits = story.visits?.length || 0, photos = story.photos?.length || 0;
     const meta = [visits && `${visits} ${visits === 1 ? "place" : "places"}`, photos && `${photos} ${photos === 1 ? "photo" : "photos"}`]
@@ -135,7 +135,7 @@ function Page({ page, story, count, onPlan, onReplay, onHome }) {
     const h = Math.round((typeof window !== "undefined" ? window.innerHeight : 844) * 0.8);
     return (
       <div className="tt-story-cover">
-        <PhotoMelt src={city} height={h} position="50% 35%" />
+        <PhotoMelt src={city} height={h} position={cityAt} />
         <div className="tt-story-cover-body">
           <small className="tt-kicker">A story from {story.city}</small>
           <h1 className="tt-story-title">{story.title}</h1>

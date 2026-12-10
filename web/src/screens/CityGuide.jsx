@@ -78,7 +78,7 @@ function Guide({ city, initialMood }) {
 
   return (
     <article className="tt-guide">
-      <PhotoMelt src={photo.src} position="50% 40%">
+      <PhotoMelt src={photo.src} position={photo.position}>
         <div className="tt-guide-top">
           <BackButton onPhoto fallback="home" />
           <span className="tt-guide-sp" />
