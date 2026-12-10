@@ -10,7 +10,7 @@ test("a city with its own photo gets it, captioned, whatever the case of its nam
 });
 
 test("a city without a photo gets an uncaptioned stand-in that exists", () => {
-  const p = cityPhoto("Hyderabad");
+  const p = cityPhoto("Shillong");
   assert.match(p.src, /^\/photos\/[a-z]+\.webp$/);
   assert.equal(p.caption, null);
   assert.equal(p.fallback, true);
