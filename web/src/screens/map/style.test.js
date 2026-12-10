@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ATTRIBUTION, ENGLISH, PALETTE, STYLE_URL, restyle } from "./style.js";
+import { ATTRIBUTION, DARK, ENGLISH, PALETTE, PALETTES, STYLE_URL, paintsFor, paletteFor, restyle } from "./style.js";
 
 const nameField = ["case", ["has", "name:nonlatin"], ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]],
   ["coalesce", ["get", "name_en"], ["get", "name"]]];
@@ -66,4 +66,55 @@ test("attribution names OpenFreeMap, OpenMapTiles and OpenStreetMap", () => {
   const text = ATTRIBUTION.map((a) => a.label).join(" ");
   for (const name of ["OpenFreeMap", "OpenMapTiles", "OpenStreetMap contributors"]) assert.ok(text.includes(name), name);
   for (const a of ATTRIBUTION) assert.match(a.href, /^https:\/\//);
+});
+
+test("a dark palette for the dark theme: every colour the light one has", () => {
+  assert.deepEqual(Object.keys(DARK).sort(), Object.keys(PALETTE).sort());
+  for (const [key, colour] of Object.entries(DARK)) assert.match(colour, /^#[0-9a-f]{6}$/, key);
+  assert.equal(paletteFor("dark"), DARK);
+  assert.equal(paletteFor("light"), PALETTE);
+  assert.equal(paletteFor(undefined), PALETTE);
+  assert.deepEqual(PALETTES, { light: PALETTE, dark: DARK });
+});
+
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+test("the dark map: dark land, muted roads, readable labels, the light map's shape", () => {
+  const out = restyle(source(), DARK);
+  const paint = (id) => out.layers.find((l) => l.id === id).paint;
+  assert.equal(paint("background")["background-color"], DARK.land);
+  assert.equal(paint("water")["fill-color"], DARK.water);
+  assert.equal(paint("label_city")["text-color"], DARK.label);
+  assert.equal(paint("label_city")["text-halo-color"], DARK.halo);
+  assert.equal(paint("highway_major_inner")["line-width"], 2); // only colours change
+  const light = restyle(source());
+  assert.deepEqual(out.layers.map((l) => [l.id, l.layout]), light.layers.map((l) => [l.id, l.layout]));
+  assert.ok(lum(DARK.land) < 0.02, "dark land");
+  for (const key of ["label", "labelSoft", "roadLabel", "waterLabel"]) {
+    assert.ok(ratio(DARK[key], DARK.land) >= 4.5, `${key} on land: ${ratio(DARK[key], DARK.land).toFixed(2)}`);
+  }
+  const road = ratio(DARK.road, DARK.land);
+  assert.ok(road > 1.3 && road < 2.5, `roads stand out from the land, softly: ${road.toFixed(2)}`);
+});
+
+test("paintsFor lists only colours, so a drawn map can switch palettes in place", () => {
+  const style = source();
+  const city = style.layers.find((l) => l.id === "label_city");
+  assert.deepEqual(paintsFor(city, DARK), [["text-halo-color", DARK.halo], ["text-color", DARK.label]]);
+  const shield = style.layers.find((l) => l.id === "highway-shield-non-us");
+  assert.deepEqual(paintsFor(shield, DARK), [["text-halo-color", DARK.halo]]);
+  assert.deepEqual(paintsFor({ id: "tt-route-walk", type: "line" }, DARK), []);
+  // Repainting the drawn light map with paintsFor gives exactly the dark map's paint.
+  const lightMap = restyle(style);
+  const darkMap = restyle(style, DARK);
+  for (const layer of lightMap.layers) {
+    const repainted = { ...layer.paint };
+    for (const [prop, colour] of paintsFor(layer, DARK)) repainted[prop] = colour;
+    assert.deepEqual(repainted, darkMap.layers.find((l) => l.id === layer.id).paint, layer.id);
+  }
 });

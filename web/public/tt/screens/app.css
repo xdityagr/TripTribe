@@ -21,7 +21,7 @@ body:has(.tt-app) {
     background: var(--tt-surface-2);
   }
   .tt-app {
-    box-shadow: 0 0 0 1px var(--tt-line), 0 40px 90px -50px rgba(18, 19, 23, 0.35);
+    box-shadow: 0 0 0 1px var(--tt-line), 0 40px 90px -50px rgba(var(--tt-shadow-rgb), 0.35);
   }
 }
 /* .tt-splash lives in index.html's inline critical CSS, so the boot splash paints at once. */

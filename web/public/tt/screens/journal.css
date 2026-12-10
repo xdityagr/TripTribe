@@ -35,7 +35,7 @@
 .tt-journal-card {
   padding: 20px 21px 16px;
   border-radius: var(--tt-r-card);
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-journal-card-top {
@@ -51,7 +51,7 @@
 .tt-journal-pstamp {
   flex: none;
   margin: -4px -4px 0 0;
-  filter: drop-shadow(0 4px 6px rgba(18, 19, 23, 0.18));
+  filter: drop-shadow(0 4px 6px rgba(var(--tt-shadow-rgb), 0.18));
   transform: rotate(4deg);
 }
 .tt-journal-pstamp > span {
@@ -132,7 +132,7 @@
   gap: 10px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 2px dashed #eef0f3;
+  border-top: 2px dashed var(--tt-fill);
 }
 .tt-journal-addpic {
   display: inline-flex;
@@ -172,7 +172,7 @@
   justify-content: center;
   gap: 6px;
   padding: 8px;
-  border: 2px dashed #cfd3da;
+  border: 2px dashed var(--tt-line-2);
   text-align: center;
   font-size: 12.5px;
   font-weight: 700;
@@ -183,7 +183,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  box-shadow: 0 10px 18px -14px rgba(18, 19, 23, 0.55);
+  box-shadow: 0 10px 18px -14px rgba(var(--tt-shadow-rgb), 0.55);
 }
 .tt-journal-ph img {
   display: block;
@@ -269,8 +269,8 @@
   border: 0;
   padding: 16px 18px 16px 48px;
   border-radius: var(--tt-r-tile);
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06), 0 14px 26px -22px rgba(18, 19, 23, 0.5);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06), 0 14px 26px -22px rgba(var(--tt-shadow-rgb), 0.5);
   white-space: pre-line;
   overflow-wrap: anywhere;
   font: italic 400 20px/1.35 var(--tt-serif);
@@ -279,14 +279,14 @@
 
 /* ---- The story: a postcard ticket with a photo stub ---- */
 .tt-journal-story-tk {
-  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-journal-story {
   --x: 112px;
   display: flex;
   min-height: 150px;
   border-radius: 26px;
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
@@ -323,7 +323,7 @@
   flex-direction: column;
   justify-content: center;
   padding: 16px 18px;
-  border-left: 2px dashed #e3e5e9;
+  border-left: 2px dashed var(--tt-line);
 }
 .tt-journal-story-t {
   margin-top: 3px !important;
@@ -406,7 +406,7 @@
 .tt-journal-ex {
   padding: 2px 18px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-journal-ex-row {
@@ -418,7 +418,7 @@
   color: var(--tt-ink);
 }
 .tt-journal-ex-row + .tt-journal-ex-row {
-  border-top: 2px dashed #eef0f3;
+  border-top: 2px dashed var(--tt-fill);
 }
 .tt-journal-ex-row > svg {
   flex: none;
@@ -473,7 +473,7 @@
   transition: background-color 0.2s, color 0.2s;
 }
 .tt-journal-pace-b.is-on {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
   box-shadow: none;
 }
@@ -496,4 +496,19 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tt-mute);
+}
+
+/* Dark theme: colours with no token of their own. */
+/* The postage stamp keeps a paper margin, dimmed for the dark page. */
+:root[data-theme="dark"] .tt-journal-pstamp > span {
+  background: #e2ded6;
+}
+:root[data-theme="dark"] .tt-journal-text {
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, var(--tt-line) 33px 34px);
+}
+:root[data-theme="dark"] .tt-journal-text::placeholder {
+  color: #6c6862;
+}
+:root[data-theme="dark"] .tt-journal-ghost {
+  border-color: var(--tt-line);
 }

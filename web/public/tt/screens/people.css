@@ -17,14 +17,14 @@
 /* ---- Claim your seat: a boarding pass with a photo window ---- */
 .tt-people-claim-w {
   margin-bottom: 24px;
-  filter: drop-shadow(0 16px 20px rgba(18, 19, 23, 0.13)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 16px 20px rgba(var(--tt-shadow-rgb), 0.13)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-people-claim {
   --y: 200px;
   position: relative;
   padding: 22px 21px 21px;
   border-radius: var(--tt-r-card);
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
@@ -125,14 +125,14 @@
 
 /* ---- The manifest: travellers on a ticket ---- */
 .tt-people-man-w {
-  filter: drop-shadow(0 16px 20px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 16px 20px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-people-man {
   --y: 92px;
   position: relative;
   padding: 20px 21px 16px;
   border-radius: var(--tt-r-card);
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
@@ -163,7 +163,7 @@
   list-style: none;
 }
 .tt-people-rows li + li .tt-people-row {
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--tt-fill);
 }
 .tt-people-row {
   display: flex;
@@ -210,7 +210,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 /* The organiser's role is a small rubber stamp. */
@@ -244,7 +244,7 @@
 .tt-people-man-foot {
   margin-top: 6px !important;
   padding-top: 12px;
-  border-top: 2px dashed #eef0f3;
+  border-top: 2px dashed var(--tt-fill);
   text-align: center;
   font-size: 13px;
   font-weight: 600;
@@ -256,14 +256,14 @@
   margin-top: 28px;
 }
 .tt-people-inv-tk {
-  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-people-inv {
   --x: 118px;
   display: flex;
   min-height: 132px;
   border-radius: 26px;
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
@@ -305,7 +305,7 @@
   flex-direction: column;
   justify-content: center;
   padding: 16px 18px;
-  border-left: 2px dashed #e3e5e9;
+  border-left: 2px dashed var(--tt-line);
 }
 .tt-people-inv-t {
   margin: 3px 0 0;
@@ -400,14 +400,14 @@ section > .tt-people-note {
 .tt-people-stamp-b {
   display: block;
   border-radius: 6px;
-  filter: drop-shadow(0 6px 8px rgba(18, 19, 23, 0.16));
+  filter: drop-shadow(0 6px 8px rgba(var(--tt-shadow-rgb), 0.16));
 }
 .tt-people-stamp {
   display: block;
   width: 80px;
   height: 100px;
   padding: 6px;
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5px -5px / 10px 10px round;
   mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5px -5px / 10px 10px round;
 }
@@ -460,7 +460,7 @@ section > .tt-people-note {
   width: 80px;
   height: 100px;
   border-radius: 8px;
-  border: 2px dashed #cfd3da;
+  border: 2px dashed var(--tt-line-2);
   color: var(--tt-mute);
 }
 .tt-people-stamp-empty b {
@@ -508,8 +508,8 @@ section > .tt-people-note {
   gap: 14px;
   padding: 10px 12px 10px 10px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 14px 26px -22px rgba(18, 19, 23, 0.55);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 14px 26px -22px rgba(var(--tt-shadow-rgb), 0.55);
 }
 .tt-people-vrow-ph {
   flex: none;
@@ -657,7 +657,7 @@ section > .tt-people-note {
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-people-int.is-on {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
   box-shadow: none;
 }
@@ -671,7 +671,7 @@ section > .tt-people-note {
   height: 22px;
   border-radius: 50%;
   color: var(--tt-ink);
-  background: #fff;
+  background: var(--tt-on-ink);
 }
 
 /* ---- Add people: by @username, your tribe one tap away, invites waiting ---- */
@@ -689,8 +689,8 @@ section > .tt-people-note {
   font: 500 16px var(--tt-sans);
   text-align: left;
   color: var(--tt-mute);
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08), 0 14px 24px -18px rgba(18, 19, 23, 0.45);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.08), 0 14px 24px -18px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt-people-add-find > svg {
   flex: none;
@@ -707,7 +707,7 @@ section > .tt-people-note {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-people-add-tribe {
@@ -759,15 +759,15 @@ section > .tt-people-note {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 0 0 2.5px #fff;
+  box-shadow: 0 0 0 2.5px var(--tt-surface);
   transition: background-color 0.25s;
 }
 .tt-people-add-face.is-pending .tt-people-add-ava > i {
   color: var(--tt-ink);
-  background: #fff;
-  box-shadow: 0 0 0 2.5px #fff, inset 0 0 0 1.5px var(--tt-line);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2.5px var(--tt-surface), inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-people-add-face.is-joined .tt-people-add-ava > i {
   background: var(--tt-green-text);
@@ -805,8 +805,8 @@ section > .tt-people-note {
   margin: 18px 0 0;
   padding: 2px 16px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
 }
 .tt-people-add-row {
   display: flex;
@@ -815,7 +815,7 @@ section > .tt-people-note {
   min-height: 68px;
 }
 .tt-people-add-row + .tt-people-add-row {
-  border-top: 1px solid #f0f1f4;
+  border-top: 1px solid var(--tt-rule);
 }
 .tt-people-add-who {
   flex: 1;
@@ -915,10 +915,31 @@ section > .tt-people-note {
   margin: 16px 0 10px 4px !important;
 }
 .tt-people-addsheet .tt-account-list {
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
 }
 @media (prefers-reduced-motion: reduce) {
   .tt-people-add-spin {
     animation-duration: 2s;
   }
+}
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-people-perf {
+  border-top-color: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-people-row-av.is-open {
+  outline-color: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-people-row-go {
+  color: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-people-input::placeholder {
+  color: var(--tt-mute);
+}
+/* The spinner on a light ink badge. */
+:root[data-theme="dark"] .tt-people-add-spin {
+  border-color: rgba(20, 19, 18, 0.25);
+  border-top-color: var(--tt-on-ink);
+}
+:root[data-theme="dark"] .tt-people-add-guest {
+  border-color: var(--tt-line-2);
 }

@@ -49,7 +49,7 @@
   border-radius: 14px;
 }
 .tt-cal-d.is-past {
-  color: #c9cdd5;
+  color: var(--tt-faint);
   cursor: default;
 }
 .tt-cal-d.is-today::after {
@@ -73,13 +73,13 @@
   z-index: 2;
 }
 .tt-cal-d.is-in {
-  background: #f1f2f5;
+  background: var(--tt-wash);
 }
 .tt-cal-d.is-start {
-  background: linear-gradient(90deg, transparent 50%, #f1f2f5 50%);
+  background: linear-gradient(90deg, transparent 50%, var(--tt-wash) 50%);
 }
 .tt-cal-d.is-end {
-  background: linear-gradient(90deg, #f1f2f5 50%, transparent 50%);
+  background: linear-gradient(90deg, var(--tt-wash) 50%, transparent 50%);
 }
 .tt-cal-dot {
   display: grid;
@@ -88,7 +88,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-cal-note {
   display: flex;
@@ -103,4 +103,9 @@
   height: 6px;
   border-radius: 50%;
   background: var(--tt-coral);
+}
+
+/* Dark theme: a light grey with no token of its own. */
+:root[data-theme="dark"] .tt-cal-wd {
+  color: var(--tt-mute);
 }

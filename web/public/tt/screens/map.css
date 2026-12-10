@@ -9,9 +9,11 @@ body:has(.tt-map) {
   padding-bottom: 0;
 }
 .tt-map {
-  --tt-map-glass: rgba(255, 255, 255, 0.78);
+  --tt-map-glass: rgba(var(--tt-card-rgb), 0.78);
   --tt-map-glass-filter: blur(18px) saturate(180%);
-  --tt-map-shadow: 0 0 0 0.5px rgba(18, 19, 23, 0.1), 0 10px 28px -14px rgba(18, 19, 23, 0.42);
+  --tt-map-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.1), 0 10px 28px -14px rgba(var(--tt-shadow-rgb), 0.42);
+  --tt-map-rim: rgba(255, 255, 255, 0.9); /* the glass's lit top edge */
+  --tt-map-edge: #fff;
   position: relative;
   height: 100vh;
   height: 100dvh;
@@ -84,7 +86,7 @@ body:has(.tt-map) {
   background: var(--tt-map-glass);
   backdrop-filter: var(--tt-map-glass-filter);
   -webkit-backdrop-filter: var(--tt-map-glass-filter);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--tt-map-shadow);
+  box-shadow: inset 0 1px 0 var(--tt-map-rim), var(--tt-map-shadow);
 }
 .tt-map-kicker {
   margin: 0;
@@ -99,7 +101,7 @@ body:has(.tt-map) {
   height: 20px;
   flex: none;
   border-radius: 50%;
-  border: 2.4px solid rgba(18, 19, 23, 0.14);
+  border: 2.4px solid rgba(var(--tt-ink-rgb), 0.14);
   border-top-color: var(--tt-ink);
   animation: tt-map-spin 0.8s linear infinite;
 }
@@ -121,7 +123,7 @@ body:has(.tt-map) {
   background-color: #e9ebef;
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-thumb.is-icon {
   color: #fff;
@@ -183,7 +185,7 @@ body:has(.tt-map) {
   -webkit-appearance: none;
 }
 .tt-map-search:focus-within {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 2px var(--tt-ink), var(--tt-map-shadow);
+  box-shadow: inset 0 1px 0 var(--tt-map-rim), 0 0 0 2px var(--tt-ink), var(--tt-map-shadow);
 }
 .tt-map-search-btn {
   display: grid;
@@ -201,7 +203,7 @@ body:has(.tt-map) {
 }
 .tt-map-search-btn.is-text {
   padding: 0 14px;
-  background: rgba(18, 19, 23, 0.06);
+  background: rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-search-btn:focus-visible,
 .tt-map-chip:focus-visible,
@@ -226,7 +228,7 @@ body:has(.tt-map) {
   overscroll-behavior: contain;
   padding: 8px;
   border-radius: 26px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--tt-card-rgb), 0.92);
   transform-origin: 50% 0;
 }
 .tt-map-result {
@@ -243,7 +245,7 @@ body:has(.tt-map) {
   cursor: pointer;
 }
 .tt-map-result.is-active {
-  background: rgba(18, 19, 23, 0.05);
+  background: rgba(var(--tt-ink-rgb), 0.05);
 }
 .tt-map-result-tx {
   flex: 1;
@@ -403,9 +405,9 @@ body:has(.tt-map) {
   color: var(--tt-ink);
 }
 .tt-map-note.is-action {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 10px 22px -12px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 10px 22px -12px rgba(var(--tt-shadow-rgb), 0.7);
   cursor: pointer;
 }
 .tt-map-note.is-error {
@@ -443,7 +445,7 @@ body:has(.tt-map) {
   white-space: nowrap;
   font: 700 12.5px/16px var(--tt-sans);
   color: var(--tt-ink);
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+  text-shadow: 0 0 2px var(--tt-surface), 0 0 2px var(--tt-surface), 0 0 3px var(--tt-surface), 0 0 4px var(--tt-surface);
   pointer-events: none;
 }
 .tt-pin-photo {
@@ -451,14 +453,14 @@ body:has(.tt-map) {
   height: 46px;
   padding: 3px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(18, 19, 23, 0.12), 0 6px 14px -6px rgba(18, 19, 23, 0.55);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.12), 0 6px 14px -6px rgba(var(--tt-shadow-rgb), 0.55);
   transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
   animation: tt-pin-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .tt-pin-photo.is-on {
   transform: scale(1.3);
-  box-shadow: 0 0 0 2.5px var(--tt-coral), 0 10px 22px -8px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 0 0 2.5px var(--tt-coral), 0 10px 22px -8px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-pin-photo.is-on .tt-pin-name {
   top: calc(100% + 1px);
@@ -470,7 +472,7 @@ body:has(.tt-map) {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background-color: #e3e5e9;
+  background-color: var(--tt-line);
   background-size: cover;
 }
 .tt-pin-gem {
@@ -484,7 +486,7 @@ body:has(.tt-map) {
   border-radius: 50%;
   color: #fff;
   background: var(--tt-coral);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
 }
 .tt-pin-kind {
   width: 30px;
@@ -499,7 +501,7 @@ body:has(.tt-map) {
   border-radius: 50%;
   color: #fff;
   background: var(--pin);
-  box-shadow: 0 0 0 2px #fff, 0 4px 10px -4px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 0 0 2px var(--tt-card), 0 4px 10px -4px rgba(var(--tt-shadow-rgb), 0.6);
   transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .tt-pin-kind.is-notable {
@@ -519,8 +521,8 @@ body:has(.tt-map) {
   height: 17px;
   border-radius: 50%;
   color: #d6336c;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(18, 19, 23, 0.3);
+  background: var(--tt-card);
+  box-shadow: 0 1px 4px rgba(var(--tt-shadow-rgb), 0.3);
 }
 .tt-pin-cluster {
   display: grid;
@@ -531,7 +533,7 @@ body:has(.tt-map) {
   border-radius: 19px;
   color: #fff;
   background: var(--pin);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 6px 14px -6px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 0 0 3px rgba(var(--tt-card-rgb), 0.95), 0 6px 14px -6px rgba(var(--tt-shadow-rgb), 0.6);
   font: 800 14px/1 var(--tt-sans);
   animation: tt-pin-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
@@ -540,8 +542,8 @@ body:has(.tt-map) {
   height: 54px;
   padding: 3px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(18, 19, 23, 0.12), 0 8px 18px -8px rgba(18, 19, 23, 0.6);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.12), 0 8px 18px -8px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-pin-cluster.is-photo b {
   position: absolute;
@@ -556,7 +558,7 @@ body:has(.tt-map) {
   font-size: 12.5px;
   color: #fff;
   background: var(--tt-coral);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
 }
 .tt-pin-stop {
   width: 34px;
@@ -571,22 +573,22 @@ body:has(.tt-map) {
   border-radius: 50%;
   color: #fff;
   background: var(--tt-coral);
-  box-shadow: 0 0 0 3px #fff, 0 6px 14px -5px rgba(226, 85, 42, 0.8);
+  box-shadow: 0 0 0 3px var(--tt-card), 0 6px 14px -5px rgba(226, 85, 42, 0.8);
   font: 800 15px/1 var(--tt-sans);
   transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .tt-pin-stop.is-done .tt-pin-num {
   color: var(--tt-ink-2);
-  background: #fff;
-  box-shadow: 0 0 0 2.5px #c5c9d1, 0 4px 10px -5px rgba(18, 19, 23, 0.5);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2.5px #c5c9d1, 0 4px 10px -5px rgba(var(--tt-shadow-rgb), 0.5);
 }
 .tt-pin-stop.is-next .tt-pin-num {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(255, 106, 61, 0.28), 0 6px 14px -5px rgba(226, 85, 42, 0.8);
+  box-shadow: 0 0 0 3px var(--tt-card), 0 0 0 7px rgba(255, 106, 61, 0.28), 0 6px 14px -5px rgba(226, 85, 42, 0.8);
 }
 .tt-pin-stop.is-on .tt-pin-num {
   transform: scale(1.22);
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-pin-drop {
   width: 38px;
@@ -598,11 +600,11 @@ body:has(.tt-map) {
   position: absolute;
   inset: 0;
   overflow: visible;
-  filter: drop-shadow(0 6px 8px rgba(18, 19, 23, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(var(--tt-shadow-rgb), 0.35));
 }
 .tt-pin-drop-shape path {
   fill: var(--pin);
-  stroke: #fff;
+  stroke: var(--tt-card);
   stroke-width: 2.5;
 }
 .tt-pin-drop-ic {
@@ -638,7 +640,7 @@ body:has(.tt-map) {
   inset: 0;
   border-radius: 50%;
   background: #1a73e8;
-  box-shadow: 0 0 0 3.5px #fff, 0 3px 10px rgba(18, 19, 23, 0.4);
+  box-shadow: 0 0 0 3.5px #fff, 0 3px 10px rgba(var(--tt-shadow-rgb), 0.4);
 }
 .tt-you-halo {
   position: absolute;
@@ -717,6 +719,9 @@ body:has(.tt-map) {
 .tt-map-compass.is-turned .tt-map-needle-s {
   fill: var(--tt-ink);
 }
+.tt-map-needle-dot {
+  fill: var(--tt-card);
+}
 .tt-map-zoom {
   display: none;
   flex-direction: column;
@@ -743,7 +748,7 @@ body:has(.tt-map) {
 .tt-map-zoom-rule {
   width: 24px;
   height: 1px;
-  background: rgba(18, 19, 23, 0.12);
+  background: rgba(var(--tt-ink-rgb), 0.12);
 }
 .tt-map-attr {
   display: flex;
@@ -756,7 +761,7 @@ body:has(.tt-map) {
   font-weight: 600;
   line-height: 15px;
   color: var(--tt-ink-2);
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(var(--tt-card-rgb), 0.66);
 }
 .tt-map-attr.is-open {
   padding-top: 4px;
@@ -786,10 +791,11 @@ body:has(.tt-map) {
   flex-direction: column;
   overflow: hidden;
   border-radius: 30px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--tt-card-rgb), 0.9);
   backdrop-filter: var(--tt-map-glass-filter);
   -webkit-backdrop-filter: var(--tt-map-glass-filter);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(18, 19, 23, 0.1), 0 24px 48px -20px rgba(18, 19, 23, 0.5);
+  box-shadow: inset 0 1px 0 var(--tt-map-edge), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.1),
+    0 24px 48px -20px rgba(var(--tt-shadow-rgb), 0.5);
 }
 .tt-map-sheet-grab {
   flex: none;
@@ -811,7 +817,7 @@ body:has(.tt-map) {
   width: 40px;
   height: 5px;
   border-radius: 3px;
-  background: #cfd3da;
+  background: var(--tt-line-2);
 }
 .tt-map-sheet-hd {
   display: flex;
@@ -853,7 +859,7 @@ body:has(.tt-map) {
   padding: 0;
   border: 0;
   border-radius: 18px;
-  background: rgba(18, 19, 23, 0.06);
+  background: rgba(var(--tt-ink-rgb), 0.06);
   color: var(--tt-ink);
   cursor: pointer;
 }
@@ -903,14 +909,14 @@ body:has(.tt-map) {
   padding: 8px 12px 8px 8px;
   border: 0;
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 6px 14px -10px rgba(18, 19, 23, 0.4);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 6px 14px -10px rgba(var(--tt-shadow-rgb), 0.4);
   text-align: left;
   scroll-snap-align: start;
   cursor: pointer;
 }
 .tt-map-rcard.is-on {
-  box-shadow: 0 0 0 2px var(--tt-ink), 0 6px 14px -10px rgba(18, 19, 23, 0.4);
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 6px 14px -10px rgba(var(--tt-shadow-rgb), 0.4);
 }
 .tt-map-rcard.is-done {
   opacity: 0.62;
@@ -943,7 +949,7 @@ body:has(.tt-map) {
   border-radius: 50%;
   color: #fff;
   background: var(--tt-coral);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
   font-size: 12px;
   font-weight: 800;
 }
@@ -962,7 +968,7 @@ body:has(.tt-map) {
   width: 236px;
   height: 68px;
   border-radius: 20px;
-  background: linear-gradient(90deg, #eef0f3 30%, #f7f8fa 50%, #eef0f3 70%) 0 0 / 300% 100%;
+  background: linear-gradient(90deg, var(--tt-fill) 30%, #f7f8fa 50%, var(--tt-fill) 70%) 0 0 / 300% 100%;
   animation: tt-map-skel 1.3s linear infinite;
 }
 .tt-map-skel.is-row {
@@ -992,7 +998,7 @@ body:has(.tt-map) {
   list-style: none;
 }
 .tt-map-list > li + li {
-  border-top: 1px solid rgba(18, 19, 23, 0.06);
+  border-top: 1px solid rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-list.is-day > li + li {
   border-top: 0;
@@ -1011,7 +1017,7 @@ body:has(.tt-map) {
   cursor: pointer;
 }
 .tt-map-row.is-on {
-  background: rgba(18, 19, 23, 0.05);
+  background: rgba(var(--tt-ink-rgb), 0.05);
 }
 .tt-map-row.is-done {
   opacity: 0.55;
@@ -1082,7 +1088,7 @@ body:has(.tt-map) {
 .tt-map-pc-photo {
   position: absolute;
   inset: 0;
-  background-color: #e3e5e9;
+  background-color: var(--tt-line);
   background-size: cover;
 }
 .tt-map-pc-head.is-photo::after {
@@ -1111,8 +1117,8 @@ body:has(.tt-map) {
   margin-bottom: -18px;
   border-radius: 20px;
   color: var(--pin);
-  background: #fff;
-  box-shadow: 0 10px 20px -10px rgba(18, 19, 23, 0.6);
+  background: var(--tt-card);
+  box-shadow: 0 10px 20px -10px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-map-pc-handle {
   position: absolute;
@@ -1153,7 +1159,7 @@ body:has(.tt-map) {
   padding: 0;
   border: 0;
   border-radius: 18px;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -1270,19 +1276,19 @@ body:has(.tt-map) {
   box-shadow: 0 12px 22px -14px rgba(226, 85, 42, 0.9);
 }
 .tt-map-btn.is-dark {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-map-btn.is-soft {
   color: var(--tt-ink);
-  background: rgba(18, 19, 23, 0.06);
+  background: rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-btn.is-round {
   flex: none;
   width: var(--tt-h-btn);
   padding: 0;
   color: var(--tt-ink);
-  background: rgba(18, 19, 23, 0.06);
+  background: rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-heart.is-on {
   color: #d6336c;
@@ -1315,8 +1321,8 @@ body:has(.tt-map) {
   gap: 14px;
   padding: 16px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-fb-ic {
   display: grid;
@@ -1366,8 +1372,8 @@ body:has(.tt-map) {
 .tt-map-list.is-fallback {
   padding: 4px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 
 /* ---- the options sheet (kit Sheet): trips, around me, cities ---- */
@@ -1394,8 +1400,8 @@ body:has(.tt-map) {
   padding: 8px 14px 8px 8px;
   border: 0;
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.08);
   text-align: left;
   cursor: pointer;
 }
@@ -1460,7 +1466,7 @@ body:has(.tt-map) {
   background-color: #e9ebef;
   background-size: cover;
   background-position: center;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-map-opt-city b {
   font-family: var(--tt-serif);
@@ -1499,9 +1505,12 @@ body:has(.tt-map) {
   .tt-map-sheet-panel,
   .tt-map-pc-panel,
   .tt-map-pc-x {
-    background: #fff;
+    background: var(--tt-card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+  .tt-map-pc-x {
+    background: #fff; /* on the photo: the same in both themes */
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1509,6 +1518,57 @@ body:has(.tt-map) {
   .tt-map-results,
   .tt-map-sheet-panel,
   .tt-map-pc-panel {
-    background: #fff;
+    background: var(--tt-card);
   }
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-map {
+  --tt-map-rim: rgba(255, 255, 255, 0.1);
+  --tt-map-edge: rgba(255, 255, 255, 0.08);
+  background: #1b1a18; /* the dark map's land (DARK.land in map/style.js) while tiles load */
+}
+:root[data-theme="dark"] .tt-map-thumb,
+:root[data-theme="dark"] .tt-map-opt-th,
+:root[data-theme="dark"] .tt-map-opt-city-ph {
+  background-color: var(--tt-fill);
+}
+:root[data-theme="dark"] .tt-map-search-in::placeholder {
+  color: var(--tt-mute);
+}
+:root[data-theme="dark"] .tt-map-note.is-error,
+:root[data-theme="dark"] .tt-map-pc-facts .is-shut {
+  color: #ff8a80;
+}
+:root[data-theme="dark"] .tt-pin-saved,
+:root[data-theme="dark"] .tt-map-heart.is-on {
+  color: #f06595;
+}
+:root[data-theme="dark"] .tt-map-heart.is-on {
+  background: rgba(214, 51, 108, 0.2);
+}
+:root[data-theme="dark"] .tt-pin-stop.is-done .tt-pin-num {
+  box-shadow: 0 0 0 2.5px var(--tt-line-2), 0 4px 10px -5px rgba(var(--tt-shadow-rgb), 0.5);
+}
+:root[data-theme="dark"] .tt-map-ctl.is-on {
+  color: #6aa5ff;
+}
+:root[data-theme="dark"] .tt-map-needle-s {
+  fill: var(--tt-mute);
+}
+:root[data-theme="dark"] .tt-map-rcard.is-trip {
+  background: rgba(255, 106, 61, 0.14);
+}
+:root[data-theme="dark"] .tt-map-skel {
+  background-image: linear-gradient(90deg, var(--tt-fill) 30%, #353330 50%, var(--tt-fill) 70%);
+}
+:root[data-theme="dark"] .tt-map-row.is-done .tt-map-row-n {
+  background: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-map-fb-ic {
+  background: rgba(255, 106, 61, 0.14);
+}
+:root[data-theme="dark"] .tt-map-opt-th.is-icon {
+  color: #6aa5ff;
+  background: rgba(26, 115, 232, 0.2);
 }

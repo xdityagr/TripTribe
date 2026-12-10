@@ -14,7 +14,25 @@
       content="Plan a personal Indian itinerary, adapt each day on the road, and keep the memories."
     />
     <title>TripTribe · India travel journal</title>
-    <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      /* The theme, before the first paint: a copy of resolve() in web/src/app/theme.js (theme.test.js
+         checks they agree). localStorage tt.theme "light" | "dark", else the phone's setting, live. */
+      (function () {
+        var root = document.documentElement;
+        var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+        function show() {
+          var c = null;
+          try { c = localStorage.getItem("tt.theme"); } catch (e) {}
+          var t = c === "light" || c === "dark" ? c : dark && dark.matches ? "dark" : "light";
+          root.setAttribute("data-theme", t);
+          var bar = document.querySelector('meta[name="theme-color"]');
+          if (bar) bar.setAttribute("content", t === "dark" ? "#141312" : "#ffffff");
+        }
+        show();
+        if (dark && dark.addEventListener) dark.addEventListener("change", show);
+        window.addEventListener("storage", function (e) { if (e.key === "tt.theme") show(); });
+      })();
+    </script>
     <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/tt.css" />
     <style>
@@ -31,8 +49,8 @@
         justify-items: center;
         min-height: 100vh;
         min-height: 100dvh;
-        background: #fff;
-        color: #121317;
+        background: var(--tt-surface, #fff);
+        color: var(--tt-ink, #121317);
         text-align: center;
       }
       .tt-splash-art { display: grid; justify-items: center; margin-top: -7vh; }
@@ -64,7 +82,7 @@
         font: 800 11px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
         letter-spacing: 0.24em;
         text-transform: uppercase;
-        color: #8f95a1;
+        color: var(--tt-mute, #8f95a1);
         animation: tt-splash-rise 0.7s var(--tt-splash-ease) calc(400ms + var(--tt-splash-t)) backwards;
       }
       /* Still loading after a moment: a dotted route with a dot travelling along it. */
@@ -75,7 +93,7 @@
         width: 64px;
         height: 6px;
         margin-left: -32px;
-        background: radial-gradient(circle, #d3d6dc 1.2px, transparent 1.6px) 0 50% / 8px 6px repeat-x;
+        background: radial-gradient(circle, var(--tt-splash-dots, #d3d6dc) 1.2px, transparent 1.6px) 0 50% / 8px 6px repeat-x;
         animation: tt-splash-show 0.5s ease calc(1600ms + var(--tt-splash-t)) backwards;
       }
       .tt-splash-wait::after {
@@ -104,7 +122,7 @@
         animation: tt-splash-rise 0.45s var(--tt-splash-ease) backwards;
       }
       .tt-splash-fail b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-      .tt-splash-fail span { max-width: 300px; font-size: 14.5px; line-height: 1.45; color: #4d5260; }
+      .tt-splash-fail span { max-width: 300px; font-size: 14.5px; line-height: 1.45; color: var(--tt-ink-2, #4d5260); }
       .tt-splash-retry {
         all: unset;
         box-sizing: border-box;
@@ -116,15 +134,16 @@
         margin-top: 14px;
         padding: 0 28px;
         border-radius: 999px;
-        background: #121317;
-        color: #fff;
+        background: var(--tt-ink, #121317);
+        color: var(--tt-on-ink, #fff);
         font: 700 15.5px/1 "Plus Jakarta Sans", system-ui, sans-serif;
         cursor: pointer;
-        box-shadow: 0 16px 28px -18px rgba(18, 19, 23, 0.7);
+        box-shadow: 0 16px 28px -18px rgba(var(--tt-shadow-rgb, 18, 19, 23), 0.7);
         transition: transform 0.15s;
       }
       .tt-splash-retry:active { transform: scale(0.97); }
-      .tt-splash-retry:focus-visible { outline: 2.5px solid #121317; outline-offset: 3px; }
+      .tt-splash-retry:focus-visible { outline: 2.5px solid var(--tt-ink, #121317); outline-offset: 3px; }
+      :root[data-theme="dark"] .tt-splash { --tt-splash-dots: #4a4743; }
       /* The copy that stays on top until the first screen has painted, then fades away. */
       .tt-splash.is-ghost {
         position: fixed;

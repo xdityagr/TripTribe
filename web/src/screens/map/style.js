@@ -1,5 +1,6 @@
 // The base map: OpenFreeMap's light "positron" style, fetched at runtime and repainted in
-// TripTribe's palette, with English labels. Pure functions, no React and no MapLibre.
+// TripTribe's palette (light or dark, to match the app's theme), with English labels.
+// Pure functions, no React and no MapLibre.
 
 export const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
@@ -35,7 +36,37 @@ export const PALETTE = {
   roadLabel: "#7a7f8c",
   waterLabel: "#4f7a96",
   halo: "#ffffff",
+  routeCasing: "#ffffff", // under the coral trip route (MapCanvas)
 };
+
+// Dark: warm near-black land a step above the app's page, muted roads, deep teal water,
+// light labels on a dark halo.
+export const DARK = {
+  land: "#1b1a18",
+  residential: "#1f1e1b",
+  park: "#1d2a21",
+  wood: "#1b281f",
+  water: "#132129",
+  waterway: "#1d3340",
+  building: "#252320",
+  buildingLine: "#2d2b28",
+  road: "#36332f",
+  path: "#2a2825",
+  casing: "#24221f",
+  motorway: "#563f30",
+  motorwayCasing: "#3b2c22",
+  rail: "#38352f",
+  boundary: "#5a564f",
+  label: "#e8e5df",
+  labelSoft: "#aaa59d",
+  roadLabel: "#99948c",
+  waterLabel: "#80a7bf",
+  halo: "#161513",
+  routeCasing: "#161513",
+};
+
+export const PALETTES = { light: PALETTE, dark: DARK };
+export const paletteFor = (theme) => PALETTES[theme] || PALETTE;
 
 const PAINT = {
   background: { "background-color": "land" },
@@ -83,18 +114,22 @@ const HIDDEN = new Set(["boundary_2", "boundary_disputed"]);
 
 const mentionsName = (field) => JSON.stringify(field).includes('"name');
 
-export function restyle(style) {
+// The colours to paint on a layer: [property, colour] pairs. Only colours, so a drawn map can
+// switch palettes with setPaintProperty and keep its sources and our own layers.
+export function paintsFor(layer, palette = PALETTE) {
+  const out = [];
+  if (layer.type === "symbol" && layer.layout?.["text-field"]) out.push(["text-halo-color", palette.halo]);
+  for (const [prop, key] of Object.entries(PAINT[layer.id] || {})) out.push([prop, palette[key]]);
+  return out;
+}
+
+export function restyle(style, palette = PALETTE) {
   const out = JSON.parse(JSON.stringify(style));
   out.layers = out.layers.map((layer) => {
     if (HIDDEN.has(layer.id)) layer.layout = { ...layer.layout, visibility: "none" };
     const field = layer.layout?.["text-field"];
     if (field && mentionsName(field)) layer.layout["text-field"] = ENGLISH;
-    if (layer.type === "symbol" && field) {
-      layer.paint = { ...layer.paint, "text-halo-color": PALETTE.halo };
-    }
-    for (const [prop, key] of Object.entries(PAINT[layer.id] || {})) {
-      layer.paint = { ...layer.paint, [prop]: PALETTE[key] };
-    }
+    for (const [prop, colour] of paintsFor(layer, palette)) layer.paint = { ...layer.paint, [prop]: colour };
     return layer;
   });
   return out;

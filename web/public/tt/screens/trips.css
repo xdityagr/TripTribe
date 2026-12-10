@@ -78,7 +78,7 @@
   --pass-win: 153px;
   --pass-route: 91px;
   margin-top: 13px;
-  filter: drop-shadow(0 21px 26px rgba(18, 19, 23, 0.13)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 21px 26px rgba(var(--tt-shadow-rgb), 0.13)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-trips-pass {
   /* Notches sit on the perforation: window margin + window + route + half the perforation. */
@@ -87,7 +87,7 @@
   display: block;
   width: 100%;
   text-align: left;
-  background: #fff;
+  background: var(--tt-card);
   border-radius: 31px;
   color: var(--tt-ink);
   font-family: var(--tt-sans);
@@ -215,7 +215,7 @@
   text-align: right;
 }
 .tt-trips-pass-end.is-tbd b {
-  color: #c9cdd5;
+  color: var(--tt-faint);
 }
 
 /* Dashed arc with the plane on top */
@@ -233,7 +233,7 @@
 }
 .tt-trips-arc path {
   fill: none;
-  stroke: #c9cdd5;
+  stroke: var(--tt-faint);
   stroke-width: 1.8;
   stroke-dasharray: 4 5;
   stroke-linecap: round;
@@ -253,7 +253,7 @@
 }
 .tt-trips-arc-to {
   left: 96.67%;
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 2px var(--tt-ink);
 }
 .tt-trips-arc-plane {
@@ -267,7 +267,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 
 /* Perforation between route and stub */
@@ -324,7 +324,7 @@
   height: 10px;
   margin-top: 10px;
   border-radius: 5px;
-  background: #eef0f3;
+  background: var(--tt-fill);
 }
 
 .tt-trips-pass-code {
@@ -357,8 +357,8 @@
   margin-top: 13px;
   padding: 13px;
   border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
   text-align: left;
   color: var(--tt-ink);
 }
@@ -436,7 +436,7 @@
   border-radius: 43px;
   overflow: hidden;
   background: var(--tt-surface-2);
-  box-shadow: 0 12px 22px -16px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 12px 22px -16px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-trips-oval img {
   position: absolute;
@@ -466,7 +466,7 @@
   place-items: center;
   background: transparent;
   box-shadow: none;
-  border: 1.5px dashed rgba(18, 19, 23, 0.25);
+  border: 1.5px dashed rgba(var(--tt-ink-rgb), 0.25);
   color: var(--tt-ink-2);
 }
 .tt-trips-mem-item b {
@@ -491,8 +491,8 @@
   margin-top: 34px;
   padding: 21px 18px 18px;
   border-radius: 34px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.05), 0 23px 44px -31px rgba(18, 19, 23, 0.45);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 23px 44px -31px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt-trips-year-h {
   padding: 0 3px;
@@ -535,12 +535,12 @@
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  box-shadow: 0 0 0 2.5px #fff, 0 8px 16px -5px rgba(18, 19, 23, 0.4);
+  box-shadow: 0 0 0 2.5px var(--tt-card), 0 8px 16px -5px rgba(var(--tt-shadow-rgb), 0.4);
 }
 .tt-trips-month-bub.is-next {
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: none;
   border: 1.5px dashed #b9bec8;
   color: var(--tt-mute);
@@ -557,9 +557,9 @@
   place-items: center;
   font: 800 11px/1 var(--tt-sans);
   font-style: normal;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
 }
 .tt-trips-month-stem {
   width: 2px;
@@ -595,7 +595,7 @@
 .tt-trips-month.is-now small {
   padding: 0 5px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-trips-totals {
@@ -603,7 +603,7 @@
   justify-content: space-between;
   margin-top: 18px;
   padding: 16px 3px 0;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--tt-fill);
 }
 .tt-trips-totals.is-few {
   justify-content: flex-start;
@@ -667,7 +667,7 @@
   overflow: hidden;
   color: #fff;
   background: var(--tt-surface-2);
-  box-shadow: 0 16px 26px -20px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 16px 26px -20px rgba(var(--tt-shadow-rgb), 0.7);
 }
 .tt-trips-idea img {
   position: absolute;
@@ -759,4 +759,34 @@
   .tt-trips-pass-chip.is-live i {
     animation: none;
   }
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-trips-pass-perf::before {
+  border-top-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-barcode.is-faded {
+  fill: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-trips-months::before {
+  border-top-color: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-trips-month-bub.is-next {
+  border-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-month-stem,
+:root[data-theme="dark"] .tt-trips-month-dot {
+  background: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-month.is-taken .tt-trips-month-dot {
+  background: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-trips-month small {
+  color: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-trips-month.is-taken small {
+  color: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-trips-month.is-now small {
+  color: var(--tt-on-ink);
 }

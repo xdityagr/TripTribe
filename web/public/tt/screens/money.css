@@ -128,7 +128,7 @@
   overflow: hidden;
   background-size: cover;
   background-position: center 45%;
-  box-shadow: 0 22px 40px -26px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 22px 40px -26px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-money-hero.is-card::before {
   content: "";
@@ -152,7 +152,7 @@
   margin-top: 24px;
   padding: 21px;
   border-radius: 34px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-money-owed-hd {
@@ -211,7 +211,7 @@
 }
 .tt-money-pp-av .tt-mono {
   font-style: italic;
-  box-shadow: 0 0 0 2.5px #fff, 0 8px 16px -8px rgba(18, 19, 23, 0.4);
+  box-shadow: 0 0 0 2.5px var(--tt-card), 0 8px 16px -8px rgba(var(--tt-shadow-rgb), 0.4);
 }
 .tt-money-pp-av em {
   position: absolute;
@@ -222,9 +222,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 0 0 2.5px #fff;
+  box-shadow: 0 0 0 2.5px var(--tt-card);
 }
 .tt-money-owe .tt-money-pp-av em,
 .is-owe .tt-money-pp-av em {
@@ -318,13 +318,13 @@
 /* ---- The trip receipt: torn top and bottom, dotted leaders ---- */
 .tt-money-rw {
   margin-top: 26px;
-  filter: drop-shadow(0 16px 21px rgba(18, 19, 23, 0.1)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.07));
+  filter: drop-shadow(0 16px 21px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.07));
 }
 .tt-money-rc {
   --s: 16px;
   position: relative;
   padding: 29px 21px 28px;
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
@@ -468,7 +468,7 @@
   min-height: 48px;
 }
 .tt-money-srow + .tt-money-srow {
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--tt-fill);
 }
 .tt-money-srow-t {
   flex: 1;
@@ -504,7 +504,7 @@
   text-transform: uppercase;
   color: var(--tt-green-text);
   transform: rotate(-5deg);
-  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(31, 122, 82, 0.4);
+  box-shadow: inset 0 0 0 2px var(--tt-surface), inset 0 0 0 3px rgba(31, 122, 82, 0.4);
 }
 
 /* ---- Empty: the receipt waiting for its first line ---- */
@@ -517,13 +517,13 @@
 .tt-money-ghost .tt-money-ln span {
   height: 11px;
   border-radius: 6px;
-  background: #eef0f3;
+  background: var(--tt-fill);
 }
 .tt-money-ghost .tt-money-ln b {
   width: 52px;
   height: 11px;
   border-radius: 6px;
-  background: #eef0f3;
+  background: var(--tt-fill);
 }
 .tt-money-ghost .tt-money-ln i {
   transform: translateY(-1px);
@@ -562,7 +562,7 @@
   border-radius: 30px;
   font: 700 16px/1 var(--tt-sans);
   color: var(--tt-ink);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--tt-card-rgb), 0.78);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
   box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(18, 19, 23, 0.1),
@@ -570,7 +570,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .tt-money-fab {
-    background: #fff;
+    background: var(--tt-card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -636,13 +636,13 @@
   height: 100%;
   object-fit: cover;
   border-radius: 16px;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08), 0 10px 18px -12px rgba(18, 19, 23, 0.5);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.08), 0 10px 18px -12px rgba(var(--tt-shadow-rgb), 0.5);
 }
 .tt-money-thumb .tt-money-thumb-x {
   position: absolute;
   top: -12px;
   right: -16px;
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-money-thumb .tt-money-thumb-x svg {
   width: 26px;
@@ -650,7 +650,7 @@
   padding: 5px;
   border-radius: 50%;
   background: var(--tt-ink);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
 }
 .tt-money-keys {
   display: grid;
@@ -665,8 +665,8 @@
   border-radius: 20px;
   font: 600 26px/1 var(--tt-sans);
   color: var(--tt-ink);
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 6px 14px -10px rgba(18, 19, 23, 0.35);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 6px 14px -10px rgba(var(--tt-shadow-rgb), 0.35);
 }
 .tt-money-sum {
   display: flex;
@@ -790,7 +790,7 @@
   opacity: 0.7;
 }
 .tt-money-pchip.is-on {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 /* Several picks: on is outlined, off is quiet. */
@@ -799,7 +799,7 @@
 }
 .tt-money-pchip.is-multi.is-on {
   color: var(--tt-ink);
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 2px var(--tt-ink);
 }
 .tt-money-pchip-ic {
@@ -808,8 +808,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.08);
 }
 .tt-money-pchip.is-on .tt-money-pchip-ic {
   box-shadow: none;
@@ -825,14 +825,14 @@
 }
 .tt-money-xfer-w {
   margin-top: 12px;
-  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-money-xfer {
   --y: 173px; /* set from the perforation by useNotch */
   position: relative;
   padding: 20px 20px 18px;
   border-radius: var(--tt-r-card);
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
@@ -913,4 +913,55 @@
   text-align: center;
   font-size: 15.5px;
   font-weight: 700;
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-money-pp {
+  background: linear-gradient(180deg, #2a2826, #242220);
+}
+:root[data-theme="dark"] .tt-money-others {
+  border-top-color: var(--tt-line);
+}
+/* The receipt stays a printed slip: warm paper, dimmed for the dark page, with its own dark ink
+   (the tokens are re-set inside it), so the dotted leaders and the barcode read as on paper. */
+:root[data-theme="dark"] .tt-money-rc {
+  --tt-ink: #121317;
+  --tt-ink-2: #4d5260;
+  --tt-mute: #737987;
+  --tt-fill: #d9d5cc;
+  --tt-on-ink: #ffffff;
+  background: #e2ded6;
+  color: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-money-rw {
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+}
+:root[data-theme="dark"] .tt-money-stamp {
+  box-shadow: inset 0 0 0 2px var(--tt-surface), inset 0 0 0 3px rgba(76, 196, 140, 0.4);
+}
+:root[data-theme="dark"] .tt-money-fab {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 18px 34px -18px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme="dark"] .tt-money-amt.is-empty {
+  color: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-money-key,
+:root[data-theme="dark"] .tt-money-xfer {
+  background: var(--tt-surface-2);
+}
+:root[data-theme="dark"] .tt-money-input::placeholder {
+  color: #6c6862;
+}
+:root[data-theme="dark"] .tt-money-xfer-arrow i {
+  border-top-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-money-xfer-perf {
+  border-top-color: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-money-dash {
+  border-top-color: #c6c1b6;
+}
+:root[data-theme="dark"] .tt-money-ln i {
+  border-bottom-color: #b8b3a8;
 }

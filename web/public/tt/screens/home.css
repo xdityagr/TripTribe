@@ -19,7 +19,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--tt-ink);
+  background: var(--tt-photo-ink);
   color: #fff;
   font: italic 400 25px/1 var(--tt-serif);
   box-shadow: 0 0 0 2.6px rgba(255, 255, 255, 0.75);
@@ -145,8 +145,8 @@
 }
 .tt-home-field,
 .tt-home-mic {
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.05), 0 16px 31px -18px rgba(18, 19, 23, 0.45);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 16px 31px -18px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt-home-field {
   flex: 1;
@@ -165,7 +165,7 @@
   flex: none;
 }
 .tt-home-field:focus-within {
-  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -18px rgba(18, 19, 23, 0.45);
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -18px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt .tt-home-input {
   flex: 1;
@@ -190,7 +190,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-home-mic {
   flex: none;
@@ -204,7 +204,7 @@
 }
 .tt-home-mic.is-on {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 
 .tt-home-quick {
@@ -285,8 +285,8 @@
   gap: 16px;
   padding: 16px;
   border-radius: 29px;
-  background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 18px 39px -29px rgba(18, 19, 23, 0.55);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 18px 39px -29px rgba(var(--tt-shadow-rgb), 0.55);
   cursor: pointer;
 }
 .tt-home-next-th {
@@ -322,7 +322,7 @@
   height: 5px;
   margin-top: 10px;
   border-radius: 3px;
-  background: #eef0f3;
+  background: var(--tt-fill);
   overflow: hidden;
 }
 .tt-home-next-bar i {
@@ -356,14 +356,14 @@
   display: block;
   width: 100%;
   text-align: left;
-  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-home-first-tk {
   --x: 118px;
   display: flex;
   min-height: 176px;
   border-radius: 26px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
@@ -431,7 +431,7 @@
   padding: 0 18px;
   border-radius: 22px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   font-size: 15px;
   font-weight: 700;
 }
@@ -470,7 +470,7 @@
   height: 268px;
   overflow: hidden;
   background: var(--tt-surface-2);
-  box-shadow: 0 29px 44px -26px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 29px 44px -26px rgba(var(--tt-shadow-rgb), 0.6);
   touch-action: pan-y;
   cursor: grab;
 }
@@ -688,8 +688,8 @@
   gap: 14px;
   padding: 13px;
   border-radius: 26px;
-  background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
 }
 .tt-home-joins-empty {
   margin: 16px var(--tt-gutter) 0;
@@ -768,7 +768,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
@@ -851,7 +851,7 @@
 }
 .tt-home-gem-add.is-on {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 
 /* your travel style: the stamps card */
@@ -864,8 +864,8 @@
   padding: 21px;
   border-radius: 34px;
   text-align: left;
-  background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.05), 0 23px 44px -31px rgba(18, 19, 23, 0.45);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 23px 44px -31px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt-home-style-hd {
   display: flex;
@@ -927,7 +927,7 @@
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--tt-fill);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tt-mute);
@@ -944,7 +944,7 @@
 .tt-home-stamp {
   position: absolute;
   display: block;
-  filter: drop-shadow(0 8px 10px rgba(18, 19, 23, 0.14));
+  filter: drop-shadow(0 8px 10px rgba(var(--tt-shadow-rgb), 0.14));
 }
 .tt-home-stamp-paper {
   display: block;
@@ -991,7 +991,7 @@
   width: 73px;
   height: 91px;
   border-radius: 8px;
-  border: 2px dashed #cfd3da;
+  border: 2px dashed var(--tt-line-2);
   display: grid;
   place-items: center;
   align-content: center;
@@ -1080,7 +1080,7 @@
   transition: box-shadow 0.2s, background-color 0.2s;
 }
 .tt-citysheet-search:focus-within {
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: 0 0 0 2px var(--tt-ink);
 }
 .tt .tt-citysheet-search input {
@@ -1102,7 +1102,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(18, 19, 23, 0.08);
+  background: rgba(var(--tt-ink-rgb), 0.08);
   color: var(--tt-ink-2);
 }
 .tt-citysheet-quick {
@@ -1152,7 +1152,7 @@
 }
 .tt-citysheet-row.is-locate .tt-citysheet-ic {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-citysheet-ph {
   object-fit: cover;
@@ -1207,4 +1207,16 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-home-date.is-blank {
+  box-shadow: inset 0 0 0 1.5px var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-home-style-traits i {
+  background: var(--tt-faint);
+}
+/* The postage stamp stays paper, a little dimmed so it doesn't glare on the dark card. */
+:root[data-theme="dark"] .tt-home-stamp-paper {
+  background: #e9e6df;
 }

@@ -22,7 +22,7 @@ export function Compass({ map }) {
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style={{ transform: `rotate(${-bearing}deg)` }}>
         <path className="tt-map-needle-n" d="M12 3.2 14.9 12H9.1z" />
         <path className="tt-map-needle-s" d="M9.1 12h5.8L12 20.8z" />
-        <circle cx="12" cy="12" r="1.25" fill="#fff" />
+        <circle className="tt-map-needle-dot" cx="12" cy="12" r="1.25" />
       </svg>
     </Pressable>
   );
