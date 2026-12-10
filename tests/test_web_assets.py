@@ -1,7 +1,7 @@
 """Static web assets: fonts, stylesheets and the install manifest."""
 import unittest
-import tempfile
 from pathlib import Path
+from tt_support import isolate
 from fastapi.testclient import TestClient
 from backend import app as module
 
@@ -10,16 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class WebAssetTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        original = module.DATA
-        with module.db() as c:
-            schema = c.execute("select sql from sqlite_master where type='table'").fetchall()
-        module.DATA = Path(self.tmp.name)
-        self.addCleanup(setattr, module, "DATA", original)
-        with module.db() as c:
-            for row in schema:
-                c.execute(row[0])
+        isolate(self)
         self.client = TestClient(module.app)
 
     def test_fonts_are_served_as_woff2(self):

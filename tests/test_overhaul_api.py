@@ -1,8 +1,7 @@
 """API additions for the design overhaul. Each test uses an isolated SQLite database."""
 import json
 import unittest
-import tempfile
-from pathlib import Path
+from tt_support import isolate
 from fastapi.testclient import TestClient
 from backend import app as module
 from backend.catalog import CITIES, CITY_INFO, HOLIDAYS, HOME_CITIES, LONG_WEEKENDS
@@ -10,17 +9,7 @@ from backend.catalog import CITIES, CITY_INFO, HOLIDAYS, HOME_CITIES, LONG_WEEKE
 
 class ApiCase(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        original = module.DATA
-        # Copy schema only, so tests never read or change travellers' trips.
-        with module.db() as c:
-            schema = c.execute("select sql from sqlite_master where type='table'").fetchall()
-        module.DATA = Path(self.tmp.name)
-        self.addCleanup(setattr, module, "DATA", original)
-        with module.db() as c:
-            for row in schema:
-                c.execute(row[0])
+        isolate(self)  # an empty database, so tests never read or change travellers' trips
         self.a = TestClient(module.app)
         self.b = TestClient(module.app)
 
