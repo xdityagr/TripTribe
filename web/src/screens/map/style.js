@@ -155,55 +155,61 @@ export function paintsFor(layer, palette = PALETTE) {
 // highways. Google's own place icons, business names, bus stops and
 // road shields are hidden (our pins show places); lane names are a quiet grey.
 export const GOOGLE_PALETTES = {
+  // Peach pastel, from the owner's Airbnb reference: cream land, light peach blocks, white streets,
+  // pastel green parks and aqua water, warm grey labels, soft tints on the city's areas. Never orange.
   light: {
     ...PALETTE,
-    land: "#f4f5f7",
-    urban: "#f1f2f5",
-    building: "#e8eaef",
-    buildingLine: "#dfe2e8",
-    park: "#d4eedb",
-    parkLabel: "#4f8a63",
-    wood: "#ddf1e2",
-    water: "#c6e3f5",
-    waterLabel: "#5a8db0",
+    land: "#fcfaf7",
+    urban: "#fdf5ef",
+    building: "#fdefe7",
+    buildingLine: "#f6e3d9",
+    park: "#d6f0d1",
+    parkLabel: "#5b9a63",
+    wood: "#e2f4dc",
+    water: "#b5e2f6",
+    waterLabel: "#4b93b9",
     road: "#ffffff",
-    casing: "#e2e5eb",
+    casing: "#f2e8e0",
     arterial: "#ffffff",
-    arterialCasing: "#d8dce4",
-    motorway: "#e9e7fb",
-    motorwayCasing: "#d3d0f2",
-    rail: "#d9dce3",
-    boundary: "#c8ccd5",
-    label: "#858b97",
-    roadLabel: "#8c919c",
-    localLabel: "#a6abb5",
-    labelStrong: "#353a46",
-    halo: "#f4f5f7",
+    arterialCasing: "#ecdfd4",
+    motorway: "#ffffff",
+    motorwayCasing: "#e6d6cb",
+    rail: "#eee5de",
+    boundary: "#e0d3c9",
+    label: "#9b8f87",
+    roadLabel: "#a69a92",
+    localLabel: "#bcb1a9",
+    labelStrong: "#5b514b",
+    halo: "#fcfaf7",
+    areas: { medical: "#fde6e9", school: "#fdf4d8", sports: "#dcf1d6", worship: "#ebecfc", attraction: "#f2eafc", shopping: "#fdebe2" },
   },
+  // Near-black, from the owner's dark reference: neutral blacks, streets clearly lighter, a little
+  // colour that isn't muddy: sage parks, slate water, faint tints on the city's areas.
   dark: {
     ...DARK,
-    land: "#18191c",
-    urban: "#1b1c1f",
-    building: "#232428",
-    buildingLine: "#2b2c31",
-    park: "#1e3a2b",
-    parkLabel: "#9fd0b0",
-    wood: "#1c3327",
-    water: "#17324a",
-    waterLabel: "#9cc3e0",
-    road: "#3e3f44",
-    casing: "#202125",
-    arterial: "#47484d",
-    arterialCasing: "#26272b",
-    motorway: "#524e84",
-    motorwayCasing: "#2f2c4a",
-    rail: "#3a3b40",
-    boundary: "#50535c",
-    label: "#b4b9c3",
-    roadLabel: "#a9aeb8",
-    localLabel: "#8f949e",
-    labelStrong: "#f2f3f6",
-    halo: "#18191c",
+    land: "#141415",
+    urban: "#171718",
+    building: "#1e1e20",
+    buildingLine: "#262628",
+    park: "#1f302c",
+    parkLabel: "#93cdb6",
+    wood: "#1c2b28",
+    water: "#131d2b",
+    waterLabel: "#86a7c8",
+    road: "#38383b",
+    casing: "#1a1a1c",
+    arterial: "#444448",
+    arterialCasing: "#202022",
+    motorway: "#4d4d52",
+    motorwayCasing: "#28282b",
+    rail: "#2c2c30",
+    boundary: "#3d3d43",
+    label: "#a9a9b0",
+    roadLabel: "#9a9aa1",
+    localLabel: "#808087",
+    labelStrong: "#ededf0",
+    halo: "#141415",
+    areas: { medical: "#2a2024", school: "#29281f", sports: "#1f302c", worship: "#20232d", attraction: "#272332", shopping: "#1f2827" },
   },
 };
 export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
@@ -216,8 +222,10 @@ const off = [{ visibility: "off" }];
 
 // The style array for a theme ("light" | "dark"), for google.maps.Map's `styles` option.
 // Later rules win over earlier ones, so the general rules come first.
-export function googleStyle(theme = "light") {
-  const p = googlePaletteFor(theme);
+// `p`: a palette other than the theme's (a preview); its optional `areas` tint hospitals, schools,
+// sports grounds, places of worship, sights and shopping.
+export function googleStyle(theme = "light", p = googlePaletteFor(theme)) {
+  const a = p.areas;
   return [
     rule(null, "labels.text.fill", color(p.label)),
     rule(null, "labels.text.stroke", [{ color: p.halo }, { weight: 3 }]),
@@ -251,6 +259,15 @@ export function googleStyle(theme = "light") {
     rule("administrative.land_parcel", null, off),
     rule("administrative.locality", "labels.text.fill", color(p.labelStrong)),
     rule("administrative.neighborhood", "labels.text.fill", color(p.label)),
+    ...(a ? [
+      rule("poi.medical", "geometry", color(a.medical)),
+      rule("poi.school", "geometry", color(a.school)),
+      rule("poi.sports_complex", "geometry", color(a.sports)),
+      rule("poi.place_of_worship", "geometry", color(a.worship)),
+      rule("poi.attraction", "geometry", color(a.attraction)),
+      rule("poi.business", "geometry", [{ visibility: "on" }, { color: a.shopping }]), // hidden above, shown again
+      rule("poi.business", "labels", off),
+    ] : []),
   ];
 }
 
@@ -258,9 +275,10 @@ export function googleStyle(theme = "light") {
 // geometry, label }), as Cloud Console's Map Styles imports it, using only what its editor accepts
 // without a warning. npm run map-styles writes both to docs/map-styles; a test keeps those files
 // equal to this.
-export function cloudStyle(theme = "light") {
+export function cloudStyle(theme = "light", p = googlePaletteFor(theme)) {
   const dark = theme === "dark";
-  const p = googlePaletteFor(theme);
+  const a = p.areas;
+  const area = (id, c) => ({ id, geometry: { fillColor: c } });
   const text = (c) => ({ textFillColor: c, textStrokeColor: p.halo });
   return {
     variant: dark ? "dark" : "light",
@@ -286,6 +304,15 @@ export function cloudStyle(theme = "light") {
       { id: "political.city", label: text(p.labelStrong) },
       { id: "political.sublocality", label: text(p.label) },
       { id: "political.neighborhood", label: text(p.label) },
+      ...(a ? [
+        area("pointOfInterest.emergency.hospital", a.medical),
+        area("pointOfInterest.other.school", a.school),
+        area("pointOfInterest.recreation.sportsComplex", a.sports),
+        area("pointOfInterest.other.placeOfWorship", a.worship),
+        area("pointOfInterest.entertainment.touristAttraction", a.attraction),
+        area("pointOfInterest.entertainment.historic", a.attraction),
+        area("pointOfInterest.retail.shopping", a.shopping),
+      ] : []),
     ],
   };
 }

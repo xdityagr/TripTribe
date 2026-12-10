@@ -200,20 +200,20 @@ test("Google styles are plain JSON rules Google understands", () => {
   }
 });
 
-test("the light Google map is pastel: cool off-white land, white streets, lavender highways, mint parks, sky water", () => {
+test("the light Google map is peach pastel: cream land, white streets, pastel green parks, pastel aqua water", () => {
   const s = googleStyle("light");
-  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f4f5f7" }]);
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#fcfaf7" }]);
+  assert.deepEqual(rule(s, "landscape.man_made", "geometry"), [{ color: "#fdefe7" }]);
   assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: "#ffffff" }]);
-  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e2e5eb" }]);
-  assert.deepEqual(rule(s, "road.highway", "geometry.fill"), [{ color: "#e9e7fb" }]);
-  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#d4eedb" }]);
-  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#c6e3f5" }]);
-  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#858b97" }]);
+  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#f2e8e0" }]);
+  assert.deepEqual(rule(s, "road.highway", "geometry.fill"), [{ color: "#ffffff" }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#d6f0d1" }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#b5e2f6" }]);
+  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#9b8f87" }]);
   assert.equal(googlePaletteFor("light"), GOOGLE_PALETTES.light);
   assert.equal(googlePaletteFor("nope"), GOOGLE_PALETTES.light);
   assert.deepEqual(googleStyle(), s);
 });
-
 test("our pins replace Google's: no POI labels or business names, no bus stops; park names and transit lines stay, faint", () => {
   for (const theme of ["light", "dark"]) {
     const s = googleStyle(theme);
@@ -248,7 +248,9 @@ const CLOUD_IDS = new Set([
   "infrastructure.roadNetwork.road.arterial", "infrastructure.roadNetwork.road.highway", "infrastructure.roadNetwork.road.local",
   "infrastructure.roadNetwork.roadShield", "infrastructure.railwayTrack", "infrastructure.transitStation",
   "infrastructure.transitStation.busStation", "infrastructure.urbanArea", "natural.land", "natural.land.landCover.forest",
-  "natural.land.landCover.shrub", "natural.water",
+  "natural.land.landCover.shrub", "natural.water", "pointOfInterest.emergency.hospital", "pointOfInterest.other.school",
+  "pointOfInterest.recreation.sportsComplex", "pointOfInterest.other.placeOfWorship",
+  "pointOfInterest.entertainment.touristAttraction", "pointOfInterest.entertainment.historic", "pointOfInterest.retail.shopping",
 ]);
 const GEOMETRY = new Set(["visible", "fillColor", "fillOpacity", "strokeColor", "strokeOpacity", "strokeWeight"]);
 // What Cloud Console's style editor accepts without a warning (it flags textStrokeWeight and the pin colours).
@@ -294,22 +296,20 @@ test("the cloud styles carry the app's palette and leave the places to our pins"
   }
 });
 
-test("the dark map is neutral charcoal with lively pastel accents: streets that read, green parks, deep blue water, lavender highways", () => {
+test("the dark map is near-black (the owner's reference): neutral blacks, streets that clearly read, sage parks, slate water, never muddy green", () => {
   const D = GOOGLE_PALETTES.dark;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  for (const key of ["land", "urban", "building", "buildingLine", "road", "casing", "arterial", "arterialCasing", "halo"]) {
+  for (const key of ["land", "urban", "building", "buildingLine", "road", "casing", "arterial", "arterialCasing", "motorway", "halo"]) {
     const c = rgb(D[key]);
     assert.ok(Math.max(...c) - Math.min(...c) <= 6, `${key} ${D[key]} is tinted`);
   }
-  assert.ok(ratio(D.road, D.land) >= 1.6, `streets ${D.road} don't stand out from the land`);
+  assert.ok(lum(D.land) < 0.01, `land ${D.land} isn't black enough`);
+  assert.ok(ratio(D.road, D.land) >= 1.5 && ratio(D.arterial, D.land) >= 1.8, `streets ${D.road} ${D.arterial} don't stand out`);
   const [pr, pg, pb] = rgb(D.park);
-  assert.ok(pg - pr >= 20 && pg - pb >= 8, `parks ${D.park} don't read green`);
+  assert.ok(pg > pr && pg >= pb && pg - pr <= 24 && lum(D.park) > lum(D.land), `parks ${D.park} aren't a soft sage`);
   const [wr, , wb] = rgb(D.water);
-  assert.ok(wb - wr >= 30 && lum(D.water) < 0.05, `water ${D.water} isn't a deep blue`);
-  const [hr, , hb] = rgb(D.motorway);
-  assert.ok(hb - hr >= 30, `highways ${D.motorway} aren't lavender`);
+  assert.ok(wb - wr >= 12 && lum(D.water) > lum(D.land), `water ${D.water} isn't a slate blue`);
 });
-
 test("the cloud style files in docs/map-styles are the code's styles, as Cloud Console imports them", () => {
   for (const theme of ["light", "dark"]) {
     const file = new URL(`../../../../docs/map-styles/triptribe-${theme}.json`, import.meta.url);
@@ -332,13 +332,42 @@ test("only what Cloud Console accepts: no zoom-keyed values (it rejects visible:
   }
 });
 
-test("the light map is pastel and never orange: no warm tint on land, streets or buildings; highways a soft lavender", () => {
+test("the light map is peach pastel (the owner's Airbnb reference) and never orange", () => {
   const L = GOOGLE_PALETTES.light;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  for (const key of ["land", "urban", "building", "buildingLine", "casing", "arterialCasing", "rail", "halo"]) {
-    const [r, g, b] = rgb(L[key]);
-    assert.ok(r <= b && Math.max(r, g, b) - Math.min(r, g, b) <= 12, `${key} ${L[key]} is warm or too tinted`);
+  const [lr, lg, lb] = rgb(L.land);
+  assert.ok(lr >= lg && lg >= lb && lr - lb <= 8 && lum(L.land) > 0.9, `land ${L.land} isn't a light cream`);
+  const [br, bg, bb] = rgb(L.building);
+  assert.ok(br > bg && bg > bb && br - bb >= 8 && br - bb <= 30 && lum(L.building) > 0.82, `blocks ${L.building} aren't a light peach`);
+  for (const key of ["road", "arterial", "motorway"]) assert.equal(L[key], "#ffffff", key);
+  const [pr, pg, pb] = rgb(L.park);
+  assert.ok(pg > pr && pg > pb && lum(L.park) > 0.75, `parks ${L.park} aren't a pastel green`);
+  const [wr, wg, wb] = rgb(L.water);
+  assert.ok(wb > wg && wg > wr && lum(L.water) > 0.65, `water ${L.water} isn't a pastel aqua`);
+  for (const [key, c] of Object.entries(L)) {
+    if (typeof c !== "string" || !/^#[0-9a-f]{6}$/i.test(c) || /label|Label/.test(key)) continue;
+    const [r, , b] = rgb(c);
+    assert.ok(r - b <= 30, `${key} ${c} leans orange`);
   }
-  const [r, , b] = rgb(L.motorway);
-  assert.ok(b > r && lum(L.motorway) > 0.75, `highway ${L.motorway} is not a soft lavender`);
+});
+test("a palette may tint the city's areas (hospitals, schools, sports, worship, sights, shopping) in both style forms", () => {
+  const areas = { medical: "#fde4ea", school: "#fff5cc", sports: "#c9edd3", worship: "#f1ece4", attraction: "#efe6ff", shopping: "#fbe9f3" };
+  const p = { ...GOOGLE_PALETTES.light, areas };
+  const s = googleStyle("light", p);
+  assert.deepEqual(rule(s, "poi.medical", "geometry"), [{ color: areas.medical }]);
+  assert.deepEqual(rule(s, "poi.school", "geometry"), [{ color: areas.school }]);
+  assert.deepEqual(rule(s, "poi.attraction", "geometry"), [{ color: areas.attraction }]);
+  assert.deepEqual(rule(s, "poi.business", "geometry"), [{ visibility: "on" }, { color: areas.shopping }]); // shown again
+  assert.deepEqual(rule(s, "poi.business", "labels"), [{ visibility: "off" }]); // still no business names or icons
+  const c = cloudStyle("light", p);
+  assert.equal(cloudRule(c, "pointOfInterest.emergency.hospital").geometry.fillColor, areas.medical);
+  assert.equal(cloudRule(c, "pointOfInterest.entertainment.historic").geometry.fillColor, areas.attraction);
+  assert.equal(cloudRule(c, "pointOfInterest.retail.shopping").geometry.fillColor, areas.shopping);
+  assert.equal(cloudRule(c, "pointOfInterest").label.visible, false);
+  // a palette passed in paints everything else too; without areas nothing extra is added
+  assert.equal(cloudStyle("dark", { ...GOOGLE_PALETTES.dark, land: "#101112" }).backgroundColor, "#101112");
+  const bare = { ...GOOGLE_PALETTES.light, areas: undefined };
+  assert.equal(rule(googleStyle("light", bare), "poi.medical", "geometry"), undefined);
+  assert.equal(cloudRule(cloudStyle("light", bare), "pointOfInterest.emergency.hospital"), undefined);
+  for (const theme of ["light", "dark"]) assert.ok(GOOGLE_PALETTES[theme].areas, `the ${theme} map tints the city's areas`);
 });

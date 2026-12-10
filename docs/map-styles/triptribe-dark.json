@@ -1,52 +1,52 @@
 {
   "variant": "dark",
-  "backgroundColor": "#18191c",
+  "backgroundColor": "#141415",
   "styles": [
     {
       "id": "natural.land",
       "geometry": {
-        "fillColor": "#18191c"
+        "fillColor": "#141415"
       }
     },
     {
       "id": "natural.land.landCover.forest",
       "geometry": {
-        "fillColor": "#1c3327"
+        "fillColor": "#1c2b28"
       }
     },
     {
       "id": "natural.land.landCover.shrub",
       "geometry": {
-        "fillColor": "#1c3327"
+        "fillColor": "#1c2b28"
       }
     },
     {
       "id": "infrastructure.urbanArea",
       "geometry": {
-        "fillColor": "#1b1c1f"
+        "fillColor": "#171718"
       }
     },
     {
       "id": "infrastructure.building",
       "geometry": {
-        "fillColor": "#232428",
-        "strokeColor": "#2b2c31"
+        "fillColor": "#1e1e20",
+        "strokeColor": "#262628"
       }
     },
     {
       "id": "natural.water",
       "geometry": {
-        "fillColor": "#17324a"
+        "fillColor": "#131d2b"
       },
       "label": {
-        "textFillColor": "#9cc3e0",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#86a7c8",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "pointOfInterest",
       "geometry": {
-        "fillColor": "#1b1c1f"
+        "fillColor": "#171718"
       },
       "label": {
         "visible": false
@@ -55,44 +55,44 @@
     {
       "id": "pointOfInterest.recreation.park",
       "geometry": {
-        "fillColor": "#1e3a2b"
+        "fillColor": "#1f302c"
       },
       "label": {
         "visible": true,
-        "textFillColor": "#9fd0b0",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#93cdb6",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road",
       "geometry": {
-        "fillColor": "#3e3f44",
-        "strokeColor": "#202125"
+        "fillColor": "#38383b",
+        "strokeColor": "#1a1a1c"
       },
       "label": {
-        "textFillColor": "#a9aeb8",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#9a9aa1",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road.local",
       "label": {
-        "textFillColor": "#8f949e",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#808087",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road.arterial",
       "geometry": {
-        "fillColor": "#47484d",
-        "strokeColor": "#26272b"
+        "fillColor": "#444448",
+        "strokeColor": "#202022"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road.highway",
       "geometry": {
-        "fillColor": "#524e84",
-        "strokeColor": "#2f2c4a"
+        "fillColor": "#4d4d52",
+        "strokeColor": "#28282b"
       }
     },
     {
@@ -104,14 +104,14 @@
     {
       "id": "infrastructure.railwayTrack",
       "geometry": {
-        "fillColor": "#3a3b40"
+        "fillColor": "#2c2c30"
       }
     },
     {
       "id": "infrastructure.transitStation",
       "label": {
-        "textFillColor": "#b4b9c3",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
       }
     },
     {
@@ -129,22 +129,64 @@
     {
       "id": "political.city",
       "label": {
-        "textFillColor": "#f2f3f6",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#ededf0",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "political.sublocality",
       "label": {
-        "textFillColor": "#b4b9c3",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
       }
     },
     {
       "id": "political.neighborhood",
       "label": {
-        "textFillColor": "#b4b9c3",
-        "textStrokeColor": "#18191c"
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "pointOfInterest.emergency.hospital",
+      "geometry": {
+        "fillColor": "#2a2024"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.school",
+      "geometry": {
+        "fillColor": "#29281f"
+      }
+    },
+    {
+      "id": "pointOfInterest.recreation.sportsComplex",
+      "geometry": {
+        "fillColor": "#1f302c"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.placeOfWorship",
+      "geometry": {
+        "fillColor": "#20232d"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.touristAttraction",
+      "geometry": {
+        "fillColor": "#272332"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.historic",
+      "geometry": {
+        "fillColor": "#272332"
+      }
+    },
+    {
+      "id": "pointOfInterest.retail.shopping",
+      "geometry": {
+        "fillColor": "#1f2827"
       }
     }
   ]

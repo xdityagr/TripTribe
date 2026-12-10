@@ -7,8 +7,8 @@ import { CHIP_ORDER, KINDS, kindVars } from "./kinds.js";
 
 // The chips: a row of separate floating white pills, each with its icon in a disc of its colour.
 // One is on at a time: Tribe picks (layer null), a layer of what's around, or your saved places.
-// The one that's on turns ink, its disc fills with its colour, and it springs; tapping it again
-// goes back to Tribe picks. The row scrolls sideways and fades at its right edge.
+// The one that's on is the navbar's raised pill, ringed and labelled in its colour, its disc filled
+// with it, and it springs; tapping it again goes back to Tribe picks. The row scrolls sideways.
 
 function Chip({ id, on, pop, palette, icon, busy, label, onPress, children }) {
   return (

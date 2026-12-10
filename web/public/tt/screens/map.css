@@ -476,10 +476,12 @@ body:has(.tt-map) {
   background: var(--tint);
   transition: background 0.24s, color 0.24s;
 }
+/* The chosen chip: the navbar's raised pill (its lens, made solid), ringed and labelled in its own
+   colour, so it reads at a glance in both themes. Never an ink block. */
 .tt-map-chip.is-on {
-  color: var(--tt-ink);
+  color: var(--deep);
   background: var(--tt-glass-solid-lens);
-  box-shadow: var(--tt-glass-lens-edge), 0 8px 18px -8px rgba(var(--tt-shadow-rgb), 0.45);
+  box-shadow: inset 0 0 0 2px var(--solid), var(--tt-glass-lens-edge), 0 8px 18px -8px rgba(var(--tt-shadow-rgb), 0.45);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tt-map-chip {
@@ -488,7 +490,7 @@ body:has(.tt-map) {
   }
   .tt-map-chip.is-on {
     background: var(--tt-glass-solid-lens);
-    box-shadow: var(--tt-glass-solid-lens-edge);
+    box-shadow: inset 0 0 0 2px var(--solid), var(--tt-glass-solid-lens-edge);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -500,7 +502,7 @@ body:has(.tt-map) {
   }
   .tt-map-chip.is-on {
     background: var(--tt-glass-solid-lens);
-    box-shadow: var(--tt-glass-solid-lens-edge);
+    box-shadow: inset 0 0 0 2px var(--solid), var(--tt-glass-solid-lens-edge);
   }
 }
 .tt-map-chip.is-on .tt-map-chip-disc {
@@ -2801,8 +2803,10 @@ body:has(.tt-map.has-search) .tt-toast {
   --tt-ticket: rgba(255, 255, 255, 0.055);
   background: #1b1a18; /* the dark map's land (DARK.land in map/style.js) while tiles load */
 }
+/* dark: the label stays white (a coloured one read as switched off); the ring is the colour's light shade */
 :root[data-theme="dark"] .tt-map-chip.is-on {
-  box-shadow: var(--tt-glass-lens-edge), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 2px var(--deep), var(--tt-glass-lens-edge), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
 }
 :root[data-theme="dark"] .tt-map-note.is-error {
   color: #ff8a80;
