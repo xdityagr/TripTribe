@@ -88,13 +88,13 @@
 /* Admission ticket: photo stub, punched notches, dashed perforation. */
 .tt-place-ticket {
   margin-top: 24px;
-  filter: drop-shadow(0 18px 24px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 18px 24px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-place-ticket-in {
   --x: 120px;
   display: flex;
   min-height: 130px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   border-radius: 26px;
   -webkit-mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
@@ -412,8 +412,8 @@
   margin: 18px 0 0;
   padding: 21px;
   border-radius: 28px;
-  background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
 }
 .tt-place-qm {
   height: 26px;
@@ -565,21 +565,21 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink); /* a white disc on the photo, the same in both themes */
 }
 .tt-place-plus::before {
   content: "";
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: var(--tt-surface);
+  background: #fff;
   box-shadow: 0 4px 12px -6px rgba(18, 19, 23, 0.5);
 }
 .tt-place-plus svg {
   position: relative;
 }
 .tt-place-plus.is-done {
-  color: var(--tt-green-text);
+  color: #1f7a52;
 }
 .tt-place-plus:disabled {
   cursor: default;
@@ -593,10 +593,10 @@
   display: flex;
   gap: 13px;
   padding: 14px var(--tt-gutter) calc(14px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(var(--tt-surface-rgb), 0.84);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 -0.5px 0 rgba(18, 19, 23, 0.1);
+  box-shadow: 0 -0.5px 0 rgba(var(--tt-ink-rgb), 0.1);
 }
 .tt-place-heart {
   width: 62px;
@@ -627,9 +627,9 @@
   gap: 2px;
   padding: 0 18px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   text-align: center;
-  box-shadow: 0 18px 30px -18px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 18px 30px -18px rgba(var(--tt-shadow-rgb), 0.7);
 }
 .tt-place-go b {
   font-size: 17px;
@@ -642,7 +642,7 @@
 }
 .tt-place-go small {
   display: block;
-  color: #fff;
+  color: var(--tt-on-ink);
   font-size: 12.5px;
   font-weight: 600;
   opacity: 0.68;
@@ -682,7 +682,7 @@
   padding: 0 22px;
   border-radius: var(--tt-r-pill);
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   font-weight: 700;
 }
 

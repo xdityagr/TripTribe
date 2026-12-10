@@ -68,7 +68,7 @@
 }
 .tt-plan-dot-todo {
   fill: var(--tt-surface);
-  stroke: #c9cdd5;
+  stroke: var(--tt-faint);
   stroke-width: 1.5;
 }
 .tt-plan-dot-ring {
@@ -86,11 +86,11 @@
 /* The ticket that fills in: notched boarding pass with a dashed perforation */
 .tt-plan-tkw {
   margin-top: 16px;
-  filter: drop-shadow(0 16px 21px rgba(18, 19, 23, 0.1)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 16px 21px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-plan-tk {
   --y: 73px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   border-radius: 26px;
   -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
@@ -150,7 +150,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-plan-tk-perf {
   margin: 0 18px;
@@ -199,7 +199,7 @@
   height: 10px;
   margin-top: 9px;
   border-radius: 5px;
-  background: #eef0f3;
+  background: var(--tt-fill);
 }
 
 /* Question */
@@ -318,7 +318,7 @@
 }
 .tt-plan-tile.is-on {
   overflow: visible;
-  box-shadow: 0 0 0 2.6px #fff, 0 0 0 5.2px var(--tt-ink);
+  box-shadow: 0 0 0 2.6px var(--tt-surface), 0 0 0 5.2px var(--tt-ink);
 }
 .tt-plan-tile b {
   position: absolute;
@@ -351,7 +351,7 @@
   display: grid;
   place-items: center;
   background: #fff;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
 }
 .tt-plan-results {
   display: grid;
@@ -491,7 +491,7 @@
   width: 26px;
   height: 26px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-plan-row {
   display: flex;
@@ -529,7 +529,7 @@
   place-items: center;
   background: var(--tt-surface);
   color: var(--tt-ink);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
   transition: background-color 0.2s, color 0.2s;
 }
 .tt-plan-together.is-on {
@@ -541,7 +541,7 @@
 }
 .tt-plan-together.is-on .tt-plan-inv {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-plan-names {
   margin-top: 4px;
@@ -580,7 +580,7 @@
 }
 .tt-plan-name.is-default {
   box-shadow: none;
-  border: 1.5px dashed #c9cdd5;
+  border: 1.5px dashed var(--tt-faint);
   color: var(--tt-ink-2);
 }
 .tt-plan-name-add {
@@ -618,7 +618,7 @@
   width: 36px;
   height: 36px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-plan-name-err {
   position: absolute;
@@ -687,7 +687,7 @@
   position: relative;
   display: block;
   width: 100%;
-  filter: drop-shadow(0 10px 14px rgba(18, 19, 23, 0.14)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.1));
+  filter: drop-shadow(0 10px 14px rgba(var(--tt-shadow-rgb), 0.14)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.1));
 }
 .tt-plan-stamp-in {
   --r: 4px;
@@ -756,7 +756,7 @@
   width: 28px;
   height: 28px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   box-shadow: 0 0 0 2.5px var(--tt-surface);
 }
 .tt-plan-stamp-note {
@@ -782,7 +782,7 @@
 }
 .tt-plan-amount .tt-ibtn-soft {
   background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-plan-amount-in {
   flex: 1;
@@ -819,12 +819,12 @@
 }
 .tt-plan-rcw {
   margin-top: 20px;
-  filter: drop-shadow(0 12px 16px rgba(18, 19, 23, 0.1)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.07));
+  filter: drop-shadow(0 12px 16px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.07));
 }
 .tt-plan-rc {
   --s: 16px;
   padding: 26px 20px 24px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
@@ -925,14 +925,14 @@
   margin-top: 34px;
   padding: 18px;
   border-radius: 29px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(var(--tt-card-rgb), 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.04), 0 21px 39px -26px rgba(18, 19, 23, 0.45);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.04), 0 21px 39px -26px rgba(var(--tt-shadow-rgb), 0.45);
 }
 @media (prefers-reduced-transparency: reduce) {
   .tt-plan-steps {
-    background: var(--tt-surface);
+    background: var(--tt-card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -958,7 +958,7 @@
 }
 .tt-plan-sp.is-done .tt-plan-sp-o {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-plan-sp.is-run .tt-plan-sp-o {
   border: 2.5px solid var(--tt-line);
@@ -969,7 +969,7 @@
   color: #9aa0ab;
 }
 .tt-plan-sp.is-todo .tt-plan-sp-o {
-  border: 2px dashed #c9cdd5;
+  border: 2px dashed var(--tt-faint);
 }
 .tt-plan-sp em {
   font-style: normal;
@@ -1008,8 +1008,8 @@
   margin-top: 16px;
   padding: 16px;
   border-radius: 26px;
-  background: var(--tt-surface);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.06);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-plan-dl {
   margin: 0;
@@ -1034,7 +1034,7 @@
   width: 47px;
   height: 47px;
   border-radius: 14px;
-  background: #eef0f3 center / cover no-repeat;
+  background: var(--tt-fill) center / cover no-repeat;
 }
 .tt-plan-it b {
   display: block;
@@ -1050,8 +1050,39 @@
   display: block;
   height: 10px;
   border-radius: 5px;
-  background: #eef0f3;
+  background: var(--tt-fill);
 }
 .tt-plan-it i + i {
   margin-top: 8px;
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-plan-route-dash {
+  stroke: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-plan-tk-mid::before {
+  border-top-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-plan-sp.is-todo {
+  color: var(--tt-mute);
+}
+/* The perforated stamps and the budget receipt stay printed paper, dimmed for the dark page,
+   with their own dark ink (the tokens are re-set inside them). */
+:root[data-theme="dark"] .tt-plan-stamp-in,
+:root[data-theme="dark"] .tt-plan-rc {
+  --tt-ink: #121317;
+  --tt-ink-2: #4d5260;
+  --tt-mute: #737987;
+  background: #e2ded6;
+  color: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-plan-stamp,
+:root[data-theme="dark"] .tt-plan-rcw {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+:root[data-theme="dark"] .tt-plan-rc-dash {
+  border-top-color: #c6c1b6;
+}
+:root[data-theme="dark"] .tt-plan-rc-ln i {
+  border-bottom-color: #b8b3a8;
 }

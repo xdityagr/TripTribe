@@ -76,8 +76,8 @@
   place-items: center;
   border-radius: 50%;
   background: var(--tt-ink);
-  color: #fff;
-  box-shadow: 0 14px 24px -14px rgba(18, 19, 23, 0.7);
+  color: var(--tt-on-ink);
+  box-shadow: 0 14px 24px -14px rgba(var(--tt-shadow-rgb), 0.7);
 }
 
 /* Stories: oval photo bubbles, "Your story" first. Unwatched ones wear a coral ring. */
@@ -119,7 +119,7 @@
   border-radius: 40px;
 }
 .tt-tribe-bub-oval.is-add {
-  border: 1.5px dashed rgba(18, 19, 23, 0.24);
+  border: 1.5px dashed rgba(var(--tt-ink-rgb), 0.24);
 }
 .tt-tribe-bub-ring {
   position: absolute;
@@ -128,7 +128,7 @@
   border-radius: 40px;
   border: 2.5px solid var(--tt-coral);
   background: var(--tt-surface);
-  box-shadow: 0 12px 20px -16px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 12px 20px -16px rgba(var(--tt-shadow-rgb), 0.7);
 }
 .tt-tribe-bub-ring.is-seen {
   border-color: var(--tt-line);
@@ -266,7 +266,7 @@
   transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .tt-tribe-city.is-on {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
   box-shadow: none;
 }
@@ -287,7 +287,7 @@
   padding: 30px 22px 26px;
   border-radius: var(--tt-r-card);
   text-align: center;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-tribe-intro-stamps {
@@ -301,8 +301,8 @@
   width: 72px;
   height: 90px;
   padding: 6px;
-  background: #fff;
-  filter: drop-shadow(0 8px 10px rgba(18, 19, 23, 0.16));
+  background: var(--tt-card);
+  filter: drop-shadow(0 8px 10px rgba(var(--tt-shadow-rgb), 0.16));
   -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
   mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
 }
@@ -401,13 +401,13 @@
   padding: 0 18px;
   border-radius: var(--tt-r-pill);
   font: 700 14.5px/1 var(--tt-sans);
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-tribe-join.is-light {
   height: 48px;
   padding: 0 22px;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   background: #fff;
 }
 .tt-tribe-join.is-quiet {
@@ -439,13 +439,13 @@
 
 /* Join a day: a ticket with a date stub. */
 .tt-tribe-ticket {
-  filter: drop-shadow(0 0 0.6px rgba(18, 19, 23, 0.16)) drop-shadow(0 16px 22px rgba(18, 19, 23, 0.1));
+  filter: drop-shadow(0 0 0.6px rgba(var(--tt-ink-rgb), 0.16)) drop-shadow(0 16px 22px rgba(var(--tt-shadow-rgb), 0.1));
 }
 .tt-tribe-ticket-in {
   --x: 86px;
   display: flex;
   border-radius: 26px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
@@ -564,7 +564,7 @@
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-tribe-decide.is-yes {
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-tribe-decide:disabled {
@@ -577,7 +577,7 @@
   margin-top: 4px;
   border-top: 0;
   border-radius: 22px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
 }
 .tt-tribe-ticket .tt-tribe-apps {
   padding-top: 6px;
@@ -595,7 +595,7 @@
 .tt-tribe-story {
   border-radius: var(--tt-r-card);
   overflow: hidden;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-tribe-story-ph {
@@ -656,7 +656,7 @@
   padding: 0 10px 0 11px;
   border-radius: 18px;
   font: 700 13.5px/1 var(--tt-sans);
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   background: rgba(255, 255, 255, 0.92);
 }
 .tt-tribe-story-place span {
@@ -680,7 +680,7 @@
 .tt-tribe-safety {
   padding: 16px 18px;
   border-radius: 26px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   box-shadow: var(--tt-shadow-card);
 }
 .tt-tribe-co .tt-tribe-apps,
@@ -1002,7 +1002,7 @@
   text-align: left;
   color: #fff;
   isolation: isolate;
-  box-shadow: 0 18px 30px -22px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 18px 30px -22px rgba(var(--tt-shadow-rgb), 0.7);
 }
 .tt-tribe-compose-tile img {
   position: absolute;
@@ -1066,7 +1066,7 @@
   border-radius: 22px;
   text-align: left;
   color: var(--tt-ink);
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-tribe-compose-kind svg {
@@ -1143,7 +1143,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--tt-on-ink);
   box-shadow: inset 0 0 0 1.5px #c4c8d0;
 }
 .tt-tribe-compose-radio.is-on {
@@ -1184,7 +1184,7 @@
   border-radius: 18px;
   font: 500 16px/1.4 var(--tt-sans);
   color: var(--tt-ink);
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
   outline: none;
   resize: none;
@@ -1267,7 +1267,7 @@
   bottom: -24px;
   margin: 18px calc(-1 * var(--tt-gutter)) -24px;
   padding: 12px var(--tt-gutter) 24px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 16px);
+  background: linear-gradient(180deg, rgba(var(--tt-card-rgb), 0), var(--tt-card) 16px);
 }
 .tt-tribe-compose-next {
   display: grid;
@@ -1276,9 +1276,9 @@
   height: var(--tt-h-cta);
   border-radius: var(--tt-r-pill);
   font: 700 17px/1 var(--tt-sans);
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 18px 30px -18px rgba(18, 19, 23, 0.7);
+  box-shadow: 0 18px 30px -18px rgba(var(--tt-shadow-rgb), 0.7);
   transition: opacity 0.2s;
 }
 .tt-tribe-compose-next:disabled {
@@ -1521,7 +1521,7 @@
   padding: 0 18px;
   border-radius: 22px;
   font: 700 14.5px/1 var(--tt-sans);
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-tribe-mine-btn.is-light {
@@ -1579,4 +1579,42 @@
 }
 .tt-tribe-mine-guest {
   margin-bottom: 0;
+}
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-tribe-bub-line {
+  background: linear-gradient(100deg, var(--tt-surface-2) 30%, #312f2c 50%, var(--tt-surface-2) 70%) 0 0 / 300% 100%;
+}
+:root[data-theme="dark"] .tt-tribe-review {
+  color: #f0b65a;
+  background: rgba(240, 168, 50, 0.15);
+}
+:root[data-theme="dark"] .tt-tribe-menu-row.is-danger {
+  color: #ff7d66;
+}
+:root[data-theme="dark"] .tt-tribe-compose-dots li {
+  background: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-tribe-compose-dots li.is-done {
+  background: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-tribe-compose-dots li.is-on {
+  background: var(--tt-coral);
+}
+:root[data-theme="dark"] .tt-tribe-compose-radio {
+  box-shadow: inset 0 0 0 1.5px var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-tribe-compose-radio.is-on {
+  box-shadow: none;
+}
+:root[data-theme="dark"] .tt-tribe-compose-field input::placeholder,
+:root[data-theme="dark"] .tt-tribe-compose-field textarea::placeholder {
+  color: var(--tt-mute);
+}
+/* The progress fill inside the light ink button. */
+:root[data-theme="dark"] .tt-tribe-compose-bar i {
+  background: rgba(20, 19, 18, 0.12);
+}
+:root[data-theme="dark"] .tt-tribe-compose-none,
+:root[data-theme="dark"] .tt-tribe-mine-empty {
+  border-color: var(--tt-line-2);
 }

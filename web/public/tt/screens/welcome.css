@@ -203,7 +203,7 @@
 }
 .tt-welcome-btn.is-google {
   background: #fff;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), 0 18px 32px -18px rgba(0, 0, 0, 0.7);
 }
 .tt-welcome-btn.is-glass {
@@ -246,7 +246,7 @@
   margin-top: 120px;
   padding: 28px var(--tt-gutter) calc(env(safe-area-inset-bottom, 0px) + 20px);
   border-radius: 32px 32px 0 0;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   color: var(--tt-ink);
   box-shadow: 0 -24px 50px -30px rgba(0, 0, 0, 0.7);
 }
@@ -312,11 +312,11 @@
   flex: none;
 }
 .tt-welcome-field:focus-within {
-  background: #fff;
-  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -20px rgba(18, 19, 23, 0.45);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -20px rgba(var(--tt-shadow-rgb), 0.45);
 }
 .tt-welcome-field.is-bad {
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: 0 0 0 2px var(--tt-coral);
 }
 .tt .tt-welcome-input {
@@ -419,7 +419,7 @@
 .tt-welcome-env {
   width: min(100%, 318px);
   margin: 2px auto 26px;
-  filter: drop-shadow(0 18px 22px rgba(18, 19, 23, 0.16)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.1));
+  filter: drop-shadow(0 18px 22px rgba(var(--tt-shadow-rgb), 0.16)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.1));
 }
 .tt-welcome-env-paper {
   position: relative;
@@ -574,11 +574,11 @@
   transition: box-shadow 0.2s, background-color 0.2s;
 }
 .tt-welcome-otp-box.is-on {
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-welcome-otp-input:focus ~ .tt-welcome-otp-box.is-at {
-  background: #fff;
+  background: var(--tt-card);
   box-shadow: 0 0 0 2px var(--tt-ink);
 }
 
@@ -612,4 +612,17 @@
   .tt-welcome-btn.is-glass {
     background: rgba(18, 19, 23, 0.72);
   }
+}
+
+/* Dark theme: the airmail envelope stays paper (a little dimmed) with the light theme's ink. */
+:root[data-theme="dark"] .tt-welcome-env {
+  --tt-ink: #121317;
+  --tt-mute: #8f95a1;
+  --tt-coral-text: #e2552a;
+}
+:root[data-theme="dark"] .tt-welcome-env-paper {
+  background: repeating-linear-gradient(135deg, var(--tt-coral) 0 12px, #e9e6df 12px 18px, #23324f 18px 30px, #e9e6df 30px 36px);
+}
+:root[data-theme="dark"] .tt-welcome-env-paper::before {
+  background: #ece9e1;
 }

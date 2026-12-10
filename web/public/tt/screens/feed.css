@@ -131,7 +131,7 @@
   isolation: isolate;
 }
 .tt-feed-photo {
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.04), 0 24px 40px -30px rgba(18, 19, 23, 0.6);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.04), 0 24px 40px -30px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-feed-track {
   display: flex;
@@ -219,7 +219,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   cursor: pointer;
 }
 .tt-feed-step::before {
@@ -365,13 +365,13 @@
 
 /* A shared trip: a ticket with the city in its window, punched where it tears. */
 .tt-feed-trip {
-  filter: drop-shadow(0 0 0.6px rgba(18, 19, 23, 0.18)) drop-shadow(0 18px 24px rgba(18, 19, 23, 0.11));
+  filter: drop-shadow(0 0 0.6px rgba(var(--tt-ink-rgb), 0.18)) drop-shadow(0 18px 24px rgba(var(--tt-shadow-rgb), 0.11));
 }
 .tt-feed-trip-in {
   --win: 214px;
   --y: calc(10px + var(--win) + 11px);
   border-radius: 28px;
-  background: var(--tt-surface);
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
@@ -505,7 +505,7 @@
   left: 11px;
   top: -12px;
   height: 22px;
-  border-left: 1.5px dotted #c9cdd5;
+  border-left: 1.5px dotted var(--tt-faint);
 }
 .tt-feed-trip-route i {
   position: relative;
@@ -519,7 +519,7 @@
   font-style: normal;
   font-size: 12px;
   font-weight: 800;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
 }
 .tt-feed-trip-route li.is-more {
@@ -527,8 +527,8 @@
   color: var(--tt-mute);
 }
 .tt-feed-trip-route li.is-more i {
-  background: var(--tt-surface);
-  box-shadow: inset 0 0 0 1.5px #c9cdd5;
+  background: var(--tt-card);
+  box-shadow: inset 0 0 0 1.5px var(--tt-faint);
 }
 .tt-feed-trip-route span {
   min-width: 0;
@@ -551,16 +551,16 @@
   overflow: hidden;
   border-radius: var(--tt-r-pill);
   font: 700 15.5px/1 var(--tt-sans);
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 16px 26px -18px rgba(18, 19, 23, 0.8);
+  box-shadow: 0 16px 26px -18px rgba(var(--tt-shadow-rgb), 0.8);
 }
 .tt-feed-trip-btn.is-light {
   display: flex;
   justify-content: center;
   gap: 8px;
   color: var(--tt-ink);
-  background: var(--tt-surface);
+  background: var(--tt-card);
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-feed-trip-btn:disabled {
@@ -609,7 +609,7 @@
   animation: tt-feed-turn 0.8s linear infinite;
 }
 .tt-feed-spin.is-dark {
-  border-color: rgba(18, 19, 23, 0.16);
+  border-color: rgba(var(--tt-ink-rgb), 0.16);
   border-top-color: var(--tt-ink);
 }
 @keyframes tt-feed-turn {
@@ -668,9 +668,9 @@
   height: 82px;
   margin-bottom: 12px;
   padding: 6px;
-  background: #fff;
+  background: var(--tt-card);
   transform: rotate(-4deg);
-  filter: drop-shadow(0 8px 10px rgba(18, 19, 23, 0.15));
+  filter: drop-shadow(0 8px 10px rgba(var(--tt-shadow-rgb), 0.15));
   -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
   mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
 }
@@ -802,7 +802,7 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
   background: rgba(255, 255, 255, 0.94);
 }
 /* × sits on the corner; its button is a full 44px target. */
@@ -826,9 +826,9 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--tt-on-ink);
   background: var(--tt-ink);
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--tt-card);
 }
 .tt-feed-pick-add {
   display: flex;
@@ -838,7 +838,7 @@
   gap: 3px;
   color: var(--tt-ink);
   background: transparent;
-  border: 1.5px dashed #cfd3da;
+  border: 1.5px dashed var(--tt-line-2);
 }
 .tt-feed-pick-add b {
   margin-top: 4px;
@@ -883,7 +883,7 @@
   background: var(--tt-glass-bar);
   backdrop-filter: var(--tt-glass-filter);
   -webkit-backdrop-filter: var(--tt-glass-filter);
-  box-shadow: 0 1px 0 rgba(18, 19, 23, 0.06);
+  box-shadow: 0 1px 0 rgba(var(--tt-ink-rgb), 0.06);
 }
 .tt-post-bar h1 {
   flex: 1;
@@ -917,7 +917,7 @@
 .tt-post-comments {
   margin-top: 26px;
   padding: 22px var(--tt-gutter) 0;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--tt-fill);
 }
 .tt-post-comments h2 {
   display: flex;
@@ -1069,7 +1069,7 @@
   background: var(--tt-glass-bar);
   backdrop-filter: var(--tt-glass-filter);
   -webkit-backdrop-filter: var(--tt-glass-filter);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(18, 19, 23, 0.06), 0 -18px 30px -24px rgba(18, 19, 23, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(var(--tt-ink-rgb), 0.06), 0 -18px 30px -24px rgba(var(--tt-shadow-rgb), 0.35);
 }
 .tt-post-say > .tt-mono,
 .tt-post-say > img {
@@ -1106,7 +1106,7 @@
   border-radius: 22px;
   font: 500 16px/22px var(--tt-sans);
   color: var(--tt-ink);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--tt-card-rgb), 0.92);
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
   resize: none;
   outline: none;
@@ -1157,4 +1157,23 @@
   .tt-post-say {
     background: var(--tt-surface);
   }
+}
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-feed-trip-bd::before,
+:root[data-theme="dark"] .tt-post-none {
+  border-color: var(--tt-line);
+}
+/* The spinner on a light ink pill. */
+:root[data-theme="dark"] .tt-feed-trip-btn .tt-feed-spin {
+  border-color: rgba(20, 19, 18, 0.25);
+  border-top-color: var(--tt-on-ink);
+}
+:root[data-theme="dark"] .tt-feed-sk {
+  background: linear-gradient(100deg, var(--tt-surface-2) 30%, #312f2c 50%, var(--tt-surface-2) 70%) 0 0 / 300% 100%;
+}
+:root[data-theme="dark"] .tt-post-say {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -1px 0 rgba(0, 0, 0, 0.5), 0 -18px 30px -24px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] .tt-post-say-box textarea::placeholder {
+  color: var(--tt-mute);
 }

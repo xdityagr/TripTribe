@@ -139,7 +139,7 @@
   margin-top: 21px;
 }
 .tt-trip-head.is-light .tt-seg-light {
-  background: #f1f2f5;
+  background: var(--tt-wash);
 }
 .tt-trip-body {
   position: relative;
@@ -220,7 +220,7 @@
   background: linear-gradient(180deg, rgba(10, 12, 18, 0.05), rgba(10, 12, 18, 0.62));
 }
 .tt-trip-day.is-on {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--tt-ink);
+  box-shadow: 0 0 0 3px var(--tt-surface), 0 0 0 6px var(--tt-ink);
 }
 .tt-trip-day-tx {
   position: absolute;
@@ -299,7 +299,7 @@
   stroke-width: 5;
 }
 .tt-trip-ring-track {
-  stroke: #eef0f3;
+  stroke: var(--tt-fill);
 }
 .tt-trip-ring-val {
   stroke: var(--tt-ink);
@@ -312,14 +312,14 @@
 /* ---------- "to book" ticket (notched, perforated) ---------- */
 .tt-trip-tk {
   margin-top: 16px;
-  filter: drop-shadow(0 16px 21px rgba(18, 19, 23, 0.1)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  filter: drop-shadow(0 16px 21px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
 }
 .tt-trip-tk-in {
   --x: calc(100% - 92px);
   display: flex;
   height: 96px;
   border-radius: 23px;
-  background: #fff;
+  background: var(--tt-card);
   -webkit-mask: radial-gradient(circle 10.5px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle 10.5px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 10.5px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
@@ -343,7 +343,7 @@
   border-radius: 50%;
   margin-left: -16px;
   background-size: cover;
-  box-shadow: 0 0 0 2.5px #fff;
+  box-shadow: 0 0 0 2.5px var(--tt-card);
 }
 .tt-trip-tk-stack i:first-child {
   margin-left: 0;
@@ -390,7 +390,7 @@
   padding: 0 15px;
   border-radius: 16px;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   font-size: 13.6px;
   font-weight: 700;
 }
@@ -469,7 +469,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--tt-ink);
-  box-shadow: 0 0 0 4px #fff;
+  box-shadow: 0 0 0 4px var(--tt-surface);
 }
 .tt-trip-st.is-visited::after {
   background: var(--tt-green);
@@ -507,8 +507,8 @@
   gap: 13px;
   padding: 10px;
   border-radius: 23px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 10px 23px -20px rgba(18, 19, 23, 0.5);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 10px 23px -20px rgba(var(--tt-shadow-rgb), 0.5);
 }
 .tt-trip-st.is-skipped .tt-trip-card {
   opacity: 0.55;
@@ -571,7 +571,7 @@
   gap: 4px;
   font-size: 12.4px;
   font-weight: 700;
-  background: #f1f2f5;
+  background: var(--tt-wash);
   color: var(--tt-ink-2);
 }
 .tt-trip-badges em.is-accent {
@@ -604,9 +604,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--tt-card);
   color: var(--tt-ink-2);
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.1);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.1);
 }
 .tt-trip-leg b {
   color: var(--tt-ink);
@@ -637,8 +637,8 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
-  box-shadow: 0 0 0 4px #fff;
+  color: var(--tt-on-ink);
+  box-shadow: 0 0 0 4px var(--tt-surface);
 }
 .tt-trip-base-tx {
   flex: 1;
@@ -682,7 +682,7 @@
   margin: 6px 0;
   border-radius: 21px;
   border: 1.5px dashed #d5d8de;
-  background: #fff;
+  background: var(--tt-card);
 }
 .tt-trip-gap.is-plan {
   gap: 11px;
@@ -749,7 +749,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 
 .tt-trip-add {
@@ -765,7 +765,7 @@
   font-size: 15.6px;
   font-weight: 700;
   color: var(--tt-ink-2);
-  background: #fff;
+  background: var(--tt-card);
 }
 .tt-trip-tl.is-empty::before {
   display: none;
@@ -806,7 +806,7 @@
   bottom: 0;
   margin-top: 20px;
   padding-top: 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 30%);
+  background: linear-gradient(180deg, rgba(var(--tt-card-rgb), 0), var(--tt-card) 30%);
 }
 .tt-trip-sheet-cta.is-two {
   display: flex;
@@ -830,7 +830,7 @@
   width: 100%;
   min-height: 60px;
   padding: 8px 2px;
-  border-bottom: 1px solid #f0f1f4;
+  border-bottom: 1px solid var(--tt-rule);
   text-align: left;
   color: var(--tt-ink);
 }
@@ -848,7 +848,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #f1f2f5;
+  background: var(--tt-wash);
   font-size: 14px;
   font-weight: 750;
   color: var(--tt-ink);
@@ -888,8 +888,8 @@
   padding: 10px;
   margin-bottom: 6px;
   border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 10px 23px -20px rgba(18, 19, 23, 0.5);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 10px 23px -20px rgba(var(--tt-shadow-rgb), 0.5);
   text-align: left;
 }
 .tt-trip-ss-ph {
@@ -968,7 +968,7 @@
   display: grid;
   place-items: center;
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
 }
 .tt-trip-spin {
   width: 18px;
@@ -1041,7 +1041,7 @@
 }
 .tt-trip-bk-btn.is-ink {
   background: var(--tt-ink);
-  color: #fff;
+  color: var(--tt-on-ink);
   box-shadow: none;
 }
 .tt-trip-bk-btn:disabled {
@@ -1107,7 +1107,7 @@
   background: linear-gradient(180deg, rgba(10, 12, 18, 0.05) 25%, rgba(10, 12, 18, 0.7));
 }
 .tt-trip-area.is-on {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--tt-ink);
+  box-shadow: 0 0 0 3px var(--tt-card), 0 0 0 5.5px var(--tt-ink);
   overflow: visible;
 }
 .tt-trip-area.is-on::after {
@@ -1144,7 +1144,7 @@
   display: grid;
   place-items: center;
   background: #fff;
-  color: var(--tt-ink);
+  color: var(--tt-photo-ink);
 }
 .tt-trip-tsw {
   display: grid;
@@ -1276,4 +1276,32 @@
 }
 .tt-trip-error-btns .tt-btn-secondary {
   height: var(--tt-h-cta);
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-trip-free {
+  background: rgba(255, 214, 160, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 160, 0.08);
+}
+:root[data-theme="dark"] .tt-trip-wx i,
+:root[data-theme="dark"] .tt-trip-st.is-skipped::after {
+  background: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-trip-tl::before,
+:root[data-theme="dark"] .tt-trip-gap,
+:root[data-theme="dark"] .tt-trip-add {
+  border-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trip-bk-row {
+  border-bottom-color: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-trip-spin {
+  border-color: rgba(20, 19, 18, 0.3);
+  border-top-color: var(--tt-on-ink);
+}
+:root[data-theme="dark"] .tt-trip-sk {
+  background-image: linear-gradient(90deg, var(--tt-wash) 0%, #33312d 40%, var(--tt-wash) 80%);
+}
+:root[data-theme="dark"] .tt-trip-sk.is-photo {
+  background-image: none;
 }
