@@ -65,7 +65,7 @@ function TripView({ id, tab = "plan" }) {
   );
   const share = trip.owner && trip.invite ? () => shareInvite(trip, notify, () => go(`trip/${id}/people`)) : null;
   const live = liveDayIndex(trip, todayIso());
-  const photo = cityPhoto(trip.city).src;
+  const { src: photo, position: photoAt } = cityPhoto(trip.city);
 
   return (
     <div className={`tt-trip is-${head}`}>
@@ -76,7 +76,7 @@ function TripView({ id, tab = "plan" }) {
           {body}
         </>
       ) : (
-        <TripMelt src={photo} variant={head}>
+        <TripMelt src={photo} position={photoAt} variant={head}>
           {head === "compact" ? (
             <CompactHeader trip={trip} tab={view} onTab={onTab} onMore={() => setMore(true)} />
           ) : (
