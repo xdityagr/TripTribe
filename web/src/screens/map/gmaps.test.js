@@ -1,7 +1,7 @@
 // The Google map dressed as MapLibre (gmaps.js), driven against a small stand-in for google.maps.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fromGoogleZoom, liftFor, project } from "./camera.js";
+import { ROUTE_INK, fromGoogleZoom, liftFor, project } from "./camera.js";
 import { MAX_BOUNDS } from "./geom.js";
 import { ROUTE, googleEngine, toBounds, toPoint } from "./gmaps.js";
 import { googleStyle } from "./style.js";
@@ -88,6 +88,7 @@ class OverlayView {
 const lines = [];
 class Polyline {
   constructor(o) { this.opts = { ...o }; this.map = o.map; lines.push(this); }
+  setPath(p) { this.opts.path = p; }
   setMap(m) { this.map = m; }
   setOptions(o) { Object.assign(this.opts, o); }
 }
@@ -252,24 +253,27 @@ test("pins sit on their place with MapLibre's anchors, and follow it", () => {
   assert.equal(map._pins.items.size, 1);
 });
 
-test("the trip route: a casing under every leg, walked legs solid, ridden legs dashed, all coral", () => {
+test("the trip route: a glow under every leg, ridden legs a line with a bright core, walked legs dots", () => {
   const { map, gm } = open();
   lines.length = 0;
   const leg = (walk, a, b) => ({ type: "Feature", properties: { walk }, geometry: { type: "LineString", coordinates: [a, b] } });
   map.getSource(ROUTE).setData({ type: "FeatureCollection", features: [leg(true, [77.2, 28.6], [77.21, 28.6]), leg(false, [77.21, 28.6], [77.25, 28.62])] });
-  assert.equal(lines.length, 4);
-  const [casing1, walk, casing2, ride] = lines;
+  assert.deepEqual(lines.map((l) => l.ttRole), ["glow", "walk", "comet", "glow", "ride", "core", "comet"]);
+  const [glow1, walk, , , ride, core] = lines;
+  assert.ok(lines.every((l) => l.opts.clickable === false));
+  // no frames to draw on here: the route is there whole at once
   assert.deepEqual(walk.opts.path, [{ lat: 28.6, lng: 77.2 }, { lat: 28.6, lng: 77.21 }]);
-  for (const c of [casing1, casing2]) assert.deepEqual([c.opts.strokeColor, c.opts.zIndex, c.opts.clickable], ["#ffffff", 1, false]);
-  assert.deepEqual([walk.opts.strokeColor, walk.opts.strokeOpacity, walk.opts.icons], ["#ff6a3d", 1, []]);
-  assert.deepEqual([ride.opts.strokeColor, ride.opts.strokeOpacity, ride.opts.icons.length], ["#ff6a3d", 0, 1]);
-  assert.equal(walk.opts.strokeWeight, 3.5); // zoom 12: a third of the way from 3 to 5 px
+  assert.deepEqual([ride.opts.strokeColor, ride.opts.strokeOpacity, ride.opts.icons], [ROUTE_INK.light.line, 1, []]);
+  assert.deepEqual([walk.opts.strokeOpacity, walk.opts.icons[0].icon.fillColor], [0, ROUTE_INK.light.line]);
+  assert.equal(core.opts.strokeColor, ROUTE_INK.light.core);
+  assert.equal(glow1.opts.strokeColor, ROUTE_INK.light.glow);
+  assert.equal(ride.opts.strokeWeight, 3.5); // zoom 12: a third of the way from 3 to 5 px
   map.jumpTo({ zoom: 16 });
-  assert.equal(walk.opts.strokeWeight, 5);
-  assert.equal(casing1.opts.strokeWeight, 10);
+  assert.equal(ride.opts.strokeWeight, 5);
+  assert.ok(glow1.opts.strokeWeight >= 15);
   map.setTheme("dark");
   assert.deepEqual(gm.opts.styles, googleStyle("dark"));
-  assert.equal(casing1.opts.strokeColor, "#161513");
+  assert.equal(ride.opts.strokeColor, "#5ee6b0");
   map.getSource(ROUTE).setData({ type: "FeatureCollection", features: [] });
   assert.ok(lines.every((l) => l.map === null));
   assert.equal(map.getSource("other"), undefined);
@@ -327,25 +331,41 @@ const ROUTE_DATA = { type: "FeatureCollection", features: [
   { type: "Feature", properties: { walk: true }, geometry: { type: "LineString", coordinates: [[77.21, 28.61], [77.22, 28.6]] } },
 ] };
 
-test("the route flows on its own clock while it is shown, and stays still for reduced motion", () => {
+test("a new route draws itself in, then a light glides along it; reduced motion keeps it still", () => {
   const frames = [];
   globalThis.requestAnimationFrame = (fn) => (frames.push(fn), frames.length);
   globalThis.cancelAnimationFrame = () => {};
   try {
     const { map } = open();
+    lines.length = 0;
+    const t0 = performance.now();
     map.setRoute(ROUTE_DATA);
     assert.equal(map.flowing(), true);
-    const ride = lines.filter((l) => l.map && l.ttRole === "ride").at(-1);
-    const walk = lines.filter((l) => l.map && l.ttRole === "walk").at(-1);
-    frames.at(-1)(performance.now() + 1000);
-    assert.notEqual(ride.opts.icons[0].offset, "0");
-    assert.equal(walk.opts.icons.length, 1);
+    const ride = lines.find((l) => l.ttRole === "ride");
+    const walk = lines.find((l) => l.ttRole === "walk");
+    const comets = lines.filter((l) => l.ttRole === "comet");
+    const full = [{ lat: 28.6, lng: 77.2 }, { lat: 28.61, lng: 77.21 }];
+    assert.deepEqual(comets[0].opts.path, full); // the light's line is whole from the start
+    assert.deepEqual(ride.opts.path, [full[0], full[0]]); // the drawing starts at the first stop
+    frames.at(-1)(t0 + 120);
+    assert.ok(ride.opts.path.length === 2 && ride.opts.path[1].lat > 28.6 && ride.opts.path[1].lat < 28.61, "partly drawn");
+    frames.at(-1)(t0 + 1200);
+    assert.deepEqual(ride.opts.path, full);
+    assert.equal(walk.opts.path.at(-1).lat, 28.6);
+    frames.at(-1)(t0 + 1100 + 900);
+    const lit = comets.filter((c) => c.opts.icons.length > 0);
+    assert.equal(lit.length, 1, "one light, on one leg at a time");
+    assert.ok(parseFloat(walk.opts.icons[0].offset) > 0);
+    map.setRoute(ROUTE_DATA); // the same route again: no redrawing
+    assert.deepEqual(ride.opts.path, full);
     map.setRoute({ type: "FeatureCollection", features: [] });
     assert.equal(map.flowing(), false);
     globalThis.matchMedia = (q) => ({ matches: q.includes("reduce") });
+    lines.length = 0;
     const still = open().map;
     still.setRoute(ROUTE_DATA);
     assert.equal(still.flowing(), false);
+    assert.deepEqual(lines.find((l) => l.ttRole === "ride").opts.path, full);
   } finally {
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;

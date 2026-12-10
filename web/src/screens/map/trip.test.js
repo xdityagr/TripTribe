@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeTrip, dayFor, dayStops, legMode, routeLines } from "./trip.js";
+import { activeTrip, arc, dayFor, dayStops, legMode, routeLines } from "./trip.js";
 
 const trips = [
   { id: "past", date: "2026-11-01", duration: 2 },
@@ -43,7 +43,21 @@ test("the route joins the stops in order; walked legs are marked", () => {
   ];
   const fc = routeLines(stops, "Auto");
   assert.equal(fc.type, "FeatureCollection");
-  assert.deepEqual(fc.features.map((f) => f.geometry.coordinates), [[[77.2, 28.6], [77.201, 28.601]], [[77.201, 28.601], [77.25, 28.65]]]);
+  const legs = fc.features.map((f) => f.geometry.coordinates);
+  assert.deepEqual([legs[0][0], legs[0].at(-1), legs[1][0], legs[1].at(-1)], [[77.2, 28.6], [77.201, 28.601], [77.201, 28.601], [77.25, 28.65]]);
+  assert.ok(legs.every((leg) => leg.length > 10), "each leg is a gentle arc, not a straight line");
   assert.deepEqual(fc.features.map((f) => f.properties.walk), [true, false]);
   assert.deepEqual(routeLines(stops.slice(0, 1), "Auto").features, []);
+});
+
+test("a leg bends gently: a tenth of its length at the middle, always to the same side of the way", () => {
+  const leg = arc([77.2, 28.6], [77.3, 28.6]); // due east, about 9.8 km
+  assert.deepEqual([leg[0], leg.at(-1)], [[77.2, 28.6], [77.3, 28.6]]);
+  const mid = leg[Math.floor(leg.length / 2)];
+  const km = (dLat) => dLat * 111.2;
+  const bulge = km(mid[1] - 28.6);
+  assert.ok(bulge > 0.8 && bulge < 1.2, `bulge ${bulge} km`); // north of an eastward leg: to its left
+  const back = arc([77.3, 28.6], [77.2, 28.6]);
+  assert.ok(back[Math.floor(back.length / 2)][1] < 28.6, "coming back it bends the other way, so the two don't overlap");
+  assert.deepEqual(arc([77.2, 28.6], [77.2, 28.6]), [[77.2, 28.6], [77.2, 28.6]]);
 });

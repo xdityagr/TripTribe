@@ -238,7 +238,6 @@ test("the dark Google map: charcoal land, muted water and parks, every label rea
     if (r.elementType === "labels.text.fill") assert.ok(ratio(c, D.land) >= 4.5, `${r.featureType || "all"} label ${c}`);
     else assert.ok(lum(c) < 0.1, `${r.featureType || "all"} ${r.elementType} ${c} is too bright for the dark map`);
   }
-  assert.equal(GOOGLE_PALETTES.dark.routeCasing, DARK.routeCasing);
 });
 
 // ---- the cloud styles (Cloud Console, Map Styles) for the Map ID map ----

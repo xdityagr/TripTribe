@@ -35,7 +35,32 @@ export function routeLines(stops, tripMode) {
   const features = stops.slice(1).map((s, i) => ({
     type: "Feature",
     properties: { walk: legMode(s, tripMode) === "Walk" },
-    geometry: { type: "LineString", coordinates: [[stops[i].place.lon, stops[i].place.lat], [s.place.lon, s.place.lat]] },
+    geometry: { type: "LineString", coordinates: arc([stops[i].place.lon, stops[i].place.lat], [s.place.lon, s.place.lat]) },
   }));
   return { type: "FeatureCollection", features };
+}
+
+// A leg from a to b ([lon, lat]) as a gentle arc: it bends to the left of the way by BEND of its
+// length at the middle, so a leg and the one coming back never lie on each other. POINTS + 1
+// points; a leg with no length stays two points.
+const BEND = 0.1;
+const POINTS = 24;
+export function arc(a, b) {
+  const k = Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180); // a degree of longitude, in latitude degrees
+  const dx = (b[0] - a[0]) * k;
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return [a, b];
+  // control point: the middle, pushed left of the way (-dy, dx) by 2 x BEND x length, so the
+  // curve itself passes BEND x length from the chord
+  const cx = (a[0] * k + b[0] * k) / 2 + (-dy / len) * 2 * BEND * len;
+  const cy = (a[1] + b[1]) / 2 + (dx / len) * 2 * BEND * len;
+  const out = [];
+  for (let i = 0; i <= POINTS; i += 1) {
+    const t = i / POINTS;
+    const x = (1 - t) ** 2 * a[0] * k + 2 * (1 - t) * t * cx + t * t * b[0] * k;
+    const y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * cy + t * t * b[1];
+    out.push(i === 0 ? a : i === POINTS ? b : [+(x / k).toFixed(6), +y.toFixed(6)]);
+  }
+  return out;
 }

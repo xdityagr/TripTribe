@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placesConfig } from "./fetch.js";
+import { ROUTE_INK } from "./camera.js";
 import { MAX_BOUNDS, canWebGL } from "./geom.js";
 import { googleRefused, loadGoogle, loadMapLib, loadStyle, onGoogleRefusal, setEngine } from "./load.js";
 import { paintsFor, paletteFor } from "./style.js";
@@ -13,7 +14,6 @@ export const useMap = () => useContext(MapCtx);
 
 const ROUTE = "tt-route";
 const EMPTY = { type: "FeatureCollection", features: [] };
-const CORAL = "#ff6a3d";
 const MIN_ZOOM = 3.5;
 const MAX_ZOOM = 18.5;
 const CONFIG_WAIT = 4000; // ms to hear whether Google is on before opening the free map
@@ -24,28 +24,41 @@ const viewOf = (map) => {
   return { zoom: map.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], center: { lat: c.lat, lon: c.lng } };
 };
 
-// The trip route: walked legs solid, ridden legs dashed, both coral on a casing of the map's
-// halo colour (white, or near-black on the dark map).
-function addRoute(map, palette) {
+// The trip route, as on Google's map (camera.js routeLook): a soft glow under every leg, ridden
+// legs a line with a bright core, walked legs fine dots; mint on the dark map, teal on the light.
+const width = (at10, at16) => ["interpolate", ["linear"], ["zoom"], 10, at10, 16, at16];
+const RIDE = ["==", ["get", "walk"], false];
+const WALK = ["==", ["get", "walk"], true];
+function routeLayers(theme) {
+  const ink = ROUTE_INK[theme === "dark" ? "dark" : "light"];
   const round = { "line-cap": "round", "line-join": "round" };
+  return [
+    { id: "tt-route-glow", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": ink.glow, "line-width": width(10, 17), "line-opacity": theme === "dark" ? 0.24 : 0.26, "line-blur": 4 } },
+    { id: "tt-route-ride", type: "line", source: ROUTE, layout: round, filter: RIDE, paint: { "line-color": ink.line, "line-width": width(3, 5) } },
+    { id: "tt-route-core", type: "line", source: ROUTE, layout: round, filter: RIDE,
+      paint: { "line-color": ink.core, "line-width": width(1, 1.75), "line-opacity": theme === "dark" ? 0.8 : 0.3 } },
+    { id: "tt-route-walk", type: "line", source: ROUTE, layout: round, filter: WALK,
+      paint: { "line-color": ink.line, "line-width": width(2.7, 4.5), "line-dasharray": [0, 2.4] } },
+  ];
+}
+function addRoute(map, theme) {
   map.addSource(ROUTE, { type: "geojson", data: EMPTY });
-  map.addLayer({ id: "tt-route-casing", type: "line", source: ROUTE, layout: round,
-    paint: { "line-color": palette.routeCasing, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 6, 16, 10], "line-opacity": 0.95 } });
-  map.addLayer({ id: "tt-route-walk", type: "line", source: ROUTE, layout: round, filter: ["==", ["get", "walk"], true],
-    paint: { "line-color": CORAL, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 16, 5] } });
-  map.addLayer({ id: "tt-route-ride", type: "line", source: ROUTE, layout: { "line-join": "round" }, filter: ["==", ["get", "walk"], false],
-    paint: { "line-color": CORAL, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 16, 5], "line-dasharray": [2, 1.4] } });
+  for (const layer of routeLayers(theme)) map.addLayer(layer);
 }
 
 // The theme changed while the map is open: repaint the base map's colours in place. Only paint
 // properties change, so the sources, the route and the pins stay as they are.
-function repaint(map, palette) {
+function repaint(map, palette, theme) {
   try {
     for (const layer of map.getStyle().layers) {
       if (layer.id.startsWith("tt-")) continue;
       for (const [prop, colour] of paintsFor(layer, palette)) map.setPaintProperty(layer.id, prop, colour);
     }
-    if (map.getLayer("tt-route-casing")) map.setPaintProperty("tt-route-casing", "line-color", palette.routeCasing);
+    for (const layer of routeLayers(theme)) {
+      if (!map.getLayer(layer.id)) continue;
+      for (const prop of ["line-color", "line-opacity"]) if (layer.paint[prop] !== undefined) map.setPaintProperty(layer.id, prop, layer.paint[prop]);
+    }
   } catch {} // a map being torn down; the next one opens in the right theme anyway
 }
 
@@ -169,10 +182,12 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
           map = m;
           m.touchZoomRotate.enableRotation();
           wire(m, lib, start, () => {
-            addRoute(m, paletteFor(theme));
+            addRoute(m, theme);
             let showing = theme;
             undo.push(onThemeChange((next) => {
-              if (next !== showing) repaint(m, paletteFor((showing = next)));
+              if (next === showing) return;
+              showing = next;
+              repaint(m, paletteFor(next), next);
             }));
           });
         })

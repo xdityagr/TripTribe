@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CORAL, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeFlow, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
+import { ROUTE_INK, cometAt, cometIcons, drawnOf, partOf, pathPixels, routeDraw, spotOn, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeFlow, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
 import { cameraPad, centreShift, fitPad } from "./sheet.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
@@ -129,23 +129,104 @@ test("a flight goes out and back in, ending exactly on the target, its duration 
   assert.equal(flyPath(from, from, PHONE).duration, 0);
 });
 
-test("the route is as wide as the MapLibre layers, coral, dashed when ridden", () => {
+test("the route glows: a soft halo, the line and a bright core, mint in the dark, teal on the light map", () => {
   assert.deepEqual(routeWidths(8), { casing: 6, line: 3 });
   assert.deepEqual(routeWidths(13), { casing: 8, line: 4 });
   assert.deepEqual(routeWidths(20), { casing: 10, line: 5 });
-  const look = routeLook(13, "#ffffff");
-  assert.equal(look.casing.strokeColor, "#ffffff");
-  assert.equal(look.casing.strokeWeight, 8);
-  assert.ok(look.casing.zIndex < look.walk.zIndex && look.walk.zIndex === look.ride.zIndex);
-  assert.equal(look.walk.strokeColor, CORAL);
-  assert.equal(CORAL, "#ff6a3d");
-  assert.equal(look.walk.strokeOpacity, 1);
-  assert.deepEqual(look.walk.icons, []); // solid: no dashes left over from a ridden leg
-  assert.equal(look.ride.strokeOpacity, 0); // only its dashes show
-  const [dash] = look.ride.icons;
-  assert.equal(dash.icon.strokeColor, CORAL);
-  assert.equal(dash.icon.scale, 4);
-  assert.equal(dash.repeat, "14px"); // 2 + 1.4 line widths
+  for (const theme of ["light", "dark"]) {
+    const look = routeLook(13, theme);
+    const ink = ROUTE_INK[theme];
+    assert.equal(look.ride.strokeColor, ink.line);
+    assert.equal(look.ride.strokeWeight, 4);
+    assert.equal(look.ride.strokeOpacity, 1);
+    assert.deepEqual(look.ride.icons, []); // no dashes, ever
+    assert.ok(look.glow.strokeWeight >= 3 * look.ride.strokeWeight, "the glow is a wide halo");
+    assert.ok(look.glow.strokeOpacity > 0.1 && look.glow.strokeOpacity < 0.35, "and a soft one");
+    assert.ok(look.core.strokeWeight < look.ride.strokeWeight && look.core.strokeColor === ink.core);
+    assert.ok(look.glow.zIndex < look.ride.zIndex && look.ride.zIndex < look.core.zIndex && look.core.zIndex < look.comet.zIndex);
+    assert.equal(look.comet.strokeOpacity, 0); // it only carries the light
+  }
+  assert.equal(ROUTE_INK.dark.line, "#5ee6b0");
+  const g = (hex) => parseInt(hex.slice(3, 5), 16), r = (hex) => parseInt(hex.slice(1, 3), 16);
+  assert.ok(g(ROUTE_INK.light.line) - r(ROUTE_INK.light.line) > 100, "teal, never coral");
+});
+
+test("walked legs are fine dots of the same ink, close together", () => {
+  const look = routeLook(14, "dark");
+  assert.equal(look.walk.strokeOpacity, 0);
+  const [dot] = look.walk.icons;
+  assert.equal(dot.icon.fillColor, ROUTE_INK.dark.line);
+  assert.ok(dot.icon.scale * 2 <= look.ride.strokeWeight + 0.5, "a dot no wider than the line");
+  assert.ok(parseFloat(dot.repeat) <= 3 * look.ride.strokeWeight, "close together, not dashes");
+});
+
+test("the walk dots drift along the way you'll go, about 18 px a second, and wrap", () => {
+  const look = routeLook(14, "light");
+  const off = (icon) => parseFloat(icon.offset);
+  const rep = parseFloat(look.walk.icons[0].repeat);
+  const second = routeFlow(look, 1000).walk.icons[0];
+  assert.ok(Math.abs(off(second) - (18 % rep)) < 0.01, second.offset);
+  assert.ok(off(routeFlow(look, 60000).walk.icons[0]) < rep);
+  assert.equal(second.icon.fillColor, look.walk.icons[0].icon.fillColor);
+});
+
+test("a route draws itself in, quickly then gently, over about a second", () => {
+  assert.equal(routeDraw(0), 0);
+  assert.ok(routeDraw(300) > 0.5, "most of it early");
+  assert.ok(routeDraw(900) > 0.97 && routeDraw(900) < 1);
+  assert.equal(routeDraw(1100), 1);
+  assert.equal(routeDraw(50000), 1);
+});
+
+test("then a light glides along it from the first stop to the last, and rests between runs", () => {
+  assert.equal(cometAt(500), null); // still drawing
+  const runs = [1100, 1100 + 1900, 1100 + 3700].map(cometAt);
+  assert.ok(runs[0] < 0.01 && runs[1] > 0.4 && runs[1] < 0.6 && runs[2] > 0.99, String(runs));
+  assert.equal(cometAt(1100 + 4500), null); // resting
+  assert.ok(cometAt(1100 + 5200 + 10) < 0.01); // and again
+});
+
+test("the light and the drawing are shared out over the legs by length", () => {
+  assert.deepEqual(spotOn([100, 300], 0.125), { leg: 0, at: 0.5 });
+  assert.deepEqual(spotOn([100, 300], 0.625), { leg: 1, at: 0.5 });
+  assert.deepEqual(spotOn([100, 300], 1), { leg: 1, at: 1 });
+  assert.deepEqual(drawnOf([100, 300], 0.5), [1, 1 / 3]);
+  assert.deepEqual(drawnOf([100, 300], 0), [0, 0]);
+});
+
+test("part of a path, cut at a fraction of its length", () => {
+  const path = [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }, { lat: 0, lng: 3 }];
+  assert.deepEqual(partOf(path, 1), path);
+  assert.deepEqual(partOf(path, 0.5), [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }, { lat: 0, lng: 1.5 }]);
+  assert.deepEqual(partOf(path, 0).length, 2); // a dot, never an empty line
+});
+
+test("the light is a white bead in a soft glow, with a short fading tail behind it", () => {
+  const look = routeLook(14, "dark");
+  const w = look.ride.strokeWeight;
+  const icons = cometIcons(look, 0.5, 400); // halfway along a leg 400 px long
+  const [glow, ...rest] = icons;
+  const head = rest.at(-1);
+  const tail = rest.slice(0, -1);
+  assert.deepEqual([glow.offset, head.offset], ["50%", "50%"]);
+  assert.ok(glow.icon.scale >= 2 * w && glow.icon.fillOpacity >= 0.3, "a halo wider than the line, easy to see");
+  assert.equal(head.icon.fillColor, "#ffffff");
+  assert.ok(head.icon.scale >= 0.8 * w, "a bead as wide as the line, not a speck on it");
+  assert.equal(tail.length, 4);
+  const at = tail.map((t) => parseFloat(t.offset));
+  assert.ok(at.every((x, i) => x < (i ? at[i - 1] : 50)), "behind the head, one after another");
+  near(50 - at[3], (4 * 5 * 100) / 400, 0.01); // dots 5 px apart
+  assert.ok(tail.every((t, i) => !i || (t.icon.scale < tail[i - 1].icon.scale && t.icon.fillOpacity < tail[i - 1].icon.fillOpacity)), "fading");
+  // at the very start of a leg the tail has nowhere to be
+  assert.equal(cometIcons(look, 0, 400).length, 2);
+});
+
+test("how many pixels long a path is at a zoom", () => {
+  const path = [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }];
+  near(pathPixels(path, 0), 512 / 360, 1e-9);
+  near(pathPixels(path, 3), (512 / 360) * 8, 1e-9);
+  // at 60 degrees north a degree of longitude is half as long, but Mercator draws it as wide
+  near(pathPixels([{ lat: 60, lng: 0 }, { lat: 60, lng: 1 }], 0), 512 / 360, 1e-6);
 });
 
 test("Google's logo rises above the sheet, but never under the search bar and chips", () => {
@@ -161,19 +242,3 @@ test("a fit leaves room for a whole photo pin and its name at every edge, and ne
   assert.deepEqual(fitPad({ top: 132, bottom: 640, left: 28, right: 68 }, 844), { top: 162, bottom: 602, left: 54, right: 94 });
 });
 
-test("the route flows: ride dashes and walk dots move along it, about 18 px a second, and wrap", () => {
-  const look = routeLook(14, "#ffffff");
-  const off = (icon) => parseFloat(icon.offset);
-  const rep = parseFloat(look.ride.icons[0].repeat);
-  assert.equal(off(routeFlow(look, 0).ride.icons[0]), 0);
-  const second = routeFlow(look, 1000);
-  assert.ok(Math.abs(off(second.ride.icons[0]) - (18 % rep)) < 0.01, second.ride.icons[0].offset);
-  assert.ok(off(routeFlow(look, 60000).ride.icons[0]) < rep);
-  // walked legs stay solid coral, with soft light dots moving along them
-  assert.equal(second.walk.icons.length, 1);
-  const dot = second.walk.icons[0];
-  assert.ok(dot.icon.fillOpacity > 0 && dot.icon.fillColor === "#ffffff");
-  assert.ok(off(dot) > 0 && off(dot) < parseFloat(dot.repeat));
-  // the flow changes only the icons: colours and widths stay the look's
-  assert.equal(second.ride.icons[0].icon.strokeColor, look.ride.icons[0].icon.strokeColor);
-});

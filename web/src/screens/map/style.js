@@ -40,7 +40,6 @@ export const PALETTE = {
   roadLabel: "#7a7f8c",
   waterLabel: "#4f7a96",
   halo: "#ffffff",
-  routeCasing: "#ffffff", // under the coral trip route (MapCanvas)
 };
 
 // Dark: warm near-black land a step above the app's page, muted roads, deep teal water,
@@ -70,7 +69,6 @@ export const DARK = {
   roadLabel: "#99948c",
   waterLabel: "#80a7bf",
   halo: "#161513",
-  routeCasing: "#161513",
 };
 
 export const PALETTES = { light: PALETTE, dark: DARK };
