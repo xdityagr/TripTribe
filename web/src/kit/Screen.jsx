@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, animateValue, m, motionValue, useIsPresent, useReducedMotion } from "motion/react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, animateValue, m, motionValue, usePresence, usePresenceData, useReducedMotion } from "motion/react";
 import { navDirection } from "./routes.js";
-import { push, shouldSwipeBack, springs } from "./motion.js";
+import { shouldSwipeBack, springs } from "./motion.js";
+import { enterMotion, exitMotion } from "./screen-motion.js";
 
 const STACK_KEY = "tt.navstack";
 const SCROLL_KEY = "tt.scroll";
@@ -21,25 +22,6 @@ const write = (key, value) => {
 };
 const installed = () =>
   window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
-
-const ease = { duration: push.duration, ease: push.ease };
-const behind = (w) => (parseFloat(push.behindOffset) / 100) * w;
-
-// Each screen slides by the navigation direction. The leaving screen is shifted by the
-// scroll change so it stays where the eye left it while the page scrolls.
-const variants = {
-  enter: ({ dir, w }) =>
-    dir === "push" ? { x: w, zIndex: 2 } : dir === "pop" ? { x: behind(w), zIndex: 0 } : dir === "switch" ? { opacity: 0 } : {},
-  center: ({ dir }) => ({ x: 0, y: 0, opacity: 1, transition: dir === "switch" ? { duration: 0.18 } : ease }),
-  exit: ({ dir, w, shift }) =>
-    dir === "push"
-      ? { x: behind(w), y: shift, zIndex: 0, transition: { ...ease, y: { duration: 0 } } }
-      : dir === "pop"
-        ? { x: w, y: shift, zIndex: 2, transition: { ...ease, y: { duration: 0 } } }
-        : dir === "switch"
-          ? { opacity: 0, y: shift, transition: { duration: 0.18, y: { duration: 0 } } }
-          : { opacity: 0, y: shift, transition: { duration: 0 } },
-};
 
 // Wraps the routed content: push/pop/switch transitions, a saved navigation stack,
 // per-route scroll memory, and an iOS edge swipe back when the app is installed.
@@ -94,25 +76,63 @@ export function Screen({ route, children }) {
   );
 }
 
-// One routed screen. While it leaves it is inert, so it cannot be clicked or focused.
+// One routed screen. While it leaves it is inert, so it cannot be clicked or focused. Motion's
+// presence decides when it comes and goes; the movement is the browser's (enterMotion/exitMotion).
+// A screen that leaves mid-slide starts its exit from where it is.
 const Pane = React.forwardRef(function Pane({ custom, x, children }, ref) {
-  const present = useIsPresent();
+  const [present, safeToRemove] = usePresence();
+  const leaving = usePresenceData();
+  const el = useRef(null);
+  const arrived = useRef(custom);
+  const setRef = useCallback(
+    (node) => {
+      el.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
+  useLayoutEffect(() => {
+    const a = enterMotion(arrived.current);
+    if (!a || !el.current) return;
+    if (a.z !== undefined) el.current.style.zIndex = a.z;
+    el.current.animate(a.frames, a.timing);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (present) return;
+    const node = el.current;
+    const a = node && exitMotion(leaving ?? custom);
+    if (!a) {
+      if (node) node.style.opacity = "0";
+      safeToRemove();
+      return;
+    }
+    const now = getComputedStyle(node);
+    const from = { ...a.frames[0] };
+    if (from.translate && now.translate !== "none") from.translate = keepY(now.translate, from.translate);
+    if (from.opacity !== undefined) from.opacity = +now.opacity;
+    node.getAnimations().forEach((run) => run.cancel());
+    if (a.z !== undefined) node.style.zIndex = a.z;
+    const run = node.animate([from, a.frames[1]], { ...a.timing, fill: "forwards" });
+    run.onfinish = () => safeToRemove();
+    return () => run.cancel();
+  }, [present]);
+
   return (
-    <m.div
-      ref={ref}
-      className="tt-screen"
-      custom={custom}
-      variants={variants}
-      initial="enter"
-      animate="center"
-      exit="exit"
-      style={{ x }}
-      inert={present ? undefined : ""}
-    >
+    <m.div ref={setRef} className="tt-screen" style={{ x }} inert={present ? undefined : ""}>
       {children}
     </m.div>
   );
 });
+
+// The current x of a screen caught mid-slide, with the exit's own y (the scroll shift).
+function keepY(current, exit) {
+  const [cx] = current.split(" ");
+  const [, ey = "0px"] = exit.split(" ");
+  return `${cx} ${ey}`;
+}
 
 // A thin strip on the left edge. Dragging it moves the current screen; let go far or
 // fast enough and it goes back, otherwise the screen springs home.
