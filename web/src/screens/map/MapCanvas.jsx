@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placesConfig } from "./fetch.js";
-import { ROUTE_GLASS } from "./camera.js";
+import { CORAL, ROUTE_INK } from "./camera.js";
 import { MAX_BOUNDS, canWebGL } from "./geom.js";
 import { googleRefused, loadGoogle, loadMapLib, loadStyle, onGoogleRefusal, setEngine } from "./load.js";
 import { paintsFor, paletteFor } from "./style.js";
@@ -24,23 +24,22 @@ const viewOf = (map) => {
   return { zoom: map.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], center: { lat: c.lat, lon: c.lng } };
 };
 
-// The trip route, as on Google's map (camera.js routeLook): white glass on a soft shadow,
-// slimmer when walked. Widths in px at zoom 10 and 16, ridden then walked.
-const RIDE_W = [4, 6];
-const WALK_W = [3, 4];
-const width = (k = 1, add = 0) => ["interpolate", ["linear"], ["zoom"],
-  10, ["case", ["get", "walk"], WALK_W[0] * k + add, RIDE_W[0] * k + add],
-  16, ["case", ["get", "walk"], WALK_W[1] * k + add, RIDE_W[1] * k + add]];
+// The trip route, as on Google's map (camera.js routeLook): coral on an edge of the map's colour,
+// over a soft shadow; walked legs solid, ridden legs dashed (still here: MapLibre's dashes don't
+// flow). Widths in px from zoom 10 to 16, as routeWidths.
+const width = (from, to) => ["interpolate", ["linear"], ["zoom"], 10, from, 16, to];
 function routeLayers(theme) {
-  const t = ROUTE_GLASS[theme === "dark" ? "dark" : "light"];
+  const t = ROUTE_INK[theme === "dark" ? "dark" : "light"];
   const round = { "line-cap": "round", "line-join": "round" };
   return [
-    { id: "tt-route-haze", type: "line", source: ROUTE, layout: round,
-      paint: { "line-color": t.shadow, "line-width": width(2.6), "line-opacity": t.haze, "line-blur": 4 } },
-    { id: "tt-route-shade", type: "line", source: ROUTE, layout: round,
-      paint: { "line-color": t.shadow, "line-width": width(1, 2), "line-opacity": t.shade, "line-blur": 1 } },
-    { id: "tt-route-glass", type: "line", source: ROUTE, layout: round,
-      paint: { "line-color": "#ffffff", "line-width": width(), "line-opacity": t.glass } },
+    { id: "tt-route-shadow", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": t.shadow, "line-width": width(6 + t.spread, 10 + t.spread), "line-opacity": t.shade, "line-blur": 2 } },
+    { id: "tt-route-casing", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": t.casing, "line-width": width(6, 10) } },
+    { id: "tt-route-walk", type: "line", source: ROUTE, layout: round, filter: ["==", ["get", "walk"], true],
+      paint: { "line-color": CORAL, "line-width": width(3, 5) } },
+    { id: "tt-route-ride", type: "line", source: ROUTE, layout: round, filter: ["==", ["get", "walk"], false],
+      paint: { "line-color": CORAL, "line-width": width(3, 5), "line-dasharray": [1, 2.4] } }, // round ends add a width: 2 on, 1.4 off
   ];
 }
 function addRoute(map, theme) {
@@ -58,7 +57,7 @@ function repaint(map, palette, theme) {
     }
     for (const layer of routeLayers(theme)) {
       if (!map.getLayer(layer.id)) continue;
-      for (const prop of ["line-color", "line-opacity"]) if (layer.paint[prop] !== undefined) map.setPaintProperty(layer.id, prop, layer.paint[prop]);
+      for (const prop of ["line-color", "line-opacity", "line-width"]) if (layer.paint[prop] !== undefined) map.setPaintProperty(layer.id, prop, layer.paint[prop]);
     }
   } catch {} // a map being torn down; the next one opens in the right theme anyway
 }

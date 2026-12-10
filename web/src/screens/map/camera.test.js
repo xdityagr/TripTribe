@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { drawnOf, partOf, routeDraw, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
+import { CORAL, ROUTE_INK, drawnOf, partOf, routeDraw, routeFlow, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
 import { cameraPad, centreShift, fitPad } from "./sheet.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
@@ -129,28 +129,46 @@ test("a flight goes out and back in, ending exactly on the target, its duration 
   assert.equal(flyPath(from, from, PHONE).duration, 0);
 });
 
-test("the route is white glass: a soft shadow under a translucent white line, slimmer when walked", () => {
+test("the route is coral on the map's own edge colour, lifted by a soft shadow: ridden legs dashed, walked legs solid", () => {
   assert.deepEqual(routeWidths(8), { casing: 6, line: 3 });
   assert.deepEqual(routeWidths(13), { casing: 8, line: 4 });
   assert.deepEqual(routeWidths(20), { casing: 10, line: 5 });
+  assert.equal(CORAL, "#ff6a3d");
+  assert.deepEqual([ROUTE_INK.light.casing, ROUTE_INK.dark.casing], ["#ffffff", "#161513"]);
   for (const theme of ["light", "dark"]) {
     const look = routeLook(13, theme);
     for (const leg of ["ride", "walk"]) {
-      const { haze, shade, glass } = look[leg];
-      assert.equal(glass.strokeColor, "#ffffff");
-      assert.ok(glass.strokeOpacity >= 0.75 && glass.strokeOpacity < 1, "translucent, like the glass bars");
-      for (const part of [haze, shade, glass]) {
-        assert.deepEqual(part.icons, []); // no dashes, dots or lights, ever
-        assert.ok(["#ffffff", "#000000", "#121317"].includes(part.strokeColor), `${part.strokeColor}: white, black or the app's ink, no new hue`);
+      const { shadow, casing, line } = look[leg];
+      assert.equal(casing.strokeColor, ROUTE_INK[theme].casing);
+      assert.equal(line.strokeColor, CORAL);
+      assert.deepEqual([shadow.strokeWeight, casing.strokeWeight, line.strokeWeight], [8 + ROUTE_INK[theme].spread, 8, 4]);
+      assert.ok(shadow.strokeOpacity > 0 && shadow.strokeOpacity <= 0.45, "a soft shadow, not an outline");
+      assert.ok(shadow.zIndex < casing.zIndex && casing.zIndex < line.zIndex);
+      for (const part of [shadow, casing, line]) {
+        const colours = [part.strokeColor, ...part.icons.map((i) => i.icon.strokeColor)];
+        for (const c of colours) assert.ok([CORAL, "#ffffff", "#161513", "#121317", "#000000"].includes(c), `${c}: the app's palette, no new hue`);
       }
-      assert.ok(haze.strokeWeight > shade.strokeWeight && shade.strokeWeight > glass.strokeWeight);
-      assert.ok(haze.strokeOpacity < shade.strokeOpacity && shade.strokeOpacity < 0.6, "a soft shadow, not an outline");
-      assert.ok(haze.zIndex < shade.zIndex && shade.zIndex < glass.zIndex);
     }
-    assert.ok(look.walk.glass.strokeWeight < look.ride.glass.strokeWeight);
+    // Ridden: the line itself is hidden under rounded coral dashes, 2 widths on and 1.4 off.
+    const [dash] = look.ride.line.icons;
+    assert.equal(look.ride.line.strokeOpacity, 0);
+    assert.deepEqual([dash.icon.strokeColor, dash.icon.strokeOpacity, dash.icon.scale, dash.repeat], [CORAL, 1, 4, "14px"]);
+    // Walked: a solid coral line.
+    assert.equal(look.walk.line.strokeOpacity, 1);
   }
-  assert.equal(routeLook(13, "light").ride.glass.strokeWeight, 5); // the 4 px line, a pixel wider for the glass
-  assert.ok(routeLook(13, "dark").ride.shade.strokeOpacity > routeLook(13, "light").ride.shade.strokeOpacity, "deeper on the dark map");
+  assert.ok(routeLook(13, "dark").ride.shadow.strokeOpacity > routeLook(13, "light").ride.shadow.strokeOpacity, "deeper on the dark map");
+});
+
+test("the route flows the way you'll go: the dashes march, and soft lights run along walked legs", () => {
+  const look = routeLook(13, "light");
+  const still = routeFlow(look, 0), later = routeFlow(look, 1000);
+  assert.equal(still.ride.icons[0].offset, "0.00px");
+  assert.equal(later.ride.icons[0].offset, "4.00px"); // 18 px a second, wrapping at the 14 px repeat
+  assert.deepEqual(later.ride.icons[0].icon, look.ride.line.icons[0].icon); // the same dash, only moved
+  const [light] = later.walk.icons;
+  assert.deepEqual([light.icon.fillColor, light.icon.strokeOpacity, light.repeat], ["#ffffff", 0, "28px"]);
+  assert.equal(light.offset, "18.00px");
+  assert.notEqual(still.walk.icons[0].offset, light.offset);
 });
 
 test("a route draws itself in, quickly then gently, over about a second", () => {

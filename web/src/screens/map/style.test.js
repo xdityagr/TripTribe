@@ -112,7 +112,7 @@ test("paintsFor lists only colours, so a drawn map can switch palettes in place"
   assert.deepEqual(paintsFor(city, DARK), [["text-halo-color", DARK.halo], ["text-color", DARK.label]]);
   const shield = style.layers.find((l) => l.id === "highway-shield-non-us");
   assert.deepEqual(paintsFor(shield, DARK), [["text-halo-color", DARK.halo]]);
-  assert.deepEqual(paintsFor({ id: "tt-route-glass", type: "line" }, DARK), []);
+  assert.deepEqual(paintsFor({ id: "tt-route-casing", type: "line" }, DARK), []);
   // Repainting the drawn light map with paintsFor gives exactly the dark map's paint.
   const lightMap = restyle(style);
   const darkMap = restyle(style, DARK);

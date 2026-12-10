@@ -163,25 +163,54 @@ export function routeWidths(zoom) {
 
 const half = (v) => Math.round(v * 2) / 2;
 
-// The route is white glass, like the glass bars over the map: a translucent white line on a
-// soft shadow (a wide faint haze and a closer shade). On the light map the shadow spreads wider,
-// so the line floats rather than looking like a road; on the dark map it is deeper.
-export const ROUTE_GLASS = {
-  light: { glass: 0.94, shade: 0.2, haze: 0.1, shadow: "#121317", spread: 4, hazeK: 3.4 },
-  dark: { glass: 0.8, shade: 0.5, haze: 0.24, shadow: "#000000", spread: 2, hazeK: 2.6 },
+// The route is coral, the app's accent, on an edge of the map's own colour (white on the light
+// map, near-black on the dark one), lifted off the map by a soft shadow so it never reads as a
+// road. Ridden legs are rounded coral dashes, walked legs a solid coral line.
+export const CORAL = "#ff6a3d";
+export const ROUTE_INK = {
+  light: { casing: "#ffffff", shadow: "#121317", shade: 0.16, spread: 3 },
+  dark: { casing: "#161513", shadow: "#000000", shade: 0.45, spread: 2 },
 };
+const DASH = "M 0,-0.5 0,0.5"; // a symbol one line width long: its round ends add half a width each
 
-// google.maps.Polyline options for the route at a zoom: for ridden and walked legs (slimmer),
-// the haze, shade and glass lines, bottom to top.
+// google.maps.Polyline options for the route at a zoom: for ridden and walked legs, the shadow,
+// the casing and the coral line, bottom to top. Ridden dashes are 2 widths on and 1.4 off.
 export function routeLook(zoom, theme) {
-  const t = ROUTE_GLASS[theme === "dark" ? "dark" : "light"];
-  const part = (w) => ({
-    haze: { strokeColor: t.shadow, strokeOpacity: t.haze, strokeWeight: half(w * t.hazeK), zIndex: 1, icons: [] },
-    shade: { strokeColor: t.shadow, strokeOpacity: t.shade, strokeWeight: w + t.spread, zIndex: 2, icons: [] },
-    glass: { strokeColor: "#ffffff", strokeOpacity: t.glass, strokeWeight: w, zIndex: 3, icons: [] },
+  const t = ROUTE_INK[theme === "dark" ? "dark" : "light"];
+  const { casing, line } = routeWidths(zoom);
+  const w = half(line);
+  const c = half(casing);
+  const under = () => ({
+    shadow: { strokeColor: t.shadow, strokeOpacity: t.shade, strokeWeight: c + t.spread, zIndex: 1, icons: [] },
+    casing: { strokeColor: t.casing, strokeOpacity: 1, strokeWeight: c, zIndex: 2, icons: [] },
   });
-  const w = half(routeWidths(zoom).line + 1);
-  return { ride: part(w), walk: part(half(w * 0.7)) };
+  return {
+    ride: { ...under(), line: { strokeColor: CORAL, strokeOpacity: 0, strokeWeight: w, zIndex: 3, icons: [{
+      icon: { path: DASH, strokeColor: CORAL, strokeOpacity: 1, strokeWeight: w, scale: w },
+      offset: "0px", repeat: `${Math.round(3.4 * w)}px`,
+    }] } },
+    walk: { ...under(), line: { strokeColor: CORAL, strokeOpacity: 1, strokeWeight: w, zIndex: 3, icons: [] } },
+  };
+}
+
+// The route, flowing the way you'll go: `ms` into the flow, the ridden legs' dashes and soft light
+// dots on the walked legs move along at FLOW px a second, wrapping at their repeat. Only the
+// coral lines' icons change: setOptions(routeFlow(look, ms)[leg]).
+const FLOW = 18; // px a second: calm
+const LIGHT = "M -1,0 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0";
+export function routeFlow(look, ms) {
+  const moved = (Math.max(0, ms) / 1000) * FLOW;
+  const dash = look.ride.line.icons[0];
+  const dashRepeat = parseFloat(dash.repeat) || 1;
+  const w = look.walk.line.strokeWeight;
+  const lightRepeat = Math.round(7 * w);
+  return {
+    ride: { icons: [{ ...dash, offset: `${(moved % dashRepeat).toFixed(2)}px` }] },
+    walk: { icons: [{
+      icon: { path: LIGHT, fillColor: "#ffffff", fillOpacity: 0.85, strokeOpacity: 0, scale: Math.max(1, w * 0.32) },
+      offset: `${((moved % lightRepeat) || 0.01).toFixed(2)}px`, repeat: `${lightRepeat}px`,
+    }] },
+  };
 }
 
 // A new route draws itself in from the first stop over DRAW ms, fast then gentle (ease-out cubic):

@@ -10,9 +10,9 @@
 //     (rotate and rotatestart never fire: the map doesn't turn, so the compass never shows)
 //   getSource("tt-route").setData(geojson): the trip route as polylines
 // and, for Google alone:
-//   setTheme("light" | "dark"): repaints the map's styles and the route's ink
+//   setTheme("light" | "dark"): repaints the map's styles and the route's edge and shadow
 //   canTilt(): whether moves may tilt (pitch): only Google's vector map (a Map ID) can
-//   flowing(): whether the route is flowing (it flows while shown, unless motion is reduced)
+//   flowing(): whether the route's clock runs (while a route is shown, unless motion is reduced)
 //   setInsets({ top, bottom }): px the screen's own chrome covers at the top (search, chips) and
 //     the bottom (the sheet at its rest). Google's logo and credits are lifted above `bottom`,
 //     unaltered, never higher than just under `top`.
@@ -20,7 +20,7 @@
 // drawn by one OverlayView with the same anchors.
 import {
   DRAW, anchorOf, centreFor, drawnOf, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, partOf, pathLength,
-  project, routeDraw, routeLook, toGoogleZoom, unproject, visibleBounds,
+  project, routeDraw, routeFlow, routeLook, toGoogleZoom, unproject, visibleBounds,
 } from "./camera.js";
 import { googlePaletteFor, googleStyle } from "./style.js";
 
@@ -36,6 +36,8 @@ const GESTURES = ["pointerdown", "wheel", "touchstart", "dblclick"]; // heard on
 const reducedMotion = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 // The route draws itself in only with frames to draw on and without reduced motion.
 const moves = () => !reducedMotion() && typeof globalThis.requestAnimationFrame === "function";
+const REST_WAIT = 1500; // ms a new route waits for the map to settle before drawing in anyway
+const SETTLE = 200; // ms a new route waits first, in case the map is about to fly to it
 
 // [lon, lat], { lng, lat } or { lon, lat } -> { lat, lon }
 export function toPoint(c) {
@@ -134,6 +136,7 @@ export function googleEngine(g) {
       this._theme = opts.theme === "dark" ? "dark" : "light";
       this._anim = null;
       this._busy = true;
+      this._dragging = false;
       this._loaded = false;
       this._lastEnd = "";
       this._route = [];
@@ -141,6 +144,8 @@ export function googleEngine(g) {
       this._routeKey = "";
       this._routeWidth = "";
       this._flow = null;
+      this._look = null;
+      this._routeClock = 0;
       this._tilt = 0;
       // With a Map ID Google draws its vector map, styled in Cloud Console; its colour scheme is
       // fixed when the map is made, so a change of theme makes a new map (MapCanvas does that).
@@ -178,12 +183,16 @@ export function googleEngine(g) {
         gm.addListener("idle", () => this._idle()),
         gm.addListener("tilesloaded", () => this._liftControls()),
         gm.addListener("dragstart", () => {
+          this._dragging = true;
           this.stop();
           this._fire("movestart", USER);
           this._fire("dragstart", USER);
         }),
         gm.addListener("drag", () => this._fire("drag", USER)),
-        gm.addListener("dragend", () => this._fire("dragend", USER)),
+        gm.addListener("dragend", () => {
+          this._dragging = false;
+          this._fire("dragend", USER);
+        }),
         // Google hears a tap on a pin too, and its event may carry no target: the target is then
         // what the press landed on, so a tap on a pin can be told from a tap on the map.
         gm.addListener("click", (e) => {
@@ -433,9 +442,9 @@ export function googleEngine(g) {
     getSource(id) {
       return id === ROUTE ? { setData: (data) => this.setRoute(data) } : undefined;
     }
-    // GeoJSON lines (trip.js routeLines), one per leg, each drawn as white glass (camera.js
-    // routeLook): a haze, a shade and the glass line, slimmer when walked. A new route draws
-    // itself in from the first stop; the same route again changes nothing.
+    // GeoJSON lines (trip.js routeLines), one per leg, each drawn as camera.js routeLook has it:
+    // a soft shadow, an edge of the map's colour and the coral line, dashed when ridden. A new
+    // route draws itself in from the first stop, then flows; the same route again changes nothing.
     setRoute(data) {
       const legs = [];
       for (const f of data?.features || []) {
@@ -451,9 +460,10 @@ export function googleEngine(g) {
       this._route = [];
       this._legs = [];
       this._routeWidth = "";
+      this._routeClock = 0;
       this._drawn = !moves();
       for (const leg of legs) {
-        const lines = ["haze", "shade", "glass"].map((role) => {
+        const lines = ["shadow", "casing", "line"].map((role) => {
           const line = new g.Polyline({
             map: this._gm, path: this._drawn ? leg.path : partOf(leg.path, 0), clickable: false, visible: this._drawn,
           });
@@ -472,27 +482,44 @@ export function googleEngine(g) {
     _styleRoute(force = false) {
       if (!this._route.length) return;
       const look = routeLook(this.getZoom(), this._theme);
-      const key = `${this._theme}|${look.ride.glass.strokeWeight}`;
+      const key = `${this._theme}|${look.ride.line.strokeWeight}|${look.ride.casing.strokeWeight}`;
       if (!force && key === this._routeWidth) return;
       this._routeWidth = key;
-      for (const line of this._route) line.setOptions(look[line.ttLeg][line.ttRole]);
+      this._look = look;
+      const moving = routeFlow(look, this._routeClock);
+      for (const line of this._route) {
+        const role = look[line.ttLeg][line.ttRole];
+        line.setOptions(line.ttRole === "line" ? { ...role, ...moving[line.ttLeg] } : role);
+      }
     }
-    // A new route draws itself in over DRAW ms, every frame, then the clock stops: nothing on
-    // the route moves after that. Never for reduced motion, nor without frames to draw on.
+    // The route's own clock, which runs only while the map rests and the page is seen. A new
+    // route draws itself in over DRAW ms once the map settles (a beat first, in case it is about
+    // to fly to the route; REST_WAIT ms at the latest), then flows the way you'll go (routeFlow), its icons repainted about 30
+    // times a second. Panning (a finger on the map), zooming or a flight pauses it, leaving those frames to the map, and
+    // it carries on from where it stopped. Never for reduced motion, nor without frames to draw on.
     _flowRoute() {
-      if (!this._route.length || this._drawn) {
+      if (!this._route.length || !moves()) {
         if (this._flow) globalThis.cancelAnimationFrame?.(this._flow.raf);
         this._flow = null;
         return;
       }
       if (this._flow) return;
-      const flow = { raf: 0, t0: performance.now() };
+      const born = performance.now();
+      const flow = { raf: 0, last: born, painted: -Infinity };
       const tick = (now) => {
         if (this._flow !== flow) return;
-        if (!globalThis.document?.hidden) this._drawRoute(now - flow.t0);
-        if (this._drawn) {
-          this._flow = null;
-          return;
+        const dt = Math.max(0, now - flow.last);
+        flow.last = now;
+        const late = !this._drawn && now - born >= REST_WAIT;
+        const resting = !this._busy && !this._dragging && (this._drawn || now - born >= SETTLE);
+        if (!globalThis.document?.hidden && (resting || late)) {
+          this._routeClock += dt;
+          if (!this._drawn) this._drawRoute(this._routeClock);
+          if (now - flow.painted >= 33 && this._look) {
+            flow.painted = now;
+            const moving = routeFlow(this._look, this._routeClock);
+            for (const line of this._route) if (line.ttRole === "line") line.setOptions(moving[line.ttLeg]);
+          }
         }
         flow.raf = requestAnimationFrame(tick);
       };

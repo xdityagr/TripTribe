@@ -1,7 +1,7 @@
 // The Google map dressed as MapLibre (gmaps.js), driven against a small stand-in for google.maps.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ROUTE_GLASS, fromGoogleZoom, liftFor, project } from "./camera.js";
+import { CORAL, ROUTE_INK, fromGoogleZoom, liftFor, project } from "./camera.js";
 import { MAX_BOUNDS } from "./geom.js";
 import { ROUTE, googleEngine, toBounds, toPoint } from "./gmaps.js";
 import { googleStyle } from "./style.js";
@@ -253,25 +253,28 @@ test("pins sit on their place with MapLibre's anchors, and follow it", () => {
   assert.equal(map._pins.items.size, 1);
 });
 
-test("the trip route: every leg is white glass on a soft shadow, walked legs slimmer", () => {
+test("the trip route: coral on the map's edge colour over a soft shadow, ridden legs dashed, walked legs solid", () => {
   const { map, gm } = open();
   lines.length = 0;
   const leg = (walk, a, b) => ({ type: "Feature", properties: { walk }, geometry: { type: "LineString", coordinates: [a, b] } });
   map.getSource(ROUTE).setData({ type: "FeatureCollection", features: [leg(true, [77.2, 28.6], [77.21, 28.6]), leg(false, [77.21, 28.6], [77.25, 28.62])] });
-  assert.deepEqual(lines.map((l) => `${l.ttLeg}.${l.ttRole}`), ["walk.haze", "walk.shade", "walk.glass", "ride.haze", "ride.shade", "ride.glass"]);
-  const [, , walk, haze, , ride] = lines;
+  assert.deepEqual(lines.map((l) => `${l.ttLeg}.${l.ttRole}`), ["walk.shadow", "walk.casing", "walk.line", "ride.shadow", "ride.casing", "ride.line"]);
+  const [, , walk, shadow, casing, ride] = lines;
   assert.ok(lines.every((l) => l.opts.clickable === false));
-  // no frames to draw on here: the route is there whole at once
+  // no frames to draw on here: the route is there whole at once, and still
   assert.deepEqual(walk.opts.path, [{ lat: 28.6, lng: 77.2 }, { lat: 28.6, lng: 77.21 }]);
-  assert.deepEqual([ride.opts.strokeColor, ride.opts.strokeOpacity, ride.opts.icons], ["#ffffff", ROUTE_GLASS.light.glass, []]);
-  assert.ok(walk.opts.strokeWeight < ride.opts.strokeWeight);
-  assert.equal(ride.opts.strokeWeight, 4.5); // zoom 12: a 3.67 px line, a pixel wider, to the half pixel
+  assert.deepEqual([walk.opts.strokeColor, walk.opts.strokeOpacity], [CORAL, 1]);
+  assert.deepEqual([ride.opts.strokeOpacity, ride.opts.icons[0].icon.strokeColor, ride.opts.icons[0].offset], [0, CORAL, "0.00px"]);
+  assert.equal(casing.opts.strokeColor, ROUTE_INK.light.casing);
+  assert.equal(ride.opts.strokeWeight, 3.5); // zoom 12: a 3.67 px line, to the half pixel
   map.jumpTo({ zoom: 16 });
-  assert.equal(ride.opts.strokeWeight, 6);
-  assert.ok(haze.opts.strokeWeight > ride.opts.strokeWeight);
+  assert.deepEqual([ride.opts.strokeWeight, casing.opts.strokeWeight], [5, 10]);
+  assert.ok(shadow.opts.strokeWeight > casing.opts.strokeWeight);
+  assert.equal(ride.opts.icons[0].repeat, "17px"); // the dashes grow with the line
   map.setTheme("dark");
   assert.deepEqual(gm.opts.styles, googleStyle("dark"));
-  assert.equal(ride.opts.strokeOpacity, ROUTE_GLASS.dark.glass);
+  assert.equal(casing.opts.strokeColor, ROUTE_INK.dark.casing);
+  assert.equal(ride.opts.icons[0].icon.strokeColor, CORAL);
   map.getSource(ROUTE).setData({ type: "FeatureCollection", features: [] });
   assert.ok(lines.every((l) => l.map === null));
   assert.equal(map.getSource("other"), undefined);
@@ -329,40 +332,83 @@ const ROUTE_DATA = { type: "FeatureCollection", features: [
   { type: "Feature", properties: { walk: true }, geometry: { type: "LineString", coordinates: [[77.21, 28.61], [77.22, 28.6]] } },
 ] };
 
-test("a new route draws itself in from the first stop, then nothing moves; reduced motion keeps it still", () => {
+test("a new route draws itself in once the map rests, then flows the way you'll go, pausing while the map moves", () => {
   const frames = [];
   globalThis.requestAnimationFrame = (fn) => (frames.push(fn), frames.length);
   globalThis.cancelAnimationFrame = () => {};
+  const frame = (t) => frames.at(-1)(t);
   try {
-    const { map } = open();
+    const { map, gm } = open();
+    gm.trigger("idle"); // the map has settled
     lines.length = 0;
     const t0 = performance.now();
     map.setRoute(ROUTE_DATA);
     assert.equal(map.flowing(), true);
-    const ride = lines.find((l) => l.ttLeg === "ride" && l.ttRole === "glass");
-    const walk = lines.find((l) => l.ttLeg === "walk" && l.ttRole === "glass");
+    const ride = lines.find((l) => l.ttLeg === "ride" && l.ttRole === "line");
+    const walk = lines.find((l) => l.ttLeg === "walk" && l.ttRole === "line");
     const full = [{ lat: 28.6, lng: 77.2 }, { lat: 28.61, lng: 77.21 }];
     assert.deepEqual(ride.opts.path, [full[0], full[0]]); // the drawing starts at the first stop
     assert.equal(ride.opts.visible, false);
-    frames.at(-1)(t0 + 120);
+    frame(t0 + 150);
+    assert.equal(ride.opts.visible, false, "a beat's wait first, in case the map is about to fly");
+    frame(t0 + 250);
     assert.ok(ride.opts.path.length === 2 && ride.opts.path[1].lat > 28.6 && ride.opts.path[1].lat < 28.61, "partly drawn");
     assert.equal(walk.opts.visible, false); // not reached yet
-    const asked = frames.length;
-    frames.at(-1)(t0 + 1200);
+    frame(t0 + 1200);
     assert.deepEqual(ride.opts.path, full);
-    assert.equal(walk.opts.path.at(-1).lat, 28.6);
     assert.equal(walk.opts.visible, true);
-    assert.equal(map.flowing(), false, "drawn: the clock stops");
-    assert.equal(frames.length, asked, "and asks for no more frames");
+    assert.equal(map.flowing(), true, "drawn, and still flowing");
+    const at = () => parseFloat(ride.opts.icons[0].offset);
+    const drawnAt = at();
+    frame(t0 + 1700);
+    assert.notEqual(at(), drawnAt, "the dashes march");
+    assert.notEqual(walk.opts.icons[0].offset, undefined, "lights run along the walked leg");
+    // The map moves: nothing on the route changes until it rests, then it carries on from where it was.
+    const before = at();
+    gm.trigger("bounds_changed");
+    frame(t0 + 2700);
+    assert.equal(at(), before, "paused while the map moves");
+    gm.trigger("idle");
+    frame(t0 + 2800);
+    near(at(), (before + 1.8) % parseFloat(ride.opts.icons[0].repeat), 0.011); // 100 ms on, not 1100
+    // A finger on the map holds it still too, even when Google calls the map idle mid-drag.
+    const held = at();
+    gm.trigger("dragstart");
+    gm.trigger("idle");
+    frame(t0 + 3300);
+    assert.equal(at(), held, "paused while dragged");
+    gm.trigger("dragend");
+    gm.trigger("idle");
+    frame(t0 + 3400);
+    assert.notEqual(at(), held, "and flowing again once let go");
     map.setRoute(ROUTE_DATA); // the same route again: no redrawing
     assert.deepEqual(ride.opts.path, full);
-    assert.equal(map.flowing(), false);
+    map.setRoute({ type: "FeatureCollection", features: [] });
+    assert.equal(map.flowing(), false, "no route, no clock");
+    // A route that arrives while the map is still flying waits for it to rest before drawing.
+    gm.trigger("bounds_changed");
+    lines.length = 0;
+    const t1 = performance.now();
+    map.setRoute(ROUTE_DATA);
+    const waiting = lines.find((l) => l.ttLeg === "ride" && l.ttRole === "line");
+    gm.trigger("idle");
+    frame(t1 + 50);
+    assert.equal(waiting.opts.visible, false, "a beat's wait, in case the map is about to fly to it");
+    gm.trigger("bounds_changed"); // ...and it does
+    frame(t1 + 600);
+    assert.equal(waiting.opts.visible, false, "not drawn mid-flight");
+    gm.trigger("idle");
+    frame(t1 + 700);
+    assert.equal(waiting.opts.visible, true);
+    // Reduced motion: the whole route at once, and still.
     globalThis.matchMedia = (q) => ({ matches: q.includes("reduce") });
     lines.length = 0;
     const still = open().map;
     still.setRoute(ROUTE_DATA);
     assert.equal(still.flowing(), false);
-    assert.deepEqual(lines.find((l) => l.ttLeg === "ride" && l.ttRole === "glass").opts.path, full);
+    const stillRide = lines.find((l) => l.ttLeg === "ride" && l.ttRole === "line");
+    assert.deepEqual(stillRide.opts.path, full);
+    assert.equal(stillRide.opts.icons[0].offset, "0.00px");
   } finally {
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;
