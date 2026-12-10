@@ -2754,7 +2754,10 @@ body:has(.tt-map.has-search) .tt-toast {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px -10px rgba(0, 0, 0, 0.8);
 }
 :root[data-theme="dark"] .tt-map-chip.is-on {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
+  /* the navbar's selected pill: its lens (13% white) over the dark glass, made solid on the map */
+  color: var(--tt-ink);
+  background: #3a3936;
+  box-shadow: var(--tt-glass-lens-edge), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
 }
 :root[data-theme="dark"] .tt-map-note.is-error {
   color: #ff8a80;
