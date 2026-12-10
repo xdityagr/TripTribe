@@ -4,11 +4,19 @@ from copy import deepcopy
 from .catalog import CITIES, PLACES
 
 MODES = {"Walk": (4, 0), "Auto": (16, 16), "Taxi": (21, 24), "Private car": (23, 9), "Bus / metro": (14, 5)}
+WALK_KM = 1  # legs shorter than this are walked, whatever the trip's mode
+
+def distance(a, b):
+    return hypot((a[0]-b[0])*111, (a[1]-b[1])*111*cos(radians(b[0]))) * 1.35
 
 def leg(a, b, mode):
-    km = hypot((a[0]-b[0])*111, (a[1]-b[1])*111*cos(radians(b[0]))) * 1.35
+    km = distance(a, b)
     speed, rate = MODES[mode]
-    return dict(km=round(km, 1), minutes=ceil(km/speed*60)+(5 if km > .1 else 0), cost=ceil(km*rate))
+    return dict(km=round(km, 1), minutes=ceil(km/speed*60)+(5 if km > .1 else 0), cost=ceil(km*rate), mode=mode)
+
+def hop(a, b, mode):
+    """The leg a group actually takes: on foot when it is short, otherwise by the trip's mode."""
+    return leg(a, b, "Walk" if distance(a, b) < WALK_KM else mode)
 
 def origin(trip):
     base = trip.get("origin_id")
@@ -24,14 +32,14 @@ def schedule(trip, ids, start=None, base=None):
     for key in ids:
         p = PLACES[key]
         endpos = (p["lat"],p["lon"])
-        route = leg(pos,endpos,trip["mode"])
+        route = hop(pos,endpos,trip["mode"])
         arrival = max(p["opens"], t+route["minutes"])
         finish = arrival+p["minutes"]
         if finish > p["closes"]:
             return None
         stops.append(dict(id=key, arrival=arrival, end=finish, leg=route, status="Planned", pinned=False))
         t, pos = finish+10, endpos
-    back = leg(pos,origin(trip),trip["mode"])
+    back = hop(pos,origin(trip),trip["mode"])
     if stops and stops[-1]["end"]+back["minutes"] > trip["end"]:
         return None
     return stops
@@ -107,7 +115,7 @@ def proposal(t, day, reason, delay):
             pos,now=(p["lat"],p["lon"]),s["end"]+10
         if len(result)!=len(option):
             continue
-        if result[-1]["end"]+leg(pos,origin(t),t["mode"])["minutes"]>t["end"]:
+        if result[-1]["end"]+hop(pos,origin(t),t["mode"])["minutes"]>t["end"]:
             continue
         penalty = sum(k not in option for k in ids) * 12
         score = -penalty - sum(s["leg"]["minutes"] for s in result)*.1
@@ -141,6 +149,32 @@ def balances(t):
                 due-=amount
     return totals,payments
 
+def replan(trip, day, ids, misfit="That order does not fit the opening hours or return window.",
+        moved_pin="That edit would change a pinned time."):
+    """Reschedule a day in the order given by ids.
+
+    Stops already visited or skipped keep their place and times, and the rest are
+    scheduled after them. Pinned stops must keep their times, the same rule `earlier`
+    applies. Raises ValueError with a reason when the order does not work."""
+    done = max((i+1 for i,s in enumerate(day) if s["status"] != "Planned"), default=0)
+    prefix = day[:done]
+    if ids[:done] != [s["id"] for s in prefix]:
+        raise ValueError("Stops already visited or skipped stay where they are.")
+    now, pos = trip["start"], None
+    if prefix:
+        last = PLACES[prefix[-1]["id"]]
+        now, pos = prefix[-1]["end"]+10, (last["lat"],last["lon"])
+    after = schedule(trip, ids[done:], now, pos)
+    if after is None:
+        raise ValueError(misfit)
+    locked = {s["id"]:s["arrival"] for s in day[done:] if s["pinned"]}
+    for s in after:
+        if s["id"] in locked:
+            if s["arrival"] != locked[s["id"]]:
+                raise ValueError(moved_pin)
+            s["pinned"] = True
+    return deepcopy(prefix)+after
+
 def best_insertion(trip, day, key):
     """Try every insertion after the last completed, skipped or pinned stop."""
     if any(s["id"] == key for s in day):
@@ -157,7 +191,7 @@ def best_insertion(trip, day, key):
         if not stops:
             return 0
         last = PLACES[stops[-1]["id"]]
-        back = leg((last["lat"],last["lon"]),origin(trip),trip["mode"])
+        back = hop((last["lat"],last["lon"]),origin(trip),trip["mode"])
         return sum(s["leg"]["minutes"] for s in stops) + back["minutes"]
     original = transit(day)
     candidates = []

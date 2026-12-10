@@ -36,8 +36,9 @@ export function Calendar({ value, onChange, today, month, marks = {}, maxDays = 
   }, [focus, shown]);
 
   const onKeyDown = (e) => {
-    let next = moveFocus(focus, e.key);
-    if (next === focus) return;
+    const from = e.target.dataset?.date || focus;
+    let next = moveFocus(from, e.key);
+    if (next === from) return;
     e.preventDefault();
     if (next < today) next = today;
     const target = monthOf(next);
@@ -76,11 +77,10 @@ export function Calendar({ value, onChange, today, month, marks = {}, maxDays = 
           <span key={i}>{d}</span>
         ))}
       </div>
-      <div className="tt-cal-clip">
+      <div className="tt-cal-clip" ref={gridRef}>
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>
           <m.div
             key={monthKey(shown)}
-            ref={gridRef}
             className="tt-cal-grid"
             custom={dir}
             initial={{ opacity: 0, x: dir * 28 }}
@@ -116,6 +116,7 @@ export function Calendar({ value, onChange, today, month, marks = {}, maxDays = 
                   tabIndex={iso === tabStop ? 0 : -1}
                   aria-pressed={selected || !!inside}
                   aria-label={longDate(iso) + (marks[iso] === "holiday" ? ", holiday" : "")}
+                  onFocus={() => setFocus(iso)}
                   onClick={() => pick(iso)}
                 >
                   {selected ? (

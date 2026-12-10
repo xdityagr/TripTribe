@@ -80,6 +80,7 @@ esbuild
                 ? candidate + ".jsx"
                 : resolve(candidate);
             } else file = esmEntry(args.path, base) || resolve(args.path);
+            file = fs.realpathSync(file); // one copy per module, even through symlinks or junctions
             return { path: file, namespace: "source", sideEffects: sideEffectsOf(file) };
           });
           build.onLoad({ filter: /.*/, namespace: "source" }, (args) => ({
