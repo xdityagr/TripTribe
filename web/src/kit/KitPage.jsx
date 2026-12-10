@@ -96,7 +96,7 @@ export function KitPage() {
           <IconButton icon="more" label="More" variant="soft" />
         </div>
         <Button variant="cta" icon="arrow">Continue · 2 nights</Button>
-        <div className="tt-kit-photo" style={{ backgroundImage: "url(/lake.webp)" }}>
+        <div className="tt-kit-photo" style={{ backgroundImage: "url(/photos/udaipur-800.webp)" }}>
           <div className="tt-kit-row">
             <IconButton icon="chevl" label="Back" variant="glass-photo" />
             <IconButton icon="heart" label="Save" variant="glass-photo" />
@@ -113,7 +113,7 @@ export function KitPage() {
             </Chip>
           ))}
         </div>
-        <div className="tt-kit-photo" style={{ backgroundImage: "url(/lake.webp)" }}>
+        <div className="tt-kit-photo" style={{ backgroundImage: "url(/photos/udaipur-800.webp)" }}>
           <div className="tt-kit-row tt-kit-wrap">
             <Chip onPhoto icon="bed">Stay ₹9.6k</Chip>
             <Chip onPhoto icon="bowl">Food ₹3.2k</Chip>
@@ -123,7 +123,7 @@ export function KitPage() {
       </Section>
 
       <Section name="segmented" title="Segmented switch">
-        <div className="tt-kit-photo" style={{ backgroundImage: "url(/lake.webp)" }}>
+        <div className="tt-kit-photo" style={{ backgroundImage: "url(/photos/udaipur-800.webp)" }}>
           <Segmented label="Trip sections" options={TABS} value={tab} onChange={setTab} variant="glass" />
         </div>
         <Segmented label="Pace" options={PACES} value={pace} onChange={setPace} variant="light" />

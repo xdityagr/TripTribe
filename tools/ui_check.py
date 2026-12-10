@@ -216,6 +216,8 @@ def check_nav_overlap(browser, ctx):
                 if (!last) return 'no control on screen';
                 const r = last.getBoundingClientRect();
                 if (r.bottom > innerHeight + 1) return '';  // still below the fold: not a fixed overlap
+                // nothing reaches down to the navbar (the map keeps its controls at the top): nothing to cover
+                if (r.bottom <= document.querySelector('.tt-nav').getBoundingClientRect().top) return '';
                 const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 1));
                 return hit && (hit === last || last.contains(hit)) ? '' : (last.getAttribute('aria-label') || last.textContent || last.tagName).trim().slice(0, 40);
             }"""
@@ -308,6 +310,9 @@ def check_transitions_scrolled(browser, ctx):
     page.wait_for_timeout(800)
     page.evaluate("window.scrollTo({top: 900, behavior: 'instant'})")
     page.wait_for_timeout(300)
+    # where the lens rests inside the bar, so the check measures movement, not the bar's padding
+    rest = page.evaluate("() => document.querySelector('.tt-nav-lens').getBoundingClientRect().top"
+                         " - document.querySelector('.tt-nav').getBoundingClientRect().top")
     page.get_by_role("button", name="Trips").click()
     samples = []
     for _ in range(14):
@@ -317,7 +322,7 @@ def check_transitions_scrolled(browser, ctx):
                        const s = document.querySelector('.tt-screen:not([inert])')?.getBoundingClientRect();
                        return [lens ? lens.top - nav.top : 0, s ? s.top : 0, scrollY]; }"""))
         page.wait_for_timeout(30)
-    lens_off = max(abs(x[0]) for x in samples)
+    lens_off = max(abs(x[0] - rest) for x in samples)
     tops = [round(x[1]) for x in samples]
     expect(lens_off <= 8, f"navbar lens left the bar by {lens_off:.0f}px during the switch")
     expect(max(tops) - min(tops) <= 4, f"entering screen moved vertically during the switch: {tops}")
