@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ROUTE_INK, cometAt, cometIcons, drawnOf, partOf, pathPixels, routeDraw, spotOn, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeFlow, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
+import { drawnOf, partOf, routeDraw, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
 import { cameraPad, centreShift, fitPad } from "./sheet.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
@@ -129,45 +129,28 @@ test("a flight goes out and back in, ending exactly on the target, its duration 
   assert.equal(flyPath(from, from, PHONE).duration, 0);
 });
 
-test("the route glows: a soft halo, the line and a bright core, mint in the dark, teal on the light map", () => {
+test("the route is white glass: a soft shadow under a translucent white line, slimmer when walked", () => {
   assert.deepEqual(routeWidths(8), { casing: 6, line: 3 });
   assert.deepEqual(routeWidths(13), { casing: 8, line: 4 });
   assert.deepEqual(routeWidths(20), { casing: 10, line: 5 });
   for (const theme of ["light", "dark"]) {
     const look = routeLook(13, theme);
-    const ink = ROUTE_INK[theme];
-    assert.equal(look.ride.strokeColor, ink.line);
-    assert.equal(look.ride.strokeWeight, 4);
-    assert.equal(look.ride.strokeOpacity, 1);
-    assert.deepEqual(look.ride.icons, []); // no dashes, ever
-    assert.ok(look.glow.strokeWeight >= 3 * look.ride.strokeWeight, "the glow is a wide halo");
-    assert.ok(look.glow.strokeOpacity > 0.1 && look.glow.strokeOpacity < 0.35, "and a soft one");
-    assert.ok(look.core.strokeWeight < look.ride.strokeWeight && look.core.strokeColor === ink.core);
-    assert.ok(look.glow.zIndex < look.ride.zIndex && look.ride.zIndex < look.core.zIndex && look.core.zIndex < look.comet.zIndex);
-    assert.equal(look.comet.strokeOpacity, 0); // it only carries the light
+    for (const leg of ["ride", "walk"]) {
+      const { haze, shade, glass } = look[leg];
+      assert.equal(glass.strokeColor, "#ffffff");
+      assert.ok(glass.strokeOpacity >= 0.75 && glass.strokeOpacity < 1, "translucent, like the glass bars");
+      for (const part of [haze, shade, glass]) {
+        assert.deepEqual(part.icons, []); // no dashes, dots or lights, ever
+        assert.ok(["#ffffff", "#000000", "#121317"].includes(part.strokeColor), `${part.strokeColor}: white, black or the app's ink, no new hue`);
+      }
+      assert.ok(haze.strokeWeight > shade.strokeWeight && shade.strokeWeight > glass.strokeWeight);
+      assert.ok(haze.strokeOpacity < shade.strokeOpacity && shade.strokeOpacity < 0.6, "a soft shadow, not an outline");
+      assert.ok(haze.zIndex < shade.zIndex && shade.zIndex < glass.zIndex);
+    }
+    assert.ok(look.walk.glass.strokeWeight < look.ride.glass.strokeWeight);
   }
-  assert.equal(ROUTE_INK.dark.line, "#5ee6b0");
-  const g = (hex) => parseInt(hex.slice(3, 5), 16), r = (hex) => parseInt(hex.slice(1, 3), 16);
-  assert.ok(g(ROUTE_INK.light.line) - r(ROUTE_INK.light.line) > 100, "teal, never coral");
-});
-
-test("walked legs are fine dots of the same ink, close together", () => {
-  const look = routeLook(14, "dark");
-  assert.equal(look.walk.strokeOpacity, 0);
-  const [dot] = look.walk.icons;
-  assert.equal(dot.icon.fillColor, ROUTE_INK.dark.line);
-  assert.ok(dot.icon.scale * 2 <= look.ride.strokeWeight + 0.5, "a dot no wider than the line");
-  assert.ok(parseFloat(dot.repeat) <= 3 * look.ride.strokeWeight, "close together, not dashes");
-});
-
-test("the walk dots drift along the way you'll go, about 18 px a second, and wrap", () => {
-  const look = routeLook(14, "light");
-  const off = (icon) => parseFloat(icon.offset);
-  const rep = parseFloat(look.walk.icons[0].repeat);
-  const second = routeFlow(look, 1000).walk.icons[0];
-  assert.ok(Math.abs(off(second) - (18 % rep)) < 0.01, second.offset);
-  assert.ok(off(routeFlow(look, 60000).walk.icons[0]) < rep);
-  assert.equal(second.icon.fillColor, look.walk.icons[0].icon.fillColor);
+  assert.equal(routeLook(13, "light").ride.glass.strokeWeight, 5); // the 4 px line, a pixel wider for the glass
+  assert.ok(routeLook(13, "dark").ride.shade.strokeOpacity > routeLook(13, "light").ride.shade.strokeOpacity, "deeper on the dark map");
 });
 
 test("a route draws itself in, quickly then gently, over about a second", () => {
@@ -178,18 +161,7 @@ test("a route draws itself in, quickly then gently, over about a second", () => 
   assert.equal(routeDraw(50000), 1);
 });
 
-test("then a light glides along it from the first stop to the last, and rests between runs", () => {
-  assert.equal(cometAt(500), null); // still drawing
-  const runs = [1100, 1100 + 1900, 1100 + 3700].map(cometAt);
-  assert.ok(runs[0] < 0.01 && runs[1] > 0.4 && runs[1] < 0.6 && runs[2] > 0.99, String(runs));
-  assert.equal(cometAt(1100 + 4500), null); // resting
-  assert.ok(cometAt(1100 + 5200 + 10) < 0.01); // and again
-});
-
-test("the light and the drawing are shared out over the legs by length", () => {
-  assert.deepEqual(spotOn([100, 300], 0.125), { leg: 0, at: 0.5 });
-  assert.deepEqual(spotOn([100, 300], 0.625), { leg: 1, at: 0.5 });
-  assert.deepEqual(spotOn([100, 300], 1), { leg: 1, at: 1 });
+test("the drawing is shared out over the legs by length", () => {
   assert.deepEqual(drawnOf([100, 300], 0.5), [1, 1 / 3]);
   assert.deepEqual(drawnOf([100, 300], 0), [0, 0]);
 });
@@ -199,34 +171,6 @@ test("part of a path, cut at a fraction of its length", () => {
   assert.deepEqual(partOf(path, 1), path);
   assert.deepEqual(partOf(path, 0.5), [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }, { lat: 0, lng: 1.5 }]);
   assert.deepEqual(partOf(path, 0).length, 2); // a dot, never an empty line
-});
-
-test("the light is a white bead in a soft glow, with a short fading tail behind it", () => {
-  const look = routeLook(14, "dark");
-  const w = look.ride.strokeWeight;
-  const icons = cometIcons(look, 0.5, 400); // halfway along a leg 400 px long
-  const [glow, ...rest] = icons;
-  const head = rest.at(-1);
-  const tail = rest.slice(0, -1);
-  assert.deepEqual([glow.offset, head.offset], ["50%", "50%"]);
-  assert.ok(glow.icon.scale >= 2 * w && glow.icon.fillOpacity >= 0.3, "a halo wider than the line, easy to see");
-  assert.equal(head.icon.fillColor, "#ffffff");
-  assert.ok(head.icon.scale >= 0.8 * w, "a bead as wide as the line, not a speck on it");
-  assert.equal(tail.length, 4);
-  const at = tail.map((t) => parseFloat(t.offset));
-  assert.ok(at.every((x, i) => x < (i ? at[i - 1] : 50)), "behind the head, one after another");
-  near(50 - at[3], (4 * 5 * 100) / 400, 0.01); // dots 5 px apart
-  assert.ok(tail.every((t, i) => !i || (t.icon.scale < tail[i - 1].icon.scale && t.icon.fillOpacity < tail[i - 1].icon.fillOpacity)), "fading");
-  // at the very start of a leg the tail has nowhere to be
-  assert.equal(cometIcons(look, 0, 400).length, 2);
-});
-
-test("how many pixels long a path is at a zoom", () => {
-  const path = [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }];
-  near(pathPixels(path, 0), 512 / 360, 1e-9);
-  near(pathPixels(path, 3), (512 / 360) * 8, 1e-9);
-  // at 60 degrees north a degree of longitude is half as long, but Mercator draws it as wide
-  near(pathPixels([{ lat: 60, lng: 0 }, { lat: 60, lng: 1 }], 0), 512 / 360, 1e-6);
 });
 
 test("Google's logo rises above the sheet, but never under the search bar and chips", () => {

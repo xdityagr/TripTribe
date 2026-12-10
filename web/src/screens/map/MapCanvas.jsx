@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placesConfig } from "./fetch.js";
-import { ROUTE_INK } from "./camera.js";
+import { ROUTE_GLASS } from "./camera.js";
 import { MAX_BOUNDS, canWebGL } from "./geom.js";
 import { googleRefused, loadGoogle, loadMapLib, loadStyle, onGoogleRefusal, setEngine } from "./load.js";
 import { paintsFor, paletteFor } from "./style.js";
@@ -24,22 +24,23 @@ const viewOf = (map) => {
   return { zoom: map.getZoom(), box: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], center: { lat: c.lat, lon: c.lng } };
 };
 
-// The trip route, as on Google's map (camera.js routeLook): a soft glow under every leg, ridden
-// legs a line with a bright core, walked legs fine dots; mint on the dark map, teal on the light.
-const width = (at10, at16) => ["interpolate", ["linear"], ["zoom"], 10, at10, 16, at16];
-const RIDE = ["==", ["get", "walk"], false];
-const WALK = ["==", ["get", "walk"], true];
+// The trip route, as on Google's map (camera.js routeLook): white glass on a soft shadow,
+// slimmer when walked. Widths in px at zoom 10 and 16, ridden then walked.
+const RIDE_W = [4, 6];
+const WALK_W = [3, 4];
+const width = (k = 1, add = 0) => ["interpolate", ["linear"], ["zoom"],
+  10, ["case", ["get", "walk"], WALK_W[0] * k + add, RIDE_W[0] * k + add],
+  16, ["case", ["get", "walk"], WALK_W[1] * k + add, RIDE_W[1] * k + add]];
 function routeLayers(theme) {
-  const ink = ROUTE_INK[theme === "dark" ? "dark" : "light"];
+  const t = ROUTE_GLASS[theme === "dark" ? "dark" : "light"];
   const round = { "line-cap": "round", "line-join": "round" };
   return [
-    { id: "tt-route-glow", type: "line", source: ROUTE, layout: round,
-      paint: { "line-color": ink.glow, "line-width": width(10, 17), "line-opacity": theme === "dark" ? 0.24 : 0.26, "line-blur": 4 } },
-    { id: "tt-route-ride", type: "line", source: ROUTE, layout: round, filter: RIDE, paint: { "line-color": ink.line, "line-width": width(3, 5) } },
-    { id: "tt-route-core", type: "line", source: ROUTE, layout: round, filter: RIDE,
-      paint: { "line-color": ink.core, "line-width": width(1, 1.75), "line-opacity": theme === "dark" ? 0.8 : 0.3 } },
-    { id: "tt-route-walk", type: "line", source: ROUTE, layout: round, filter: WALK,
-      paint: { "line-color": ink.line, "line-width": width(2.7, 4.5), "line-dasharray": [0, 2.4] } },
+    { id: "tt-route-haze", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": t.shadow, "line-width": width(2.6), "line-opacity": t.haze, "line-blur": 4 } },
+    { id: "tt-route-shade", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": t.shadow, "line-width": width(1, 2), "line-opacity": t.shade, "line-blur": 1 } },
+    { id: "tt-route-glass", type: "line", source: ROUTE, layout: round,
+      paint: { "line-color": "#ffffff", "line-width": width(), "line-opacity": t.glass } },
   ];
 }
 function addRoute(map, theme) {

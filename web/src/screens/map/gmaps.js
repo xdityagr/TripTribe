@@ -19,8 +19,8 @@
 // Pins are lib.Marker as MapLibre has it ({ element, anchor }, setLngLat, addTo, remove), all
 // drawn by one OverlayView with the same anchors.
 import {
-  DRAW, anchorOf, centreFor, cometAt, cometIcons, drawnOf, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf,
-  partOf, pathLength, pathPixels, project, routeDraw, routeFlow, routeLook, spotOn, toGoogleZoom, unproject, visibleBounds,
+  DRAW, anchorOf, centreFor, drawnOf, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, partOf, pathLength,
+  project, routeDraw, routeLook, toGoogleZoom, unproject, visibleBounds,
 } from "./camera.js";
 import { googlePaletteFor, googleStyle } from "./style.js";
 
@@ -34,7 +34,7 @@ const ANCHORS = {
 const USER = { originalEvent: { type: "gesture" } }; // what a person did, as MapLibre marks it
 const GESTURES = ["pointerdown", "wheel", "touchstart", "dblclick"]; // heard on the map's box, first
 const reducedMotion = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-// The route moves (draws in, glides) only with frames to draw on and without reduced motion.
+// The route draws itself in only with frames to draw on and without reduced motion.
 const moves = () => !reducedMotion() && typeof globalThis.requestAnimationFrame === "function";
 
 // [lon, lat], { lng, lat } or { lon, lat } -> { lat, lon }
@@ -140,7 +140,6 @@ export function googleEngine(g) {
       this._legs = [];
       this._routeKey = "";
       this._routeWidth = "";
-      this._look = null;
       this._flow = null;
       this._tilt = 0;
       // With a Map ID Google draws its vector map, styled in Cloud Console; its colour scheme is
@@ -434,10 +433,9 @@ export function googleEngine(g) {
     getSource(id) {
       return id === ROUTE ? { setData: (data) => this.setRoute(data) } : undefined;
     }
-    // GeoJSON lines (trip.js routeLines), one per leg. Each leg is a soft glow, then a line with a
-    // bright core when it is ridden or fine dots when it is walked, and an unseen line that
-    // carries the gliding light. A new route draws itself in from the first stop; the same route
-    // again changes nothing.
+    // GeoJSON lines (trip.js routeLines), one per leg, each drawn as white glass (camera.js
+    // routeLook): a haze, a shade and the glass line, slimmer when walked. A new route draws
+    // itself in from the first stop; the same route again changes nothing.
     setRoute(data) {
       const legs = [];
       for (const f of data?.features || []) {
@@ -455,11 +453,13 @@ export function googleEngine(g) {
       this._routeWidth = "";
       this._drawn = !moves();
       for (const leg of legs) {
-        const roles = leg.walk ? ["glow", "walk", "comet"] : ["glow", "ride", "core", "comet"];
-        const lines = roles.map((role) => {
-          const drawn = role === "comet" || this._drawn;
-          const line = new g.Polyline({ map: this._gm, path: drawn ? leg.path : partOf(leg.path, 0), clickable: false, visible: drawn });
+        const lines = ["haze", "shade", "glass"].map((role) => {
+          const line = new g.Polyline({
+            map: this._gm, path: this._drawn ? leg.path : partOf(leg.path, 0), clickable: false, visible: this._drawn,
+          });
+          line.ttLeg = leg.walk ? "walk" : "ride";
           line.ttRole = role;
+          line.ttShown = this._drawn;
           this._route.push(line);
           return line;
         });
@@ -472,63 +472,43 @@ export function googleEngine(g) {
     _styleRoute(force = false) {
       if (!this._route.length) return;
       const look = routeLook(this.getZoom(), this._theme);
-      const key = `${look.ride.strokeColor}|${look.ride.strokeWeight}`;
+      const key = `${this._theme}|${look.ride.glass.strokeWeight}`;
       if (!force && key === this._routeWidth) return;
       this._routeWidth = key;
-      this._look = look;
-      for (const line of this._route) line.setOptions(look[line.ttRole]);
-      for (const leg of this._legs) for (const line of leg.lines) line.ttLit = false;
+      for (const line of this._route) line.setOptions(look[line.ttLeg][line.ttRole]);
     }
-    // The route's own clock while it is shown: drawing in (every frame, DRAW ms), then the walk
-    // dots drifting and the light gliding (about 30 frames a second), paused while the page is
-    // hidden. Never for reduced motion, nor without frames to draw on.
+    // A new route draws itself in over DRAW ms, every frame, then the clock stops: nothing on
+    // the route moves after that. Never for reduced motion, nor without frames to draw on.
     _flowRoute() {
-      if (!this._route.length || !moves()) {
+      if (!this._route.length || this._drawn) {
         if (this._flow) globalThis.cancelAnimationFrame?.(this._flow.raf);
         this._flow = null;
         return;
       }
       if (this._flow) return;
-      const flow = { raf: 0, t0: performance.now(), last: 0 };
+      const flow = { raf: 0, t0: performance.now() };
       const tick = (now) => {
         if (this._flow !== flow) return;
-        const ms = now - flow.t0;
-        if (!globalThis.document?.hidden && this._look && (!this._drawn || now - flow.last >= 33)) {
-          flow.last = now;
-          this._paintRoute(ms);
+        if (!globalThis.document?.hidden) this._drawRoute(now - flow.t0);
+        if (this._drawn) {
+          this._flow = null;
+          return;
         }
         flow.raf = requestAnimationFrame(tick);
       };
       this._flow = flow;
       flow.raf = requestAnimationFrame(tick);
     }
-    _paintRoute(ms) {
-      const lengths = this._legs.map((leg) => leg.length);
-      if (!this._drawn) {
-        const drawn = drawnOf(lengths, routeDraw(ms));
-        this._legs.forEach((leg, i) => {
-          const part = partOf(leg.path, drawn[i]);
-          for (const line of leg.lines) {
-            if (line.ttRole === "comet") continue;
-            line.setPath(part);
-            if (line.ttShown !== drawn[i] > 0) line.setOptions({ visible: (line.ttShown = drawn[i] > 0) });
-          }
-        });
-        this._drawn = ms >= DRAW;
-      }
-      const dots = routeFlow(this._look, ms).walk;
-      const at = cometAt(ms);
-      const spot = at === null ? null : spotOn(lengths, at);
+    _drawRoute(ms) {
+      const drawn = drawnOf(this._legs.map((leg) => leg.length), routeDraw(ms));
       this._legs.forEach((leg, i) => {
+        const part = partOf(leg.path, drawn[i]);
         for (const line of leg.lines) {
-          if (line.ttRole === "walk") line.setOptions(dots);
-          if (line.ttRole !== "comet") continue;
-          const lit = spot?.leg === i;
-          if (lit) line.setOptions({ icons: cometIcons(this._look, spot.at, pathPixels(leg.path, this.getZoom())) });
-          else if (line.ttLit) line.setOptions({ icons: [] });
-          line.ttLit = lit;
+          line.setPath(part);
+          if (line.ttShown !== drawn[i] > 0) line.setOptions({ visible: (line.ttShown = drawn[i] > 0) });
         }
       });
+      this._drawn = ms >= DRAW;
     }
     flowing() {
       return !!this._flow;

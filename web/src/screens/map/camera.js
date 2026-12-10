@@ -163,39 +163,25 @@ export function routeWidths(zoom) {
 
 const half = (v) => Math.round(v * 2) / 2;
 
-// The route's ink: mint glowing on the dark map, a deeper teal on the light one; the core is the
-// bright line down its middle.
-export const ROUTE_INK = {
-  light: { line: "#0c9c7b", glow: "#21c99c", core: "#eafff8" },
-  dark: { line: "#5ee6b0", glow: "#5ee6b0", core: "#f0fff9" },
+// The route is white glass, like the glass bars over the map: a translucent white line on a
+// soft shadow (a wide faint haze and a closer shade). On the light map the shadow spreads wider,
+// so the line floats rather than looking like a road; on the dark map it is deeper.
+export const ROUTE_GLASS = {
+  light: { glass: 0.94, shade: 0.2, haze: 0.1, shadow: "#121317", spread: 4, hazeK: 3.4 },
+  dark: { glass: 0.8, shade: 0.5, haze: 0.24, shadow: "#000000", spread: 2, hazeK: 2.6 },
 };
-const DOT = "M -1,0 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0"; // a circle, radius 1
 
-// google.maps.Polyline options for the route at a zoom, by role: a wide soft glow under every
-// leg; ridden legs a solid line with a bright core; walked legs fine dots of the same ink; and an
-// unseen line per leg that carries the gliding light (cometIcons).
+// google.maps.Polyline options for the route at a zoom: for ridden and walked legs (slimmer),
+// the haze, shade and glass lines, bottom to top.
 export function routeLook(zoom, theme) {
-  const ink = ROUTE_INK[theme === "dark" ? "dark" : "light"];
-  const w = half(routeWidths(zoom).line);
-  return {
-    glow: { strokeColor: ink.glow, strokeOpacity: theme === "dark" ? 0.24 : 0.26, strokeWeight: half(w * 3.4), zIndex: 1, icons: [] },
-    ride: { strokeColor: ink.line, strokeOpacity: 1, strokeWeight: w, zIndex: 2, icons: [] },
-    core: { strokeColor: ink.core, strokeOpacity: theme === "dark" ? 0.8 : 0.3, strokeWeight: Math.max(1, half(w * 0.35)), zIndex: 3, icons: [] },
-    walk: {
-      strokeColor: ink.line, strokeOpacity: 0, strokeWeight: w, zIndex: 2,
-      icons: [{ icon: { path: DOT, fillColor: ink.line, fillOpacity: 1, strokeOpacity: 0, scale: w * 0.45 }, offset: "0", repeat: `${Math.round(w * 2.2)}px` }],
-    },
-    comet: { strokeColor: ink.core, strokeOpacity: 0, strokeWeight: w, zIndex: 4, icons: [] },
-  };
-}
-
-// The walk dots drift along the way you'll go at FLOW px a second, wrapping at their repeat.
-const FLOW = 18; // px a second: calm
-export function routeFlow(look, ms) {
-  const dots = look.walk.icons[0];
-  const repeat = parseFloat(dots.repeat) || 1;
-  const moved = (Math.max(0, ms) / 1000) * FLOW;
-  return { walk: { icons: [{ ...dots, offset: `${((moved % repeat) || 0.01).toFixed(2)}px` }] } };
+  const t = ROUTE_GLASS[theme === "dark" ? "dark" : "light"];
+  const part = (w) => ({
+    haze: { strokeColor: t.shadow, strokeOpacity: t.haze, strokeWeight: half(w * t.hazeK), zIndex: 1, icons: [] },
+    shade: { strokeColor: t.shadow, strokeOpacity: t.shade, strokeWeight: w + t.spread, zIndex: 2, icons: [] },
+    glass: { strokeColor: "#ffffff", strokeOpacity: t.glass, strokeWeight: w, zIndex: 3, icons: [] },
+  });
+  const w = half(routeWidths(zoom).line + 1);
+  return { ride: part(w), walk: part(half(w * 0.7)) };
 }
 
 // A new route draws itself in from the first stop over DRAW ms, fast then gentle (ease-out cubic):
@@ -204,29 +190,6 @@ export const DRAW = 1100;
 export function routeDraw(ms) {
   const t = Math.min(1, Math.max(0, ms / DRAW));
   return t >= 1 ? 1 : 1 - (1 - t) ** 3;
-}
-
-// Then a light glides from the first stop to the last in GLIDE ms (ease-in-out) and rests for
-// REST ms: where it is along the whole route at `ms`, or null while drawing or resting.
-const GLIDE = 3700;
-const REST = 1500;
-export function cometAt(ms) {
-  if (ms < DRAW) return null;
-  const t = (ms - DRAW) % (GLIDE + REST);
-  if (t > GLIDE) return null;
-  const k = t / GLIDE;
-  return k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-}
-
-// Which leg a point `p` of the way along the whole route is on, and how far along that leg.
-export function spotOn(lengths, p) {
-  const total = lengths.reduce((a, b) => a + b, 0) || 1;
-  let left = Math.min(1, Math.max(0, p)) * total;
-  for (let leg = 0; leg < lengths.length; leg += 1) {
-    if (left <= lengths[leg] || leg === lengths.length - 1) return { leg, at: lengths[leg] ? Math.min(1, left / lengths[leg]) : 1 };
-    left -= lengths[leg];
-  }
-  return { leg: 0, at: 0 };
 }
 
 // How much of each leg is drawn when `f` of the whole route is.
@@ -263,27 +226,6 @@ export function partOf(path, f) {
   return out.length < 2 ? [path[0], path[0]] : out;
 }
 
-// How many pixels long a path is at a zoom (MapLibre's: 512 px tiles), as Mercator draws it.
-export const pathPixels = (path, zoom) =>
-  path.slice(1).reduce((sum, p, i) => sum + flatLength(path[i], p) / Math.cos((((path[i].lat + p.lat) / 2) * Math.PI) / 180), 0) * ((512 * 2 ** zoom) / 360);
-
-// The gliding light at `at` (0..1) along a leg `px` pixels long: a white bead in a soft glow,
-// with TAIL fading dots TAIL_GAP px apart behind it (as many as fit on this leg).
-const TAIL = 4;
-const TAIL_GAP = 5;
-export function cometIcons(look, at, px = 0) {
-  const w = look.ride.strokeWeight;
-  const dot = (fill, opacity, scale, f) => ({
-    icon: { path: DOT, fillColor: fill, fillOpacity: opacity, strokeOpacity: 0, scale }, offset: `${+(f * 100).toFixed(2)}%`,
-  });
-  const tail = [];
-  for (let i = 1; i <= TAIL && px > 0; i += 1) {
-    const f = at - (i * TAIL_GAP) / px;
-    if (f <= 0) break;
-    tail.push(dot(look.core.strokeColor, 0.75 - i * 0.15, w * (0.8 - i * 0.12), f));
-  }
-  return [dot(look.glow.strokeColor, 0.4, w * 2.3, at), ...tail, dot("#ffffff", 1, w * 0.9, at)];
-}
 
 // How far up (px) Google's logo and credits move to clear a sheet `bottom` px tall, on a map
 // `height` px tall whose top `top` px are under the search bar and chips: above the sheet, but
