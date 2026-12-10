@@ -8,6 +8,7 @@ import { Sheet } from "../../kit/Sheet";
 import { TTIcon } from "../../kit/icons";
 import { Faces } from "../../app/common.jsx";
 import { useApp } from "../../app/context.js";
+import { cityPhoto } from "../../app/photos.js";
 import { addDays, dayLabel } from "../../app/format.js";
 import { stagger } from "../../kit/motion.js";
 
@@ -183,7 +184,7 @@ export function TripSkeleton({ city, tab }) {
           </div>
         </div>
       ) : (
-        <TripMelt src={src || "/udaipur.webp"} variant="full">
+        <TripMelt src={src || cityPhoto().src} variant="full">
           <div className="tt-trip-head">
             <div className="tt-trip-bar"><i className="tt-trip-sk tt-trip-sk-round is-photo" /></div>
             <div className="tt-trip-title">

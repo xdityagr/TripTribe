@@ -147,7 +147,7 @@ export function KitPage() {
       </Section>
 
       <Section name="melt" title="Photo melt">
-        <PhotoMelt src="/lake.webp" height={520} className="tt-kit-bleed">
+        <PhotoMelt src="/photos/udaipur.webp" height={520} className="tt-kit-bleed">
           <div className="tt-kit-melt-text">
             <p className="tt-kicker">Kit</p>
             <p className="tt-serif tt-kit-display">Photo melt</p>

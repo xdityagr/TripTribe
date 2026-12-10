@@ -24,8 +24,6 @@ PORT = int(os.environ.get("TT_PORT", "8766"))
 BASE = f"http://127.0.0.1:{PORT}"
 PHONE = {"width": 390, "height": 844}
 DESKTOP = {"width": 1280, "height": 900}
-SKIP_IN_ALL = {"baseline", "legacy_unchanged"}
-LEGACY_ROUTES = ["home", "trips", "community"]
 
 
 class CheckFailed(AssertionError):
@@ -99,44 +97,6 @@ def create_trip(page):
     page.reload()  # the app loads its trip list once; reload so it sees the new trip
     page.wait_for_load_state("networkidle")
     return trip
-
-
-def legacy_shots(browser, prefix):
-    out = []
-    for vp in (PHONE, DESKTOP):
-        for route in LEGACY_ROUTES:
-            page = open_page(browser, vp)
-            goto(page, route)
-            page.wait_for_timeout(600)
-            path = SHOTS / f"{prefix}-{route}-{vp['width']}.png"
-            page.screenshot(path=str(path), full_page=True)
-            out.append(path)
-            page.context.close()
-    return out
-
-
-# ---- checks -------------------------------------------------------------
-
-def check_baseline(browser, ctx):
-    paths = legacy_shots(browser, "baseline")
-    expect(all(p.exists() for p in paths), "baseline screenshots missing")
-
-
-def check_legacy_unchanged(browser, ctx):
-    paths = legacy_shots(browser, "now")
-    bad = []
-    for p in paths:
-        base = SHOTS / p.name.replace("now-", "baseline-", 1)
-        expect(base.exists(), f"no baseline for {p.name}; run the baseline check first")
-        a, b = Image.open(base).convert("RGB"), Image.open(p).convert("RGB")
-        if a.size != b.size:
-            bad.append(f"{p.name}: size {a.size} -> {b.size}")
-            continue
-        box = ImageChops.difference(a, b).getbbox()
-        if box:
-            ImageChops.difference(a, b).save(SHOTS / p.name.replace("now-", "diff-", 1))
-            bad.append(f"{p.name}: differs in {box}")
-    expect(not bad, "; ".join(bad))
 
 
 def check_kit(browser, ctx):
@@ -248,8 +208,11 @@ def check_nav_overlap(browser, ctx):
             """() => {
                 const els = [...document.querySelectorAll('.tt-screen:not([inert]) :is(a, button, input, textarea, [tabindex="0"])')]
                   .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0
-                                 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[role=dialog], .tt-map-sheet'); });
-                const last = els[els.length - 1];
+                                 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[role=dialog], .tt-map-sheet')
+                                 // a chip scrolled sideways out of its rail is off screen, not under the bar
+                                 && r.left + r.width / 2 >= 0 && r.left + r.width / 2 <= innerWidth; });
+                // the control lowest on the page is the one the navbar could cover
+                const last = els.reduce((a, e) => (!a || e.getBoundingClientRect().bottom >= a.getBoundingClientRect().bottom ? e : a), null);
                 if (!last) return 'no control on screen';
                 const r = last.getBoundingClientRect();
                 if (r.bottom > innerHeight + 1) return '';  // still below the fold: not a fixed overlap
@@ -402,8 +365,6 @@ CHECKS = {name[6:]: fn for name, fn in globals().items() if name.startswith("che
 
 def main(argv):
     names = list(CHECKS) if argv == ["all"] else argv
-    if argv == ["all"]:
-        names = [n for n in names if n not in SKIP_IN_ALL]
     unknown = [n for n in names if n not in CHECKS]
     if not names or unknown:
         print("Unknown check(s): %s\nAvailable: %s" % (", ".join(unknown) or "(none given)", ", ".join(CHECKS)))

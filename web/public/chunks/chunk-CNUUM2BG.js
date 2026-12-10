@@ -1,0 +1,1 @@
+async function i(r,e){let a=await fetch("/api/"+r,e?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)}:{}),t=null;try{t=await a.json()}catch{}if(!a.ok){let n=Error(typeof t?.detail=="string"?t.detail:"Something went wrong. Please try again.");throw n.status=a.status,n}return t}export{i as a};

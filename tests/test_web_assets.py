@@ -29,17 +29,17 @@ class WebAssetTests(unittest.TestCase):
         r = self.client.get("/fonts/instrument-serif-latin-400-italic.woff2")
         self.assertEqual(r.status_code, 200)
 
-    def test_index_links_layered_legacy_css_then_new_css(self):
+    def test_index_links_only_the_new_stylesheet(self):
         html = self.client.get("/").text
-        self.assertIn('href="/legacy.css"', html)
         self.assertIn('href="/tt.css"', html)
-        self.assertLess(html.index('href="/legacy.css"'), html.index('href="/tt.css"'))
-        self.assertNotIn('href="/style.css"', html)
+        for old in ("legacy.css", "style.css", "travel.css", "discover.css"):
+            self.assertNotIn(old, html)
+            self.assertEqual(self.client.get("/" + old).status_code, 404, old)
 
-    def test_legacy_css_wraps_old_styles_in_a_layer(self):
-        css = self.client.get("/legacy.css").text
-        for name in ("style.css", "travel.css", "discover.css"):
-            self.assertIn(f'@import url("/{name}") layer(legacy);', css)
+    def test_city_photos_are_served_with_credits(self):
+        for path in ("/photos/udaipur.webp", "/photos/udaipur-800.webp", "/photos/CREDITS.md"):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+        self.assertEqual(self.client.get("/photos/udaipur.webp").headers["content-type"], "image/webp")
 
     def test_manifest_makes_the_app_installable(self):
         r = self.client.get("/manifest.webmanifest")
