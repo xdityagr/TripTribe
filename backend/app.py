@@ -407,6 +407,8 @@ app.include_router(accounts.router)
 app.include_router(media.router)
 app.include_router(social.router)
 app.include_router(feed.router)
+from . import geo  # map search and what's around
+app.include_router(geo.router)
 # On Vercel the CDN serves web/public, which is not in the function bundle.
 if (ROOT/"web/public").is_dir():
     app.mount("/",StaticFiles(directory=ROOT/"web/public",html=True),name="web")

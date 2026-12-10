@@ -297,6 +297,49 @@ def copy(source, target):
             print(f"{table}: {len(rows)}")
 
 
+# ---- Map lookup cache (backend/geo.py) ------------------------------------------------------
+# Answers from the free map services (Photon search, Overpass "what's around"), shared by every
+# server instance so a question goes upstream at most once a day (search) or a week (nearby).
+# The table is created on first use rather than by migrate(), so it needs no schema version, and
+# it is disposable: copy() and wipe() leave it alone.
+_GEO_TABLE = "CREATE TABLE IF NOT EXISTS geo_cache(key TEXT PRIMARY KEY, body TEXT, expires BIGINT)"
+_GEO_INDEX = "CREATE INDEX IF NOT EXISTS geo_cache_expires ON geo_cache(expires)"
+_geo_ready = set()
+
+
+def _geo_connect():
+    """A transaction on the current database, with the cache table made the first time."""
+    target = _store.target
+    if target not in _geo_ready:
+        try:
+            with _store.connect() as c:
+                c.execute(_GEO_TABLE)
+                c.execute(_GEO_INDEX)
+        except Exception:
+            # Another instance created it at the same moment; it is there now, or this raises.
+            with _store.connect() as c:
+                c.execute("select 1 from geo_cache limit 1")
+        _geo_ready.add(target)
+    return _store.connect()
+
+
+def geo_get(key, now=None):
+    """The cached answer for key, or None when there is none or it has expired."""
+    now = int(time.time()) if now is None else now
+    with _geo_connect() as c:
+        row = c.execute("select body from geo_cache where key=? and expires>?", (key, now)).fetchone()
+    return json.loads(row["body"]) if row else None
+
+
+def geo_put(key, value, ttl, now=None):
+    """Keep value under key for ttl seconds, clearing answers that have expired."""
+    now = int(time.time()) if now is None else now
+    with _geo_connect() as c:
+        c.execute("delete from geo_cache where expires<=?", (now,))
+        c.execute("insert into geo_cache(key, body, expires) values(?,?,?) on conflict(key) do update "
+                  "set body=excluded.body, expires=excluded.expires", (key, json.dumps(value), now + int(ttl)))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) != 4 or sys.argv[1] != "copy":
