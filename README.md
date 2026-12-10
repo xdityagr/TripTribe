@@ -22,17 +22,21 @@ The app is being redesigned screen by screen; the plan is in docs/superpowers/sp
 
 ## Try a complete trip
 
-On Explore, choose a city from the photo strip. Open **Area map** on mobile or use **Area preview** beside the featured destination on desktop. Select a neighbourhood to inspect its places, compare two areas, then choose **Start my trip here** to carry the first listed landmark into the planner. The illustrated guide works offline after loading. **Street map** opens an online OpenStreetMap view centred on the landmark.
+1. **First open.** The welcome offers Google, an email link, or **Look around first** as a guest. Onboarding asks your name, a username (with an account), your home city and a travel style.
+2. **Home.** The photo header follows where you are (the round locate button), or any city you pick by tapping the city name; otherwise your next trip, your home city, or the season's pick. Type "Plan 2 days in Jaipur" in the ask box, or start from a chip, a mood or a weekend idea.
+3. **Plan a trip** (the + in the navbar): where, when, who, the vibe and a daily budget, then the plan.
+4. **The trip.** Plan shows the days and stops and what to book. Today says what's next, how to get there and lets you change the day (running late, rain, a lighter day) with a before and after. Money splits bills and settles up. People has the invite link and seats. Journal keeps notes, photos and a shareable story.
+5. **Map.** Search anything in India, turn on one layer (sights, food, cafés, stays, nature, shopping, transport, essentials), see Tribe picks, or show a trip's day as numbered stops joined by the route. A place card has Directions (Google Maps), Share, Save and, for places in our guide, Add to trip.
+6. **Tribe and people.** City feeds and your tribe's posts, stories, likes and comments. Find people by username or QR code and build your tribe; add them to trips.
+7. **Profile.** Your traveller passport, travel style, saved places and settings.
 
-1. Open **Plan a trip** for the guided planner, or browse a destination and choose **Plan this trip**. Pick the start date on the calendar, set the trip length, add companions, and choose interests, pace and transport. **Fine-tune your itinerary** includes the starting point and daily travel window. Draft choices survive a refresh in the same tab. The heart on a destination card saves it in this browser.
-2. Open the itinerary, inspect the route diagram, pin a stop and vote. Try a new stop from Discover. Move a stop earlier, remove it or compare mode estimates.
-3. In Today, mark a visit, simulate rain or a delay, preview the revised day and apply or undo. Check the forecast, ask the assistant or find a visit that fits a free window including the return journey.
-4. Use People to copy an editor invite into a second browser profile. Give group members preferences and balance a day using interests and votes. Use Community to propose a shared day, buddy outing, carpool, discovery or story. Hosts can accept or decline requests.
-5. Record an expense for selected participants. The ledger preserves exact paise and calculates settlements. Save a note or photo in Journal, create a shareable snapshot, and save pace preferences for the next trip. The itinerary downloads as an offline text file.
+Collaboration needs two identities: use a second browser profile (or a second account) to join a trip or a tribe.
 
 ## Data, integrations and operating scope
 
 The 42 starter places have indicative hours, durations, fees and descriptions. The five transport estimates use coordinates, mode-specific speeds and cost assumptions. The schematic connects actual catalogue coordinates. Directions open in Google Maps. Opening-day exceptions, current venue prices, road conditions, live traffic, transit timetables and verified accessibility need provider or editorial data. Promotional destination artwork is AI-generated.
+
+The Map draws OpenFreeMap vector tiles (OpenStreetMap data, no key) with MapLibre GL, which loads only when the Map opens. Search and "what's around" go through this server to komoot's free Photon service (no key, a generic User-Agent, nothing about the person): answers are cached for everyone, a day for search and a week for places around (an hour when empty), each person is throttled, and all visitors together send Photon at most 1,500 questions an hour. Map data © OpenStreetMap contributors.
 
 Weather uses the public Open-Meteo endpoint when reachable. Check commercial licensing before a public launch. Optional local AI uses Ollama on 127.0.0.1:11434. Set TRIPTRIBE_OLLAMA_MODEL to an installed model name before starting the server. Commands fall back to local intent rules when the model is unavailable. Both paths generate previews through the same planner. Speech input and audio narration depend on browser support.
 
@@ -40,7 +44,7 @@ This instance uses browser-bound profiles, private photo storage inside SQLite, 
 
 Public posts are scoped to this instance. Reporting a post needs an account and hides it for the person who reported it straight away; once three accounts report it, it is hidden for everyone and held for review. Run python -m backend.moderate list, then python -m backend.moderate approve POST_ID or python -m backend.moderate remove POST_ID after review. For public operation the social and ride features need verified identities, staffed moderation and escalation, transport-specific review and production account recovery.
 
-Trip data lives in data/trips.sqlite3. Override the directory with TRIPTRIBE_DATA. Keep the database private. The local MVP supports single-destination trips across six cities. Multi-city connections within one itinerary, live booking/payment processing, continuous GPS, native mobile clients and background push are future work.
+Trip data lives in data/trips.sqlite3. Override the directory with TRIPTRIBE_DATA. Keep the database private. Trips are planned for the six guide cities (Delhi, Jaipur, Kochi, Mysuru, Panaji, Udaipur); Home, the Map and profiles know more cities than that. Multi-city connections within one itinerary, live booking/payment processing, continuous GPS, native mobile clients and background push are future work.
 
 ## Accounts and deploying
 
