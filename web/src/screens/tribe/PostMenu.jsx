@@ -12,6 +12,7 @@ export function PostMenu({ post: open, onClose, onAct }) {
   const last = useRef(open);
   if (open) last.current = open;
   const post = open || last.current;
+  const who = post?.author?.name || post?.host || "them";
   const [confirm, setConfirm] = useState(null); // "block" | "delete"
   const [busy, setBusy] = useState(false);
   const reduce = useReducedMotion();
@@ -30,15 +31,15 @@ export function PostMenu({ post: open, onClose, onAct }) {
   const items = !post
     ? []
     : post.mine
-      ? [{ op: "delete", icon: "trash", label: "Delete post", sub: "It goes for everyone, with any requests to join.", danger: true }]
+      ? [{ op: "delete", icon: "trash", label: "Delete post", sub: "It goes for everyone, with its likes and comments.", danger: true }]
       : [
           { op: "report", icon: "flag", label: "Report post", sub: "A reviewer takes a look. It's hidden until then." },
-          { op: "block", icon: "block", label: `Block ${post.host}`, sub: "You won't see each other's posts.", danger: true },
+          { op: "block", icon: "block", label: `Block ${who}`, sub: "You won't see each other's posts.", danger: true },
         ];
   const slide = reduce ? {} : { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: springs.sheet };
 
   return (
-    <Sheet open={!!open} onClose={onClose} title={post?.title}>
+    <Sheet open={!!open} onClose={onClose} title={post?.title || (post?.mine ? "Your post" : `${who}'s post`)}>
       <AnimatePresence mode="wait" initial={false}>
         {!confirm ? (
           <m.div key="list" className="tt-tribe-menu" {...slide}>
@@ -57,11 +58,11 @@ export function PostMenu({ post: open, onClose, onAct }) {
           </m.div>
         ) : (
           <m.div key="confirm" className="tt-tribe-confirm" {...slide}>
-            <h3>{confirm === "delete" ? "Delete this post?" : `Block ${post.host}?`}</h3>
+            <h3>{confirm === "delete" ? "Delete this post?" : `Block ${who}?`}</h3>
             <p>
               {confirm === "delete"
                 ? "It disappears from the Tribe, and anyone who asked to join won't see it any more."
-                : `Neither of you will see the other's posts or requests. ${post.host} isn't told.`}
+                : `Neither of you will see the other's posts or requests. ${who} isn't told.`}
             </p>
             <div className="tt-tribe-confirm-row">
               <Pressable className="tt-tribe-confirm-no" onClick={() => setConfirm(null)} disabled={busy}>

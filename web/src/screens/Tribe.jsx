@@ -1,89 +1,205 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useApp } from "../app/context.js";
 import { api } from "../app/api.js";
 import { todayIso } from "../app/format.js";
 import { cityPhoto } from "../app/photos.js";
-import { Monogram } from "../app/common.jsx";
 import { Pressable } from "../kit/Pressable";
+import { Segmented } from "../kit/Segmented";
+import { TTIcon } from "../kit/icons";
 import { springs, stagger } from "../kit/motion.js";
-import { defaultCity, sections } from "./tribe/feed.js";
-import { PostCard } from "./tribe/Cards";
+import { defaultCity } from "./tribe/feed.js";
 import { Composer } from "./tribe/Composer";
 import { PostMenu } from "./tribe/PostMenu";
 import { Glyph } from "./tribe/Glyph";
+import { PostItem, PostSkeleton } from "./feed/PostItem";
+import { StoriesRow, YourStorySheet } from "./feed/Stories";
+import { usePostActions } from "./feed/actions.js";
+import { EMPTY_FEED, feedPath, feedReducer, readPage, readPost, visiblePosts } from "./feed/posts.js";
+import { cachedFeed, dropCached, feedKey, forgetFeeds, saveFeed } from "./feed/store.js";
+import { markSeen, storyBubbles } from "./feed/stories.js";
 
 const LAST = "tt.tribe.city";
-const readLast = () => {
+const SCOPE = "tt.tribe.scope";
+const SHARE = "tt.tribe.share";
+const SEEN = "tt.stories.seen";
+const SCOPES = [
+  { value: "city", label: "City" },
+  { value: "tribe", label: "Your tribe" },
+];
+
+const session = {
+  get(k) {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      sessionStorage.setItem(k, v);
+    } catch {}
+  },
+  take(k) {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(k));
+      sessionStorage.removeItem(k);
+      return v;
+    } catch {
+      return null;
+    }
+  },
+};
+const readSeen = () => {
   try {
-    return sessionStorage.getItem(LAST);
+    return JSON.parse(localStorage.getItem(SEEN)) || [];
   } catch {
-    return null;
+    return [];
   }
 };
 
-// Tribe: travellers in one city. Join a day, hidden gems and stories, buddies and rides.
+// One page of a feed. Until /api/feed exists, a city's first page comes from the older
+// community list, so the screen never goes blank.
+async function fetchPage({ scope, city, cursor }) {
+  try {
+    return readPage(await api(feedPath({ scope, city, cursor })));
+  } catch (e) {
+    if ((e.status === 404 || e.status === 405) && scope === "city" && !cursor)
+      return readPage(await api("community/" + encodeURIComponent(city)));
+    throw e;
+  }
+}
+
+// Tribe: the social feed. Stories at the top, then your city's travellers or your tribe:
+// photos, shared trips, days out, hidden gems, buddies and rides, newest first.
 export default function Tribe() {
-  const { data, notify } = useApp();
+  const { data, go, notify } = useApp();
   const reduce = useReducedMotion();
   const cities = Object.keys(data.cities);
   const today = todayIso();
-  const [city, setCity] = useState(() => defaultCity(cities, { last: readLast(), home: data.home, trips: data.trips, today }));
-  const [posts, setPosts] = useState(null);
-  const [failed, setFailed] = useState(null);
-  const [composing, setComposing] = useState(false);
+  const signedIn = !!data.account;
+  const [city, setCity] = useState(() => defaultCity(cities, { last: session.get(LAST), home: data.home, trips: data.trips, today }));
+  const [scope, setScope] = useState(() => (session.get(SCOPE) === "tribe" ? "tribe" : "city"));
+  const key = feedKey(scope, city);
+  const [feed, dispatch] = useReducer(feedReducer, null, () => cachedFeed(key) || { ...EMPTY_FEED, key, loading: true });
+  const [composing, setComposing] = useState(null);
   const [menu, setMenu] = useState(null);
-  const ask = useRef(0);
+  const [mine, setMine] = useState(false);
+  const [stories, setStories] = useState(null);
+  const [storyTick, setStoryTick] = useState(0);
+  const [seen, setSeen] = useState(readSeen);
+  const sentinel = useRef(null);
+  const now = Date.now();
 
-  const load = useCallback(() => {
-    const n = ++ask.current;
-    setFailed(null);
-    return api("community/" + encodeURIComponent(city))
-      .then((list) => n === ask.current && setPosts(list))
-      .catch((e) => n === ask.current && setFailed(e.message));
-  }, [city]);
+  const update = useCallback((id, patch) => dispatch({ type: "patch", id, patch }), []);
+  const actions = usePostActions(update);
 
+  const load = useCallback(
+    async (cursor = null) => {
+      dispatch({ type: "loading", key });
+      try {
+        const page = await fetchPage({ scope, city, cursor });
+        dispatch({ type: "page", key, ...page, replace: !cursor });
+      } catch (e) {
+        dispatch({ type: "fail", key, error: e.message });
+      }
+    },
+    [key],
+  );
+
+  // A different feed: the copy kept from a minute ago if there is one, else its first page.
   useEffect(() => {
-    setPosts(null);
-    load();
-  }, [load]);
+    const hit = cachedFeed(key);
+    dispatch(hit ? { type: "reset", key, state: hit } : { type: "reset", key });
+    if (!hit && !(scope === "tribe" && !signedIn)) load();
+  }, [key]);
+  useEffect(() => {
+    if (feed.loaded && feed.key === key) saveFeed(key, feed);
+  }, [feed]);
 
-  const pick = (c) => {
-    setCity(c);
+  // "Share to Tribe" from a trip opens the composer with the trip attached.
+  useEffect(() => {
+    const share = session.take(SHARE);
+    if (share?.trip) setComposing({ kind: "trip", trip: share.trip });
+  }, []);
+
+  // Stories from your tribe and this city.
+  useEffect(() => {
+    let alive = true;
+    const get = (q) =>
+      api("stories?" + q)
+        .then((r) => (Array.isArray(r) ? r : r?.stories || []))
+        .catch(() => []);
+    Promise.all([signedIn ? get("scope=tribe") : [], get("scope=city&city=" + encodeURIComponent(city))]).then(
+      (lists) => alive && setStories(lists),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [city, signedIn, storyTick]);
+  const bubbles = stories ? storyBubbles(stories, seen) : null;
+  const openStory = (s) => {
+    const next = markSeen(seen, s.key);
+    setSeen(next);
     try {
-      sessionStorage.setItem(LAST, c);
+      localStorage.setItem(SEEN, JSON.stringify(next));
     } catch {}
+    go("story/" + encodeURIComponent(s.key));
+  };
+
+  // The next page when the end of the list comes near.
+  const canMore = feed.loaded && !feed.done && !!feed.cursor && !feed.loading && !feed.error;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !canMore) return;
+    const io = new IntersectionObserver((entries) => entries[0].isIntersecting && load(feed.cursor), { rootMargin: "900px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canMore, feed.cursor, load]);
+
+  const pickCity = (c) => {
+    setCity(c);
+    session.set(LAST, c);
+  };
+  const pickScope = (s) => {
+    setScope(s);
+    session.set(SCOPE, s);
   };
 
   // Ask to join: the button changes straight away, and changes back if the server says no.
   const join = async (post) => {
-    setPosts((ps) => ps.map((p) => (p.id === post.id ? { ...p, status: "Requested" } : p)));
+    update(post.id, { status: "Requested" });
     try {
       await api("community/" + post.id, { op: "request" });
-      notify(`Asked ${post.host} about ${post.title}`);
+      notify(`Asked ${post.author.name} about ${post.title}`);
     } catch (e) {
+      update(post.id, { status: post.status || null });
       notify(e.message);
-      load();
     }
   };
 
   const decide = async (post, who, op) => {
     try {
       await api("community/" + post.id, { op, key: who.key });
+      const status = op === "Accept" ? "Accepted" : "Declined";
+      update(post.id, (p) => ({ applicants: (p.applicants || []).map((a) => (a.key === who.key ? { ...a, status } : a)) }));
       notify(op === "Accept" ? `${who.name} is in` : `Declined ${who.name}`);
     } catch (e) {
       notify(e.message);
     }
-    load();
   };
 
+  // ⋯: delete yours; report or block someone else's. Either way it leaves your feed.
   const act = async (post, op) => {
     try {
       await api("community/" + post.id, { op });
-      notify(
-        op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${post.host}` : "Reported. Thanks for looking out for people.",
-      );
-      load();
+      notify(op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${post.author.name}` : "Reported. Thanks for looking out for people.");
+      const gone = op === "block" ? feed.posts.filter((p) => sameAuthor(p, post)) : [post];
+      gone.forEach((p) => {
+        dispatch({ type: "remove", id: p.id });
+        dropCached(p.id);
+      });
       return true;
     } catch (e) {
       notify(e.message);
@@ -91,106 +207,215 @@ export default function Tribe() {
     }
   };
 
-  const posted = (d) => {
-    setComposing(false);
-    notify(d.kind === "Safety report" ? "Sent for review. Only you see it until then." : `Posted to the ${d.city} Tribe`);
+  const posted = (d, reply) => {
+    setComposing(null);
+    forgetFeeds();
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (d.kind === "Safety report") notify("Sent for review. Only you see it until then.");
+    else if (d.visibility === "tribe")
+      notify("Shared with your tribe", scope === "tribe" ? undefined : { label: "See it", onPress: () => pickScope("tribe") });
+    else if (scope === "city" && d.city !== city)
+      notify(`Posted to the ${d.city} Tribe`, { label: "See it", onPress: () => pickCity(d.city) });
+    else notify(d.kind === "trip" ? "Your trip is on the Tribe" : `Posted to the ${d.city} Tribe`);
+    if (reply && reply.id && reply.kind && (scope === "city" ? reply.city === city : true)) dispatch({ type: "prepend", post: readPost(reply) });
     load();
   };
 
-  const groups = posts ? sections(posts, today) : [];
-  const handlers = { onJoin: join, onMenu: setMenu, onDecide: decide };
+  const on = { ...actions, menu: setMenu, join, decide };
+  const posts = visiblePosts(feed.posts, today);
+  const guestTribe = scope === "tribe" && !signedIn;
+  const unread = Math.max(0, data.unread || 0);
 
   return (
     <section className="tt-tribe">
       <header className="tt-tribe-head">
         <h1>
-          <span>Tribe in</span>{" "}
           <AnimatePresence mode="popLayout" initial={false}>
-            <m.b key={city} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -12 }} transition={springs.sheet}>
-              {city}
-            </m.b>
+            <m.span key={scope === "tribe" ? "tribe" : city} className="tt-tribe-title" initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -12 }} transition={springs.sheet}>
+              {scope === "tribe" ? (
+                <>
+                  <span>Your</span> <b>tribe</b>
+                </>
+              ) : (
+                <>
+                  <span>Tribe in</span> <b>{city}</b>
+                </>
+              )}
+            </m.span>
           </AnimatePresence>
         </h1>
-        <Pressable className="tt-tribe-new" aria-label="New post" onClick={() => setComposing(true)}>
-          <Glyph name="pen" size={21} />
-        </Pressable>
+        <div className="tt-tribe-tools">
+          <Pressable className="tt-tribe-tool" aria-label="Find people" onClick={() => go("people")}>
+            <TTIcon name="search2" size={21} />
+          </Pressable>
+          <Pressable className="tt-tribe-tool" aria-label={unread ? `Activity, ${unread} new` : "Activity"} onClick={() => go("activity")}>
+            <TTIcon name="bell" size={22} />
+            <AnimatePresence>
+              {unread > 0 && (
+                <m.i className="tt-tribe-dot" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                  transition={{ type: "spring", stiffness: 600, damping: 20 }} />
+              )}
+            </AnimatePresence>
+          </Pressable>
+          <Pressable className="tt-tribe-new" aria-label="New post" onClick={() => setComposing({})}>
+            <Glyph name="pen" size={21} />
+          </Pressable>
+        </div>
       </header>
 
-      <div className="tt-tribe-cities" role="group" aria-label="City">
-        {cities.map((c) => (
-          <Pressable key={c} className={"tt-tribe-city" + (c === city ? " is-on" : "")} aria-pressed={c === city} onClick={() => pick(c)}>
-            <span className="tt-tribe-city-ph" style={{ backgroundImage: `url(${cityPhoto(c).src})` }} />
-            {c}
-          </Pressable>
-        ))}
+      <StoriesRow bubbles={bubbles} city={city} onYours={() => setMine(true)} onOpen={openStory} />
+
+      <div className="tt-tribe-scope">
+        <Segmented label="Whose posts" variant="light" options={SCOPES} value={scope} onChange={pickScope} />
       </div>
 
-      <Pressable className="tt-tribe-prompt" onClick={() => setComposing(true)}>
-        <Monogram name={data.name || "You"} size={42} you />
-        <span>
-          <b>Share something</b>
-          <small>A day out, a hidden gem or a spare seat</small>
-        </span>
-        <span className="tt-tribe-prompt-pen" aria-hidden="true">
-          <Glyph name="pen" size={18} />
-        </span>
-      </Pressable>
-
-      {failed ? (
-        <div className="tt-tribe-fail" role="alert">
-          <b>The Tribe didn't load</b>
-          <span>{failed}</span>
-          <Pressable className="tt-tribe-join" onClick={load}>Try again</Pressable>
-        </div>
-      ) : !posts ? (
-        <div className="tt-tribe-loading" aria-label="Loading posts" role="status">
-          <i />
-          <i />
-        </div>
-      ) : groups.length === 0 ? (
-        <Empty city={city} onCompose={() => setComposing(true)} />
-      ) : (
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div key={city} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.18 }}>
-            {groups.map((g, gi) => (
-              <section key={g.key} className={"tt-tribe-sec is-" + g.key} aria-label={g.title}>
-                <div className="tt-tribe-sec-head">
-                  <h2>{g.title}</h2>
-                  <span>{g.sub}</span>
-                </div>
-                <div className="tt-tribe-list">
-                  {g.posts.map((p, i) => (
-                    <m.div key={p.id} layout={reduce ? false : "position"}
-                      initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...springs.sheet, delay: stagger(Math.min(gi + i, 6)) }}>
-                      <PostCard post={p} {...handlers} />
-                    </m.div>
-                  ))}
-                </div>
-              </section>
-            ))}
+      <AnimatePresence initial={false}>
+        {scope === "city" && (
+          <m.div key="cities" className="tt-tribe-cities-wrap" initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }} exit={reduce ? undefined : { height: 0, opacity: 0 }} transition={springs.sheet}>
+            <div className="tt-tribe-cities" role="radiogroup" aria-label="City">
+              {cities.map((c) => (
+                <Pressable key={c} role="radio" className={"tt-tribe-city" + (c === city ? " is-on" : "")} aria-checked={c === city}
+                  onClick={() => pickCity(c)}>
+                  <span className="tt-tribe-city-ph" style={{ backgroundImage: `url(${cityPhoto(c).small})` }} />
+                  {c}
+                </Pressable>
+              ))}
+            </div>
           </m.div>
-        </AnimatePresence>
-      )}
+        )}
+      </AnimatePresence>
 
-      <Composer open={composing} city={city} onClose={() => setComposing(false)} onPosted={posted} />
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div key={key} className="tt-feed-list" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+          exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.18 }}>
+          {guestTribe ? (
+            <TribeIntro guest onCompose={() => go("welcome")} onPeople={() => go("people")} />
+          ) : feed.error && !feed.posts.length ? (
+            <div className="tt-tribe-fail" role="alert">
+              <b>The Tribe didn't load</b>
+              <span>{feed.error}</span>
+              <Pressable className="tt-tribe-join" onClick={() => load()}>
+                Try again
+              </Pressable>
+            </div>
+          ) : !feed.loaded ? (
+            <div role="status" aria-label="Loading posts">
+              <PostSkeleton />
+              <PostSkeleton tall={false} />
+            </div>
+          ) : posts.length === 0 ? (
+            scope === "tribe" ? (
+              <TribeIntro onCompose={() => setComposing({})} onPeople={() => go("people")} />
+            ) : (
+              <Empty city={city} onCompose={() => setComposing({ kind: "photo" })} />
+            )
+          ) : (
+            <>
+              {posts.map((p, i) => (
+                <m.div key={p.id} initial={reduce || i > 5 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...springs.sheet, delay: stagger(i) }}>
+                  <PostItem post={p} on={on} copying={actions.copying === p.id} eager={i === 0} now={now} />
+                </m.div>
+              ))}
+              <div ref={sentinel} className="tt-feed-sentinel" aria-hidden="true" />
+              {feed.loading && <PostSkeleton tall={false} />}
+              {feed.error && (
+                <div className="tt-feed-more-fail" role="alert">
+                  <span>Couldn't load more just now.</span>
+                  <Pressable className="tt-tribe-join is-quiet" onClick={() => load(feed.cursor)}>
+                    Try again
+                  </Pressable>
+                </div>
+              )}
+              {feed.done && <CaughtUp scope={scope} city={city} onCompose={() => setComposing({ kind: "photo" })} />}
+            </>
+          )}
+        </m.div>
+      </AnimatePresence>
+
+      <Composer open={!!composing} start={composing} city={city} onClose={() => setComposing(null)} onPosted={posted} />
       <PostMenu post={menu} onClose={() => setMenu(null)} onAct={act} />
+      <YourStorySheet open={mine} onClose={() => setMine(false)} onShared={() => setStoryTick((n) => n + 1)} />
     </section>
   );
 }
 
+const sameAuthor = (a, b) =>
+  a.author.username ? a.author.username === b.author.username : !b.author.username && a.author.name === b.author.name;
+
+// No posts in this city yet: its photo, and the one thing to do.
 function Empty({ city, onCompose }) {
   const photo = cityPhoto(city);
   return (
     <div className="tt-tribe-empty">
-      <span className="tt-tribe-empty-ph" style={{ backgroundImage: `url(${photo.src})` }} />
+      <img className="tt-tribe-empty-ph" src={photo.src} alt="" style={{ objectPosition: photo.position }} />
       <div className="tt-tribe-empty-tx">
-        <b className="tt-serif">Nobody has posted in {city} yet</b>
-        <span>Invite people to a day out, or tell them about a place most people walk past.</span>
-        <Pressable className="tt-tribe-join is-light" onClick={onCompose}>Start a post</Pressable>
+        <small className="tt-kicker">{city} Tribe</small>
+        <b className="tt-serif">Be the first to post from {city}</b>
+        <span>Share a photo, a hidden gem, or a day out people can join.</span>
+        <Pressable className="tt-tribe-join is-light" onClick={onCompose}>
+          <TTIcon name="camera" size={18} />
+          Share a photo
+        </Pressable>
       </div>
+    </div>
+  );
+}
+
+// Your tribe, before it has anything to show: what a tribe is, and how to start one.
+function TribeIntro({ guest = false, onCompose, onPeople }) {
+  return (
+    <div className="tt-tribe-intro">
+      <div className="tt-tribe-intro-stamps" aria-hidden="true">
+        {["Udaipur", "Jaipur", "Kochi"].map((c, i) => (
+          <span key={c} className={"tt-tribe-stamp is-" + i}>
+            <img src={cityPhoto(c).small} alt="" />
+          </span>
+        ))}
+      </div>
+      <small className="tt-kicker">Your tribe</small>
+      <h2 className="tt-serif">{guest ? "Travel is better with your people" : "Your tribe is quiet so far"}</h2>
+      <p>
+        {guest
+          ? "Make an account to add the people you travel with. Their photos, trips and stories show up here, from wherever they are."
+          : "Add the people you travel with by their @username. Their photos, trips and stories land here, from any city."}
+      </p>
+      <div className="tt-tribe-intro-acts">
+        {guest ? (
+          <Pressable className="tt-tribe-join" onClick={onCompose}>
+            Create your account
+          </Pressable>
+        ) : (
+          <>
+            <Pressable className="tt-tribe-join" onClick={onPeople}>
+              <TTIcon name="search2" size={17} />
+              Find people
+            </Pressable>
+            <Pressable className="tt-tribe-join is-quiet" onClick={onCompose}>
+              Post something
+            </Pressable>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The end of the feed: a postmarked stamp.
+function CaughtUp({ scope, city, onCompose }) {
+  const photo = cityPhoto(scope === "tribe" ? "Udaipur" : city);
+  return (
+    <div className="tt-feed-end">
+      <span className="tt-feed-end-stamp" aria-hidden="true">
+        <img src={photo.small} alt="" loading="lazy" />
+      </span>
+      <b>You're all caught up</b>
+      <span>{scope === "tribe" ? "That's everything from your tribe for now." : `That's every post in ${city} for now.`}</span>
+      <Pressable className="tt-feed-end-btn" onClick={onCompose}>
+        Share yours
+      </Pressable>
     </div>
   );
 }

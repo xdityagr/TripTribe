@@ -157,12 +157,21 @@ export function MoreSheet({ open, onClose, trip, go }) {
     onClose();
     go(`trip/${trip.id}/${tab}`);
   };
+  // The Tribe opens its composer with this trip attached.
+  const toTribe = () => {
+    onClose();
+    try {
+      sessionStorage.setItem("tt.tribe.share", JSON.stringify({ trip: trip.id }));
+    } catch {}
+    go("community");
+  };
   return (
     <Sheet open={open} onClose={onClose} title={`Your ${trip.city} trip`}>
       <div className="tt-trip-rows">
-        <SheetRow i={0} icon="share" title="Share story" sub="Turn the trip into a story to send" onClick={to("journal")} />
-        <SheetRow i={1} icon="scroll" title="Export" sub="Keep the itinerary offline" onClick={to("journal")} />
-        <SheetRow i={2} icon="tribe" title="Invite" sub="Plan together with a link" onClick={to("people")} />
+        <SheetRow i={0} icon="tribe" title="Share to Tribe" sub="Post the plan for travellers to see and copy" onClick={toTribe} />
+        <SheetRow i={1} icon="share" title="Share story" sub="Turn the trip into a story to send" onClick={to("journal")} />
+        <SheetRow i={2} icon="scroll" title="Export" sub="Keep the itinerary offline" onClick={to("journal")} />
+        <SheetRow i={3} icon="link" title="Invite" sub="Plan together with a link" onClick={to("people")} />
       </div>
     </Sheet>
   );

@@ -8,21 +8,16 @@ import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { springs } from "../../kit/motion.js";
 import { photoSpot } from "../place/spot.js";
-import { accepted, dateBlock, joinState, kindOf, monthLabel, pending, spacesLabel } from "./feed.js";
+import { Carousel, useDoubleTap } from "../feed/Carousel";
+import { TripTicket } from "../feed/TripTicket";
+import { isPhotoPost, isTripPost } from "../feed/posts.js";
+import { accepted, dateBlock, joinState, kindOf, pending, spacesLabel } from "./feed.js";
 
-// Feed cards. `preview` renders a card without its actions (the composer's review step).
-
-function More({ post, onMenu, onPhoto = false }) {
-  if (!onMenu) return null;
-  return (
-    <Pressable className={"tt-tribe-more" + (onPhoto ? " is-photo" : "")} aria-label={`More for ${post.title}`} onClick={() => onMenu(post)}>
-      <TTIcon name="more" size={20} />
-    </Pressable>
-  );
-}
+// The body of a post, by kind. The byline (who, when, ⋯) and the like / comment / share bar
+// sit around it in feed/PostItem. `preview` renders without actions (the composer's review).
 
 function InReview({ post }) {
-  if (post.review === "visible" || !post.mine) return null;
+  if (post.review === "visible" || !post.review || !post.mine) return null;
   return <span className="tt-tribe-review">In review</span>;
 }
 
@@ -86,12 +81,12 @@ function Applicants({ post, onDecide }) {
 }
 
 // Join a day: a ticket with a date stub.
-export function JoinCard({ post, onJoin, onMenu, onDecide, preview = false }) {
+export function JoinCard({ post, onJoin, onDecide, preview = false }) {
   const { data, go } = useApp();
   const d = dateBlock(post.date);
   const place = post.place && data.places[post.place];
   return (
-    <article className="tt-tribe-ticket">
+    <div className="tt-tribe-ticket">
       <div className="tt-tribe-ticket-in">
         <div className="tt-tribe-stub" aria-label={dayLabel(post.date)}>
           <small>{d.wd}</small>
@@ -99,11 +94,8 @@ export function JoinCard({ post, onJoin, onMenu, onDecide, preview = false }) {
           <span>{d.mon}</span>
         </div>
         <div className="tt-tribe-ticket-bd">
-          <div className="tt-tribe-ticket-top">
-            <h3>{post.title}</h3>
-            {!preview && <More post={post} onMenu={onMenu} />}
-          </div>
-          {post.text && <p className="tt-tribe-text is-2">{post.text}</p>}
+          <h3>{post.title}</h3>
+          {post.text && <p className="tt-tribe-text is-3">{post.text}</p>}
           {place && (
             <Pressable className="tt-tribe-place" disabled={preview} onClick={() => go("place/" + place.id)}>
               <TTIcon name="pin" size={15} />
@@ -111,77 +103,73 @@ export function JoinCard({ post, onJoin, onMenu, onDecide, preview = false }) {
             </Pressable>
           )}
           <div className="tt-tribe-ticket-ft">
-            <span className="tt-tribe-host">
-              <Monogram name={post.host} size={28} you={post.mine} />
-              <span className="tt-tribe-host-tx">
-                <b>{post.mine ? "You're hosting" : post.host}</b>
-                <small className="tt-num">{spacesLabel(post)}</small>
-              </span>
-            </span>
+            <span className="tt-tribe-spaces tt-num">{post.mine ? `You're hosting · ${spacesLabel(post)}` : spacesLabel(post)}</span>
             <InReview post={post} />
             {!post.mine && <JoinButton post={post} onJoin={preview ? null : onJoin} />}
           </div>
         </div>
       </div>
       {post.mine && !preview && <Applicants post={post} onDecide={onDecide} />}
-    </article>
+    </div>
   );
 }
 
-// Hidden gems and stories: the place's photo, the words, and who wrote it.
-export function StoryCard({ post, onMenu, preview = false }) {
+// Hidden gems and stories: their photos (or the place's), the title in serif, the words.
+export function StoryCard({ post, preview = false, onDoubleTap, eager, full }) {
   const { data, go } = useApp();
   const place = post.place && data.places[post.place];
   const photo = place ? placePhoto(place) : cityPhoto(post.city);
   const k = kindOf(post.kind);
+  const tap = useDoubleTap(preview ? null : onDoubleTap);
+  const spot = photoSpot(post.place || post.title || "");
+  const overlay = (
+    <>
+      <span className="tt-tribe-badge">
+        <TTIcon name={k.icon} size={15} />
+        {k.label}
+      </span>
+      {place && (
+        <Pressable className="tt-tribe-story-place" disabled={preview} onClick={() => go("place/" + place.id)}>
+          <TTIcon name="pin" size={15} />
+          <span>{place.name}</span>
+          <TTIcon name="chev" size={15} />
+        </Pressable>
+      )}
+    </>
+  );
   return (
-    <article className="tt-tribe-story">
-      <div className="tt-tribe-story-ph" style={{ backgroundImage: `url(${photo.src})`, backgroundPosition: photoSpot(post.place || post.title) }}>
-        <span className="tt-tribe-badge">
-          <TTIcon name={k.icon} size={15} />
-          {k.label}
-        </span>
-        {!preview && <More post={post} onMenu={onMenu} onPhoto />}
-        {place && (
-          <Pressable className="tt-tribe-story-place" disabled={preview} onClick={() => go("place/" + place.id)}>
-            <TTIcon name="pin" size={15} />
-            <span>{place.name}</span>
-            <TTIcon name="chev" size={15} />
-          </Pressable>
-        )}
-      </div>
+    <div className="tt-tribe-story">
+      {post.photos?.length ? (
+        <Carousel photos={post.photos} alt={post.title} eager={eager} full={full} onDoubleTap={preview ? null : onDoubleTap}
+          className="tt-tribe-story-frame">
+          {overlay}
+        </Carousel>
+      ) : (
+        <div className="tt-tribe-story-ph" onPointerUp={tap.onPointerUp}>
+          <img src={photo.small || photo.src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false}
+            style={{ objectPosition: spot, transformOrigin: spot }} />
+          {overlay}
+          {tap.layer}
+        </div>
+      )}
       <div className="tt-tribe-story-bd">
         <h3 className="tt-serif">{post.title}</h3>
-        {post.text && <p className="tt-tribe-text is-4">{post.text}</p>}
-        <div className="tt-tribe-by">
-          <Monogram name={post.host} size={30} you={post.mine} />
-          <span>
-            <b>{post.mine ? "You" : post.host}</b>
-            <small className="tt-num"> · {monthLabel(post.date)}</small>
-          </span>
-          <InReview post={post} />
-        </div>
+        {post.text && <p className={"tt-tribe-text" + (full ? "" : " is-4")}>{post.text}</p>}
+        <InReview post={post} />
       </div>
-    </article>
+    </div>
   );
 }
 
-// Buddies and carpools: a person, a day and how many they're looking for.
-export function CompanyCard({ post, onJoin, onMenu, onDecide, preview = false }) {
+// Buddies and carpools: the day, what they're after, and how many they're looking for.
+export function CompanyCard({ post, onJoin, onDecide, preview = false }) {
   const k = kindOf(post.kind);
   return (
-    <article className="tt-tribe-co">
-      <div className="tt-tribe-co-top">
-        <Monogram name={post.host} size={46} you={post.mine} />
-        <span className="tt-tribe-co-who">
-          <small>
-            <TTIcon name={k.icon} size={14} />
-            {post.kind} · {dayLabel(post.date)}
-          </small>
-          <b>{post.mine ? "You" : post.host}</b>
-        </span>
-        {!preview && <More post={post} onMenu={onMenu} />}
-      </div>
+    <div className="tt-tribe-co">
+      <span className="tt-tribe-co-kind">
+        <TTIcon name={k.icon} size={15} />
+        {k.label} · {dayLabel(post.date)}
+      </span>
       <h3>{post.title}</h3>
       {post.text && <p className="tt-tribe-text is-3">{post.text}</p>}
       <div className="tt-tribe-co-ft">
@@ -190,34 +178,40 @@ export function CompanyCard({ post, onJoin, onMenu, onDecide, preview = false })
         {!post.mine && <JoinButton post={post} onJoin={preview ? null : onJoin} />}
       </div>
       {post.mine && !preview && <Applicants post={post} onDecide={onDecide} />}
-    </article>
+    </div>
   );
 }
 
 // A safety note you sent, waiting for a reviewer.
-export function SafetyCard({ post, onMenu, preview = false }) {
+export function SafetyCard({ post }) {
   return (
-    <article className="tt-tribe-safety">
+    <div className="tt-tribe-safety">
       <div className="tt-tribe-co-top">
         <span className="tt-tribe-safety-ic">
           <TTIcon name="info" size={22} />
         </span>
-        <span className="tt-tribe-co-who">
-          <small>Safety note · {monthLabel(post.date)}</small>
-          <b>{post.title}</b>
-        </span>
-        {!preview && <More post={post} onMenu={onMenu} />}
+        <b>{post.title}</b>
       </div>
       {post.text && <p className="tt-tribe-text is-3">{post.text}</p>}
       <p className="tt-tribe-safety-fine">A reviewer reads safety notes before anyone else sees them.</p>
-    </article>
+    </div>
   );
 }
 
-export function PostCard(props) {
-  const kind = props.post.kind;
-  if (kind === "Join a day") return <JoinCard {...props} />;
-  if (kind === "Hidden gem" || kind === "Travel story") return <StoryCard {...props} />;
-  if (kind === "Safety report") return <SafetyCard {...props} />;
+// Photos: the carousel, edge to edge in its rounded frame.
+export function PhotoCard({ post, onDoubleTap, eager, full, preview }) {
+  return (
+    <Carousel photos={post.photos} alt={post.text ? post.text.slice(0, 80) : `Photo by ${post.author?.name || "a traveller"}`}
+      eager={eager} full={full} onDoubleTap={preview ? null : onDoubleTap} className="tt-feed-photo" />
+  );
+}
+
+export function PostBody(props) {
+  const p = props.post;
+  if (isPhotoPost(p)) return <PhotoCard {...props} />;
+  if (isTripPost(p)) return <TripTicket {...props} />;
+  if (p.kind === "Join a day") return <JoinCard {...props} />;
+  if (p.kind === "Hidden gem" || p.kind === "Travel story") return <StoryCard {...props} />;
+  if (p.kind === "Safety report") return <SafetyCard {...props} />;
   return <CompanyCard {...props} />;
 }

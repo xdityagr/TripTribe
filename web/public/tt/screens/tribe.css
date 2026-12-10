@@ -13,41 +13,64 @@
   color: var(--tt-ink);
   letter-spacing: -0.01em;
 }
-.tt-tribe-by small,
 .tt-tribe-compose-meet b small {
   display: inline;
 }
 
-/* Title: "Tribe in Udaipur", the city in bold. */
+/* Title: "Tribe in Udaipur" (or "Your tribe"), the city in bold; search, bell and compose. */
 .tt-tribe-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 10px;
 }
 .tt-tribe-head h1 {
   flex: 1;
   min-width: 0;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 10px;
+  margin: 3px 0 0;
   font-family: var(--tt-sans);
-  font-size: 36px;
-  line-height: 44px;
+  font-size: 34px;
+  line-height: 40px;
   letter-spacing: -0.02em;
   color: var(--tt-ink);
 }
-.tt-tribe-head h1 span {
+.tt-tribe-title {
+  display: inline-block;
+}
+.tt-tribe-title span {
   font-weight: 300;
 }
-.tt-tribe-head h1 b {
-  display: inline-block;
+.tt-tribe-title b {
   font-weight: 800;
 }
+.tt-tribe-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-tribe-tool {
+  position: relative;
+  width: var(--tt-tap);
+  height: var(--tt-tap);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-tribe-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+  box-shadow: 0 0 0 2px var(--tt-surface);
+}
 .tt-tribe-new {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   flex: none;
   display: grid;
   place-items: center;
@@ -57,16 +80,175 @@
   box-shadow: 0 14px 24px -14px rgba(18, 19, 23, 0.7);
 }
 
+/* Stories: oval photo bubbles, "Your story" first. Unwatched ones wear a coral ring. */
+.tt-tribe-stories {
+  display: flex;
+  gap: 14px;
+  margin: 20px calc(-1 * var(--tt-gutter)) 0;
+  padding: 2px var(--tt-gutter) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.tt-tribe-stories::-webkit-scrollbar {
+  display: none;
+}
+.tt-tribe-bub {
+  flex: none;
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  scroll-snap-align: start;
+  scroll-margin-left: var(--tt-gutter);
+}
+.tt-tribe-bub > b {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--tt-ink);
+  white-space: nowrap;
+}
+.tt-tribe-bub-oval {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 108px;
+  border-radius: 40px;
+}
+.tt-tribe-bub-oval.is-add {
+  border: 1.5px dashed rgba(18, 19, 23, 0.24);
+}
+.tt-tribe-bub-ring {
+  position: absolute;
+  inset: 0;
+  padding: 3px;
+  border-radius: 40px;
+  border: 2.5px solid var(--tt-coral);
+  background: var(--tt-surface);
+  box-shadow: 0 12px 20px -16px rgba(18, 19, 23, 0.7);
+}
+.tt-tribe-bub-ring.is-seen {
+  border-color: var(--tt-line);
+}
+.tt-tribe-bub-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 34px;
+  object-fit: cover;
+}
+.tt-tribe-bub-ring::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 34px;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0) 48%, rgba(10, 12, 18, 0.55));
+  pointer-events: none;
+}
+.tt-tribe-bub-ring em {
+  position: absolute;
+  z-index: 1;
+  left: 6px;
+  right: 6px;
+  bottom: 11px;
+  font: italic 400 16px/1 var(--tt-serif);
+  text-align: center;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-tribe-bub-plus {
+  position: absolute;
+  z-index: 2;
+  right: -1px;
+  bottom: 6px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tt-coral);
+  box-shadow: 0 0 0 2.5px var(--tt-surface);
+}
+.tt-tribe-bub-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.tt-tribe-bub-who b {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-tribe-bub-who .tt-mono {
+  box-shadow: none;
+}
+.tt-tribe-bub.is-ghost .tt-tribe-bub-oval,
+.tt-tribe-bub-line {
+  display: block;
+  background: linear-gradient(100deg, #f4f5f7 30%, #fafbfc 50%, #f4f5f7 70%) 0 0 / 300% 100%;
+  animation: tt-tribe-shine 1.4s ease-in-out infinite;
+}
+.tt-tribe-bub-line {
+  width: 52px;
+  height: 11px;
+  margin-top: 4px;
+  border-radius: 6px;
+}
+.tt-tribe-stories-hint {
+  flex: none;
+  align-self: center;
+  width: 228px;
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--tt-mute);
+}
+.tt-tribe-stories-hint b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-tribe-stories-hint i {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+
+/* City / Your tribe, then the city chips. */
+.tt-tribe-scope {
+  margin-top: 20px;
+}
+.tt-tribe-cities-wrap {
+  overflow: hidden;
+}
+
 /* City switcher: chips with a photo avatar. */
-.tt-tribe-cities {
+.tt-tribe-cities,
+.tt-tribe-compose-cities {
   display: flex;
   gap: 8px;
-  margin: 18px calc(-1 * var(--tt-gutter)) 0;
+  margin: 12px calc(-1 * var(--tt-gutter)) 0;
   padding: 2px var(--tt-gutter) 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.tt-tribe-cities::-webkit-scrollbar {
+.tt-tribe-cities::-webkit-scrollbar,
+.tt-tribe-compose-cities::-webkit-scrollbar {
   display: none;
 }
 .tt-tribe-city {
@@ -96,69 +278,84 @@
   background-position: center;
 }
 
-/* "Share something" prompt. */
-.tt-tribe-prompt {
-  margin-top: 16px;
-  width: 100%;
+/* Your tribe, before it has posts: three stamps, a serif line, and the next step. */
+.tt-tribe-intro {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 13px;
-  padding: 12px 12px 12px 12px;
-  border-radius: 26px;
-  text-align: left;
-  color: var(--tt-ink);
+  margin-top: 14px;
+  padding: 30px 22px 26px;
+  border-radius: var(--tt-r-card);
+  text-align: center;
   background: var(--tt-surface);
   box-shadow: var(--tt-shadow-card);
 }
-.tt-tribe-prompt > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.tt-tribe-intro-stamps {
+  position: relative;
+  width: 190px;
+  height: 104px;
 }
-.tt-tribe-prompt b {
-  font-size: 16px;
-  font-weight: 700;
+.tt-tribe-stamp {
+  position: absolute;
+  top: 6px;
+  width: 72px;
+  height: 90px;
+  padding: 6px;
+  background: #fff;
+  filter: drop-shadow(0 8px 10px rgba(18, 19, 23, 0.16));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
 }
-.tt-tribe-prompt small {
+.tt-tribe-stamp img {
   display: block;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--tt-mute);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 2px;
 }
-.tt-tribe-prompt-pen {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--tt-ink);
-  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+.tt-tribe-stamp.is-0 {
+  left: 4px;
+  transform: rotate(-8deg);
 }
-
-/* Sections. */
-.tt-tribe-sec {
-  margin-top: 34px;
+.tt-tribe-stamp.is-1 {
+  left: 59px;
+  top: 0;
+  z-index: 1;
+  transform: rotate(2deg);
 }
-.tt-tribe-sec-head h2 {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 700;
+.tt-tribe-stamp.is-2 {
+  left: 114px;
+  transform: rotate(9deg);
 }
-.tt-tribe-sec-head span {
-  display: block;
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--tt-mute);
+.tt-tribe-intro .tt-kicker {
+  margin-top: 16px;
+  color: var(--tt-coral-text);
 }
-.tt-tribe-list {
+.tt-tribe-intro h2 {
+  margin: 6px 0 0;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 35px;
+  letter-spacing: 0;
+}
+.tt-tribe-intro p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-tribe-intro-acts {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.tt-tribe-intro-acts .tt-tribe-join {
+  height: 48px;
+  padding: 0 22px;
 }
 
 .tt-tribe-text {
@@ -192,33 +389,15 @@
   background: #fff1d6;
 }
 
-/* ⋯ */
-.tt-tribe-more {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  margin: -10px -12px 0 0;
-  border-radius: 50%;
-  color: var(--tt-ink-2);
-}
-.tt-tribe-more.is-photo {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  margin: 0;
-  color: #fff;
-  background: var(--tt-glass-photo);
-  backdrop-filter: var(--tt-glass-photo-filter);
-  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-}
-
 /* Actions. */
 .tt-tribe-join {
   flex: none;
-  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 18px;
   border-radius: var(--tt-r-pill);
   font: 700 14.5px/1 var(--tt-sans);
@@ -226,17 +405,22 @@
   background: var(--tt-ink);
 }
 .tt-tribe-join.is-light {
-  height: 46px;
+  height: 48px;
   padding: 0 22px;
   color: var(--tt-ink);
   background: #fff;
+}
+.tt-tribe-join.is-quiet {
+  color: var(--tt-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-tribe-state {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 40px;
+  height: 44px;
   padding: 0 14px;
   border-radius: var(--tt-r-pill);
   font: 700 14px/1 var(--tt-sans);
@@ -302,13 +486,7 @@
   padding: 16px 16px 14px 18px;
   border-left: 2px dashed var(--tt-line);
 }
-.tt-tribe-ticket-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.tt-tribe-ticket-top h3 {
-  flex: 1;
+.tt-tribe-ticket-bd h3 {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
@@ -332,37 +510,9 @@
   gap: 10px;
   margin-top: 12px;
 }
-.tt-tribe-host {
-  flex: 1;
+.tt-tribe-ticket-ft .tt-tribe-spaces {
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--tt-ink);
 }
-.tt-tribe-host-tx {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.tt-tribe-host-tx b,
-.tt-tribe-host-tx small {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tt-tribe-host-tx b {
-  font-weight: 700;
-}
-.tt-tribe-host-tx small {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--tt-mute);
-}
-
 /* Requests to join your post. */
 .tt-tribe-apps {
   display: flex;
@@ -450,10 +600,26 @@
 }
 .tt-tribe-story-ph {
   position: relative;
-  height: 196px;
-  background-size: 180%;
+  height: 210px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
 }
-.tt-tribe-story-ph::after {
+.tt-tribe-story-ph > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: scale(1.6);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.tt-tribe-story-frame {
+  border-radius: 0;
+}
+.tt-tribe-story-ph::after,
+.tt-tribe-story-frame::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -473,13 +639,9 @@
   border-radius: 16px;
   font: 700 13px/1 var(--tt-sans);
   color: #fff;
-  background: var(--tt-glass-photo);
-  backdrop-filter: var(--tt-glass-photo-filter);
-  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-}
-.tt-tribe-story-ph .tt-tribe-more {
-  z-index: 1;
+  /* Glass look without a live blur: a feed can hold many of these. */
+  background: rgba(10, 12, 18, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 4px 14px rgba(10, 12, 18, 0.14);
 }
 .tt-tribe-story-place {
   position: absolute;
@@ -513,25 +675,6 @@
   line-height: 31px;
   letter-spacing: 0;
 }
-.tt-tribe-by {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 14px;
-  font-size: 13.5px;
-  color: var(--tt-ink);
-}
-.tt-tribe-by > span:nth-child(2) {
-  flex: 1;
-}
-.tt-tribe-by b {
-  font-weight: 700;
-}
-.tt-tribe-by small {
-  font-weight: 500;
-  color: var(--tt-mute);
-}
-
 /* Buddies and rides. */
 .tt-tribe-co,
 .tt-tribe-safety {
@@ -548,6 +691,22 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+.tt-tribe-co-top b {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  color: var(--tt-ink);
+}
+.tt-tribe-co-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
 }
 .tt-tribe-co-who {
   flex: 1;
@@ -571,12 +730,8 @@
   font-weight: 700;
   color: var(--tt-ink);
 }
-.tt-tribe-co .tt-tribe-more,
-.tt-tribe-safety .tt-tribe-more {
-  align-self: flex-start;
-}
 .tt-tribe-co h3 {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   font-size: 17px;
   font-weight: 700;
   line-height: 22px;
@@ -616,18 +771,6 @@
 }
 
 /* Loading, failure, nobody yet. */
-.tt-tribe-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 34px;
-}
-.tt-tribe-loading i {
-  height: 150px;
-  border-radius: 26px;
-  background: linear-gradient(100deg, #f6f7f9 30%, #fbfbfc 50%, #f6f7f9 70%) 0 0 / 300% 100%;
-  animation: tt-tribe-shine 1.4s ease-in-out infinite;
-}
 @keyframes tt-tribe-shine {
   from {
     background-position: 100% 0;
@@ -654,8 +797,8 @@
 }
 .tt-tribe-empty {
   position: relative;
-  margin-top: 26px;
-  height: 380px;
+  margin-top: 6px;
+  height: 420px;
   border-radius: var(--tt-r-card);
   overflow: hidden;
   color: #fff;
@@ -663,14 +806,22 @@
 .tt-tribe-empty-ph {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
 }
-.tt-tribe-empty-ph::after {
+.tt-tribe-empty::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 12, 18, 0) 30%, rgba(10, 12, 18, 0.62));
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.1), rgba(10, 12, 18, 0) 30%, rgba(10, 12, 18, 0.7));
+}
+.tt-tribe-empty-tx {
+  z-index: 1;
+}
+.tt-tribe-empty-tx .tt-kicker {
+  color: rgba(255, 255, 255, 0.85);
 }
 .tt-tribe-empty-tx {
   position: absolute;
@@ -832,19 +983,86 @@
   text-transform: uppercase;
   color: var(--tt-coral-text);
 }
-.tt-tribe-compose-kinds {
+.tt-tribe-compose-feature {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 18px;
+}
+.tt-tribe-compose-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 176px;
+  padding: 12px;
+  border-radius: 24px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  isolation: isolate;
+  box-shadow: 0 18px 30px -22px rgba(18, 19, 23, 0.7);
+}
+.tt-tribe-compose-tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.tt-tribe-compose-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.16), rgba(10, 12, 18, 0) 38%, rgba(10, 12, 18, 0.66));
+}
+.tt-tribe-compose-tile-ic {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(10, 12, 18, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 4px 14px rgba(10, 12, 18, 0.16);
+}
+.tt-tribe-compose-tile-tx b {
+  display: block;
+  font: 400 27px/1 var(--tt-serif);
+}
+.tt-tribe-compose-tile-tx small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.88);
+}
+.tt-tribe-compose-or {
+  margin: 22px 0 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-tribe-compose-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
 }
 .tt-tribe-compose-kind {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  min-height: 128px;
-  padding: 16px;
+  width: 100%;
+  min-height: 116px;
+  padding: 15px 16px;
   border-radius: 22px;
   text-align: left;
   color: var(--tt-ink);
@@ -852,7 +1070,7 @@
   box-shadow: inset 0 0 0 1.5px var(--tt-line);
 }
 .tt-tribe-compose-kind svg {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .tt-tribe-compose-kind b {
   font-size: 16px;
@@ -1069,15 +1287,289 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tt-tribe-loading i {
+  .tt-tribe-bub.is-ghost .tt-tribe-bub-oval,
+  .tt-tribe-bub-line {
     animation: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .tt-tribe-badge,
-  .tt-tribe-more.is-photo {
+  .tt-tribe-badge {
     background: rgba(18, 19, 23, 0.6);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+/* Composer, new pieces. */
+.tt-tribe-compose-sub {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-tribe-compose-sublabel {
+  display: block;
+  margin-top: 16px;
+}
+.tt-tribe-compose-sublabel small {
+  display: inline;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-tribe-compose-cities {
+  margin-top: 10px;
+}
+.tt-tribe-compose-aud {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tt-tribe-compose-aud > b {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-tribe-compose-aud small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-tribe-compose-attached {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 8px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-tribe-compose-attached img {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  max-width: none;
+  border-radius: 15px;
+  object-fit: cover;
+}
+.tt-tribe-compose-attached span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tt-tribe-compose-attached small {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+}
+.tt-tribe-compose-attached b {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-tribe-compose-change {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font: 700 14px/1 var(--tt-sans);
+  color: var(--tt-ink);
+}
+.tt-tribe-compose-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-tribe-compose-strip img {
+  width: 46px;
+  height: 46px;
+  max-width: none;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.tt-tribe-compose-strip span {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+.tt-tribe-compose-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding: 26px 20px;
+  border-radius: 24px;
+  text-align: center;
+  color: var(--tt-ink-2);
+  border: 1.5px dashed #d7dae0;
+}
+.tt-tribe-compose-none b {
+  font-size: 16px;
+  color: var(--tt-ink);
+}
+.tt-tribe-compose-none span {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tt-tribe-compose-place-ph {
+  background-size: 190%;
+}
+.tt-tribe-compose-next {
+  position: relative;
+  overflow: hidden;
+}
+.tt-tribe-compose-next-tx {
+  position: relative;
+}
+.tt-tribe-compose-bar {
+  position: absolute;
+  inset: 0;
+}
+.tt-tribe-compose-bar i {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+.tt-tribe-compose-review .tt-feed-post {
+  margin: 0;
+}
+
+/* "Your story": your trips, each to watch or share. */
+.tt-tribe-mine-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-tribe-mine-list {
+  list-style: none;
+  margin: 16px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tt-tribe-mine-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 8px 8px 8px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-tribe-mine-ph {
+  width: 58px;
+  height: 74px;
+  flex: none;
+  max-width: none;
+  border-radius: 29px;
+  object-fit: cover;
+}
+.tt-tribe-mine-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tt-tribe-mine-tx b {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-tribe-mine-tx small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-tribe-mine-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--tt-green-text);
+}
+.tt-tribe-mine-acts {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tt-tribe-mine-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font: 700 14.5px/1 var(--tt-sans);
+  color: #fff;
+  background: var(--tt-ink);
+}
+.tt-tribe-mine-btn.is-light {
+  color: var(--tt-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-tribe-mine-btn:disabled,
+.tt-tribe-mine-redo:disabled {
+  opacity: 0.4;
+}
+.tt-tribe-mine-redo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tt-ink-2);
+}
+.tt-tribe-mine-lock {
+  flex: none;
+  width: 96px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--tt-mute);
+}
+.tt-tribe-mine-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 8px;
+  padding: 26px 20px;
+  border-radius: 24px;
+  border: 1.5px dashed #d7dae0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--tt-ink-2);
+}
+.tt-tribe-mine-empty b {
+  font-size: 16px;
+  color: var(--tt-ink);
+}
+.tt-tribe-mine-empty .tt-tribe-join {
+  margin-top: 8px;
+}
+.tt-tribe-mine-empty-ic {
+  color: var(--tt-ink);
 }
