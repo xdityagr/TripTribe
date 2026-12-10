@@ -1,0 +1,1 @@
+var r="tt.here.manual",o=e=>e==="here"||e==="away",a=({manual:e,located:t})=>!e&&t?.status==="here";function n({manual:e,located:t}){return e?{status:"here",city:e,manual:!0}:t}var l=()=>{try{return localStorage.getItem(r)||null}catch{return null}},c=e=>{try{e?localStorage.setItem(r,e):localStorage.removeItem(r)}catch{}};export{o as a,a as b,n as c,l as d,c as e};

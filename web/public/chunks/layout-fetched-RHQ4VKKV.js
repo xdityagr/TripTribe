@@ -1,1 +1,0 @@
-import{g as t}from"./chunk-CTX364HN.js";import"./chunk-XKFIQHGR.js";import{r as o}from"./chunk-K54YRQU4.js";import"./chunk-Y6SLVHK3.js";var i={layout:{ProjectionNode:o,Lifecycle:t}};export{i as layout};

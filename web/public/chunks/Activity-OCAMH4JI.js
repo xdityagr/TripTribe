@@ -1,1 +1,0 @@
-import{a as e}from"./chunk-XKFIQHGR.js";import{b as r}from"./chunk-Y6SLVHK3.js";var t=r(e());function i(){return t.default.createElement("div",{className:"tt-screen","aria-busy":"true"})}export{i as default};
