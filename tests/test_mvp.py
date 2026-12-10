@@ -68,6 +68,9 @@ class TripTests(unittest.TestCase):
         self.assertEqual(self.a.get("/api/home").json()["dna"]["pace"],"Relaxed")
         self.assertEqual(self.a.post("/api/assistant",json={"text":"make it less tiring"}).json()["intent"],"Lighter day")
     def test_social_capacity_and_private_safety_reports(self):
+        # Posting and asking to join need an account.
+        self.a.post("/api/auth/dev",json=dict(name="Asha",username="asha"))
+        self.b.post("/api/auth/dev",json=dict(name="Bea",username="bea"))
         p=dict(city="Panaji",title="Riverside walk",text="Meet at the promenade",date="2026-12-09",capacity=1)
         self.a.post("/api/community",json=dict(p,kind="Safety report"))
         self.assertFalse(self.b.get("/api/community/Panaji").json())

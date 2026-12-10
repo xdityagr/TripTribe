@@ -1,7 +1,8 @@
 """Text moderation for everything people write, and the operator's review queue.
 
 screen(text) sorts text into "ok", "hold" (links: shown only to the writer until an operator
-approves it) or "block" (abuse: refused). The command line reviews held posts and comments:
+approves it) or "block" (abuse: refused). Posts that three accounts reported wait for review too.
+The command line reviews held and reported posts, and held comments:
 
     python -m backend.moderate list
     python -m backend.moderate approve <post or comment id>
@@ -10,7 +11,8 @@ approves it) or "block" (abuse: refused). The command line reviews held posts an
 import argparse
 import json
 import re
-from .util import fail
+import sys
+from .util import fail, now_us
 
 # Abuse and slurs, English and common Hindi transliterations. Matched as whole words after
 # folding look-alike characters, so place names that merely contain these letters pass.
@@ -66,13 +68,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["list", "approve", "remove"])
     parser.add_argument("item", nargs="?")
-    args = parser.parse_args()
+    # Ids can start with "-" (they are URL-safe base64), so nothing after the action is an option.
+    argv = sys.argv[1:]
+    args = parser.parse_args(argv[:1] + ["--"] + argv[1:] if argv and not argv[0].startswith("-") else argv)
     with db() as c:
         if args.action == "list":
             for row in c.execute("select id, body from posts").fetchall():
                 item = json.loads(row["body"])
                 if item["review"] == "pending":
-                    print("post", row["id"], item["city"], item["kind"], item["date"], item["title"], item["text"])
+                    reports = c.execute("select count(*) as n from reports where post=? and created>?",
+                                        (row["id"], item.get("cleared", 0))).fetchone()["n"]
+                    print("post", row["id"], item["city"], item["kind"], item["date"], item["title"], item["text"],
+                          f"(reported by {reports})" if reports else "")
             for row in c.execute("select id, post, body from comments where review=?", ("pending",)).fetchall():
                 print("comment", row["id"], "on", row["post"], row["body"])
             return
@@ -95,7 +102,9 @@ def main():
             delete_post(c, args.item)
         else:
             item = json.loads(post["body"])
-            item["review"] = "visible"
+            # Approved: shown again, and only reports made from now on count towards another review.
+            # The people who reported it keep it hidden for themselves.
+            item.update(review="visible", cleared=now_us())
             c.execute("update posts set body=? where id=?", (json.dumps(item), args.item))
 
 

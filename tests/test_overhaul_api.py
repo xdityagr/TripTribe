@@ -143,9 +143,10 @@ class TripViewTests(ApiCase):
         self.assertEqual(summary, dict(id=t["id"], title="Kochi journal", city="Kochi", date="2026-12-09", duration=2,
                                        members=["Ali", "Bea", "Chen"], budget=12000, spent=600.5,
                                        stops=sum(len(d) for d in t["days"]), planned_days=2, photos=1, notes=1,
-                                       story=None, owner=True, me="Ali"))
+                                       story=None, story_visibility=None, owner=True, me="Ali"))
         t = self.ok(t, "share")
         self.assertEqual(self.a.get("/api/home").json()["trips"][0]["story"], t["story"])
+        self.assertEqual(self.a.get("/api/home").json()["trips"][0]["story_visibility"], "link")
         self.join(t)
         theirs = self.b.get("/api/home").json()["trips"][0]
         self.assertEqual((theirs["owner"], theirs["me"], theirs["story"]), (False, None, t["story"]))

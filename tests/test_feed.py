@@ -7,7 +7,7 @@ from unittest import mock
 from tt_support import isolate
 from fastapi.testclient import TestClient
 from PIL import Image
-from backend import app as module, media, moderate
+from backend import app as module, accounts, media, moderate
 from backend.util import LIMITS
 
 
@@ -109,13 +109,16 @@ class PhotoPostTests(Base):
         item = self.upload(a)
         self.assertEqual(a.post("/api/posts", json=dict(city="Kochi", kind="photo", photos=[item])).status_code, 200)
 
-    def test_guests_keep_the_old_posts_but_need_an_account_for_photos_and_tribe_posts(self):
+    def test_guests_need_an_account_to_post_and_keep_the_posts_they_made_before(self):
         guest = client()
-        self.gem(guest)
         self.assertEqual(guest.post("/api/community", json=dict(city="Kochi", kind="photo", photos=["x"])).status_code, 401)
-        r = guest.post("/api/community", json=dict(city="Kochi", kind="Hidden gem", title="T", text="x", date="2026-12-01",
-                                                   visibility="tribe"))
-        self.assertEqual(r.status_code, 401)
+        for visibility in ("city", "tribe"):
+            r = guest.post("/api/community", json=dict(city="Kochi", kind="Hidden gem", title="T", text="x", date="2026-12-01",
+                                                       visibility=visibility))
+            self.assertEqual(r.status_code, 401)
+        # A post a guest made before posting needed an account still shows, by its host's name.
+        with mock.patch("backend.feed.require_account", lambda c, user, doing="": accounts.profile(c, user)):
+            self.gem(guest)
         post = guest.get("/api/community/Kochi").json()[0]
         self.assertEqual((post["author"], post["mine"], post["host"]), (dict(username=None, name="Traveller", avatar=None), True, "Traveller"))
 
@@ -375,27 +378,30 @@ class TripPostTests(Base):
 
 
 class StoryTests(Base):
-    def share_story(self, c, city="Jaipur"):
+    def share_story(self, c, city="Jaipur", visibility=None):
         t = self.trip(c, city)
-        return c.post(f"/api/trips/{t['id']}/action", json=dict(version=t["version"], op="share")).json()["story"]
+        body = dict(version=t["version"], op="share", **({"visibility": visibility} if visibility else {}))
+        return c.post(f"/api/trips/{t['id']}/action", json=body).json()["story"]
 
     def test_story_bubbles(self):
         a, b, c = self.user("aanya"), self.user("bea"), self.user("carol")
         self.user("quiet", privacy=dict(discoverable="nobody"))
         self.connect("aanya", "bea")
-        mine = self.share_story(a)
-        tribe = self.share_story(b, "Kochi")
-        city = self.share_story(c)
-        self.share_story(self.people["quiet"])
-        guest_story = self.share_story(client())
+        mine = self.share_story(a)  # link-only, but always listed for you
+        tribe = self.share_story(b, "Kochi", "tribe")
+        city = self.share_story(c, visibility="city")
+        quiet = self.share_story(self.people["quiet"], visibility="city")  # chose the city, so listed there
+        guest_story = self.share_story(client())  # guests share by link only
         out = a.get("/api/stories", params=dict(city="Jaipur")).json()
-        self.assertEqual([s["key"] for s in out], [mine, tribe, guest_story, city])
+        self.assertEqual([s["key"] for s in out], [mine, tribe, quiet, city])
+        self.assertNotIn(guest_story, [s["key"] for s in out])
         self.assertEqual((out[0]["mine"], out[1]["tribe"], out[1]["author"]["username"], out[2]["author"]["username"]),
-                         (True, True, "bea", None))
-        self.assertEqual(set(out[0]), {"key", "city", "title", "author", "mine", "tribe", "at", "visits", "photos"})
+                         (True, True, "bea", "quiet"))
+        self.assertEqual(set(out[0]), {"key", "city", "title", "author", "mine", "tribe", "at", "visits", "photos",
+                                       "visibility"})
         self.assertEqual([s["key"] for s in a.get("/api/stories", params=dict(scope="tribe")).json()], [mine, tribe])
         self.assertEqual([s["key"] for s in a.get("/api/stories", params=dict(scope="city", city="Jaipur")).json()],
-                         [mine, guest_story, city])
+                         [mine, quiet, city])
         c.post("/api/tribe", json=dict(username="aanya", op="block"))
         self.assertNotIn(city, [s["key"] for s in a.get("/api/stories", params=dict(city="Jaipur")).json()])
         self.assertEqual(a.get("/api/stories", params=dict(scope="all")).status_code, 400)

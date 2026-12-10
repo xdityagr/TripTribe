@@ -3,21 +3,25 @@
 A user is a profiles row. A guest is a user with no linked sign-in (firebase_uid is null).
 The tt_session cookie holds a random token; the sessions table maps its SHA-256 to a user.
 """
+import argparse
 import hashlib
+import hmac
 import json
+import logging
 import os
 import re
 import secrets
 import time
 from functools import lru_cache
 from pathlib import Path
+from typing import Optional
 from urllib.request import urlopen
 import jwt
 from cryptography.x509 import load_pem_x509_certificate
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Body, Request
 from .moderate import check, screen
 from .store import db, is_conflict
-from .util import fail, clean, optional_text, uid, secrets_hash, now_us, on_vercel, production
+from .util import fail, clean, marks, optional_text, uid, secrets_hash, now_us, on_vercel, production, throttle
 
 router = APIRouter()
 COOKIE = "tt_session"
@@ -45,27 +49,64 @@ def new_guest(c):
 
 def start_session(c, user):
     token = secrets.token_urlsafe(32)
-    c.execute("insert into sessions(token, user_id, created) values(?,?,?)", (token_key(token), user, now_us()))
+    now = now_us()
+    c.execute("insert into sessions(token, user_id, created, seen) values(?,?,?,?)", (token_key(token), user, now, now))
     return token
 
 
-def resolve(token):
-    """The user behind a cookie: (user id, their token, a new token to set or None)."""
+DAY = 86400 * 1_000_000
+SESSION_DAYS = 180  # an account's session ends after this long unused
+GUEST_DAYS = 7  # a guest who saved nothing is forgotten after this long unseen
+BUSY_NETWORK = "Lots of people on your network are opening TripTribe right now. Please try again in a few minutes."
+
+
+def session_row(c, key):
+    return c.execute("select s.user_id, s.created, s.seen, p.firebase_uid from sessions s "
+                     "left join profiles p on p.id=s.user_id where s.token=?", (key,)).fetchone()
+
+
+def resolve(token, ip=None):
+    """The user behind a cookie: (user id, their token, a token to send as the cookie, or None).
+
+    Using a session keeps it alive: once a day its last use moves on and the cookie is sent again.
+    An account's session ends after SESSION_DAYS unused. A guest's never does, since the cookie is
+    the only key to their trips. A browser without a session becomes a new guest, at most
+    LIMITS["guest"] an hour from one network (`ip`), counted by a keyed hash of the address."""
+    now = now_us()
     with db() as c:
         if token and len(token) <= 200:
             key = token_key(token)
-            row = c.execute("select user_id from sessions where token=?", (key,)).fetchone()
+            row = session_row(c, key)
             if not row:
                 # A cookie from before sessions existed holds the profile id itself. Adopt it, once.
                 if c.execute("update profiles set legacy=0 where id=? and legacy=1", (token,)).rowcount:
-                    c.execute("insert into sessions(token, user_id, created) values(?,?,?)", (key, token, now_us()))
+                    c.execute("insert into sessions(token, user_id, created, seen) values(?,?,?,?)", (key, token, now, now))
                     return token, token, None
-                row = c.execute("select user_id from sessions where token=?", (key,)).fetchone()
+                row = session_row(c, key)
             if row:
-                return row["user_id"], token, None
+                last = row["seen"] or row["created"] or 0
+                if row["firebase_uid"] and last < now - SESSION_DAYS * DAY:
+                    c.execute("delete from sessions where token=?", (key,))
+                elif last < now - DAY:
+                    c.execute("update sessions set seen=? where token=?", (now, key))
+                    return row["user_id"], token, token
+                else:
+                    return row["user_id"], token, None
+        if ip is not None:
+            throttle(c, "ip:" + ip_hash(c, ip), "guest", BUSY_NETWORK)
         user = new_guest(c)
         fresh = start_session(c, user)
         return user, fresh, fresh
+
+
+def ip_hash(c, ip):
+    """A keyed hash of a network address, enough to count new guests from it. The address itself is
+    never stored; the key is random, made once per database."""
+    row = c.execute("select value from meta where key=?", ("ip_salt",)).fetchone()
+    if not row:
+        c.execute("insert into meta(key, value) values(?,?) on conflict(key) do nothing", ("ip_salt", secrets.token_hex(16)))
+        row = c.execute("select value from meta where key=?", ("ip_salt",)).fetchone()
+    return hmac.new(row["value"].encode(), str(ip).encode(), hashlib.sha256).hexdigest()[:32]
 
 
 def set_cookie(response, request, token):
@@ -78,6 +119,88 @@ def rotate(c, r, user):
     if getattr(r.state, "token", None):
         c.execute("delete from sessions where token=?", (token_key(r.state.token),))
     r.state.set_token = start_session(c, user)
+
+
+# Idle guests ---------------------------------------------------------------------------------
+# Every browser without a session becomes a guest, so guests who never saved anything would pile
+# up. Once an hour, prune() forgets those unseen for GUEST_DAYS, along with ended account sessions
+# and spent rate-limit rows. Anything a guest made or joined keeps them: trips, seats, saved prefs,
+# a name, learned pace, blocks, invites, activity. Guests from before sessions (legacy) stay too.
+
+EMPTY_GUESTS = """
+select p.id from profiles p
+where p.firebase_uid is null and coalesce(p.legacy, 0) = 0 and coalesce(p.created, 0) < ?
+  and coalesce(p.name, ?) = ? and coalesce(p.dna, '{}') = '{}' and p.avatar is null
+  and not exists (select 1 from sessions x where x.user_id = p.id and coalesce(x.seen, x.created, 0) >= ?)
+  and not exists (select 1 from access x where x.user_id = p.id)
+  and not exists (select 1 from trips x where x.owner = p.id)
+  and not exists (select 1 from posts x where x.owner = p.id)
+  and not exists (select 1 from stories x where x.owner = p.id)
+  and not exists (select 1 from prefs x where x.user_id = p.id)
+  and not exists (select 1 from comments x where x.owner = p.id)
+  and not exists (select 1 from media x where x.owner = p.id)
+  and not exists (select 1 from blocks x where x.user_id = p.id)
+  and not exists (select 1 from invites x where x.inviter = p.id or x.invitee = p.id)
+  and not exists (select 1 from activity x where x.user_id = p.id or x.actor = p.id)
+limit 2000"""
+GONE_WITH_A_GUEST = (("sessions", "user_id"), ("rate", "user_id"), ("likes", "user_id"), ("reports", "user_id"),
+                     ("blocks", "target"), ("tribe", "a"), ("tribe", "b"), ("profiles", "id"))
+
+
+def prune():
+    """Forget idle guests who saved nothing, ended account sessions and old rate rows. Returns the guests removed."""
+    now = now_us()
+    with db() as c:
+        idle = now - GUEST_DAYS * DAY
+        ids = [row["id"] for row in c.execute(EMPTY_GUESTS, (idle, DEFAULT_NAME, DEFAULT_NAME, idle)).fetchall()]
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            for table, column in GONE_WITH_A_GUEST:
+                c.execute(f"delete from {table} where {column} in ({marks(len(chunk))})", chunk)
+        c.execute("delete from sessions where coalesce(seen, created, 0) < ? and user_id in "
+                  "(select id from profiles where firebase_uid is not null)", (now - SESSION_DAYS * DAY,))
+        c.execute("delete from rate where created < ?", (now - 2 * DAY,))  # the longest window is a day
+    return len(ids)
+
+
+_prune_at = [0.0]  # when this instance last went to prune (time.monotonic()); 0 for never
+HOUR = 3600
+
+
+def prune_due(now=None):
+    """True at most once an hour per server instance."""
+    now = time.monotonic() if now is None else now
+    if _prune_at[0] and now - _prune_at[0] < HOUR:
+        return False
+    _prune_at[0] = now
+    return True
+
+
+def claim_prune(c, now):
+    """True for the one instance that takes this hour's prune; the others skip it."""
+    c.execute("insert into meta(key, value) values(?,?) on conflict(key) do nothing", ("pruned", "0"))
+    return c.execute("update meta set value=? where key=? and cast(value as bigint) < ?",
+                     (str(now), "pruned", now - HOUR * 1_000_000)).rowcount == 1
+
+
+def run_prune():
+    """The hourly prune, from a request. A failure is logged and never reaches the request."""
+    try:
+        with db() as c:
+            mine = claim_prune(c, now_us())
+        if mine:
+            prune()
+    except Exception:
+        logging.getLogger("triptribe").exception("Pruning idle guests failed")
+
+
+def main(argv=None):
+    """python -m backend.accounts prune: forget idle guests who saved nothing, now."""
+    from . import app  # noqa: F401  (connects the store the server uses)
+    parser = argparse.ArgumentParser(prog="python -m backend.accounts")
+    parser.add_argument("action", choices=["prune"])
+    parser.parse_args(argv)
+    print(f"Removed {prune()} idle guests who saved nothing.")
 
 
 # People --------------------------------------------------------------------------------------
@@ -265,11 +388,13 @@ def sign_in(c, current, identity, provider, email=None, name=None, username=None
 
 def merge(c, guest, account):
     """Fold a guest's trips, seats, votes, posts, stories, blocks, prefs and dna into an account,
-    then retire the guest."""
+    then retire the guest. Trip rows are locked while they change, and each trip's version moves on,
+    so an edit someone started before the merge can't write the old seats back."""
     old, new = secrets_hash(guest), secrets_hash(account)
-    for row in c.execute("select t.id, t.body from trips t join access a on a.trip=t.id where a.user_id=?",
+    for row in c.execute("select t.id, t.body from trips t join access a on a.trip=t.id where a.user_id=?" + c.lock,
                          (guest,)).fetchall():
         t = json.loads(row["body"])
+        t["version"] = t.get("version", 1) + 1
         claims = t.get("claims")
         if claims is not None:
             held = new in claims.values()
@@ -367,10 +492,14 @@ def dev_sign_in(p: dict, r: Request):
 
 
 @router.post("/api/auth/signout")
-def sign_out(r: Request):
+def sign_out(r: Request, p: Optional[dict] = Body(None)):
+    """This browser goes back to being a guest. With {everywhere: true}, every session of the account
+    ends: other phones and browsers are signed out on their next request."""
     with db() as c:
         if not profile(c, r.state.user)["firebase_uid"]:
             fail("You're not signed in.")
+        if isinstance(p, dict) and p.get("everywhere") is True:
+            c.execute("delete from sessions where user_id=?", (r.state.user,))
         rotate(c, r, new_guest(c))
     return {"ok": True}
 
@@ -493,3 +622,7 @@ def apply_changes(c, user, changes):
         if is_conflict(e):
             fail(TAKEN, 409)
         raise
+
+
+if __name__ == "__main__":
+    main()
