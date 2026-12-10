@@ -312,7 +312,7 @@ def copy(source, target):
 
 
 # ---- Map lookup cache (backend/geo.py) ------------------------------------------------------
-# Answers from the free map services (Photon search, Overpass "what's around"), shared by every
+# Answers from the free map service (Photon search and "what's around"), shared by every
 # server instance so a question goes upstream at most once a day (search) or a week (nearby).
 # The table is created on first use rather than by migrate(), so it needs no schema version, and
 # it is disposable: copy() and wipe() leave it alone.

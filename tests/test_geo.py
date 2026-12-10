@@ -1,4 +1,4 @@
-"""Map search and "what's around": the /api/geo proxies to Photon and Overpass.
+"""Map search and "what's around": the /api/geo proxies to Photon.
 
 Outbound HTTP is replaced by a scripted stand-in for urlopen, so these tests never touch the
 network. They cover input checks, the shared cache, the per-person throttle and the friendly
@@ -6,6 +6,7 @@ errors when a map service is down or answers nonsense.
 """
 import io
 import json
+import re
 import socket
 import unittest
 from unittest import mock
@@ -55,17 +56,6 @@ PHOTON = {"type": "FeatureCollection", "features": [
 ]}
 
 DELHI_BOX = "77.20,28.60,77.24,28.64"
-
-
-def element(i, lat, lon, notable=False, kind="node", **tags):
-    e = {"type": kind, "id": i, "tags": dict(tags)}
-    if kind == "node":
-        e.update(lat=lat, lon=lon)
-    else:
-        e["center"] = {"lat": lat, "lon": lon}
-    if notable:
-        e["tags"]["wikidata"] = f"Q{i}"
-    return e
 
 
 class GeoCase(unittest.TestCase):
@@ -208,18 +198,26 @@ class SearchTests(GeoCase):
             self.assertEqual(len(fake.calls), 1)
 
 
-OVERPASS = {"elements": [
-    element(1, 28.62, 77.22, amenity="cafe", name="Corner Chai"),
-    element(2, 28.615, 77.215, notable=True, amenity="cafe", name="Indian Coffee House", opening_hours="Mo-Su 09:00-21:00"),
-    element(3, 28.63, 77.23, amenity="cafe"),  # no name: not shown
-    element(4, 28.61, 77.21, kind="way", amenity="cafe", name="Garden Cafe", **{"addr:suburb": "Lodhi Colony"}),
-    element(2, 28.615, 77.215, notable=True, amenity="cafe", name="Indian Coffee House"),  # in both sets
+def around(name, lon, lat, key="amenity", value="cafe", osm=("N", 1), **props):
+    return feature(name, lon, lat, key=key, value=value, osm=osm, **props)
+
+
+# What Photon's reverse lookup sends back: nearest first.
+AROUND = {"type": "FeatureCollection", "features": [
+    around("Indian Coffee House", 77.2201, 28.6201, osm=("N", 2), locality="Connaught Place", city="New Delhi",
+           state="Delhi"),
+    around("Corner Chai", 77.221, 28.621, key="shop", value="tea", osm=("N", 1)),
+    around("", 77.222, 28.622, osm=("N", 3), street="Janpath"),  # no name: not shown, not even as a street
+    around("Garden Cafe", 77.215, 28.61, osm=("W", 4), district="Lodhi Colony"),
+    around("Indian Coffee House", 77.2201, 28.6201, osm=("N", 2)),  # the same object twice
+    around("Indian coffee house", 77.22012, 28.62008, osm=("N", 5)),  # one place mapped twice
+    around("Lahore Cafe", 74.31, 31.58, country="PK", osm=("N", 6)),  # outside India
 ]}
 
 
 class NearbyTests(GeoCase):
     def test_kind_and_box_are_checked_before_asking(self):
-        fake = self.upstream(OVERPASS)
+        fake = self.upstream(AROUND)
         bad = [
             dict(kind="spaceships", bbox=DELHI_BOX),
             dict(bbox=DELHI_BOX),
@@ -240,51 +238,82 @@ class NearbyTests(GeoCase):
             self.assertTrue(r.json()["detail"])
         self.assertEqual(fake.calls, [])
 
-    def test_asks_overpass_for_one_kind_in_the_box(self):
-        fake = self.upstream(OVERPASS)
+    def test_asks_photon_for_one_kind_around_the_middle_of_the_view(self):
+        fake = self.upstream(AROUND)
         r = self.nearby(kind="cafes", bbox="77.205,28.601,77.238,28.639")
         self.assertEqual(r.status_code, 200, r.text)
         call, = fake.calls
-        self.assertEqual(call["url"], "https://overpass-api.de/api/interpreter")
-        sent = parse_qs(call["data"].decode())["data"][0]
-        self.assertIn("[out:json][timeout:10]", sent)
-        self.assertIn('["amenity"="cafe"]', sent)
-        self.assertIn("(28.60,77.20,28.64,77.24)", sent)  # south, west, north, east, snapped outwards
-        self.assertNotIn("restaurant", sent)
-        # The query may run for 10 s, but the public server queues requests first, so we wait longer
-        # for the answer (still well inside a serverless function's limit).
-        self.assertGreater(call["timeout"], 12)
-        self.assertLessEqual(call["timeout"], 50)  # main and fallback together stay far inside a function's limit
+        url = urlparse(call["url"])
+        self.assertEqual(f"{url.scheme}://{url.netloc}{url.path}", "https://photon.komoot.io/reverse")
+        self.assertIsNone(call["data"])
+        query = parse_qs(url.query)
+        # The view snaps outwards to 77.20,28.60,77.24,28.64: its middle, and a circle that covers it.
+        self.assertEqual((query["lat"], query["lon"]), (["28.62"], ["77.22"]))
+        self.assertEqual(query["radius"], ["3"])
+        self.assertEqual(query["limit"], ["50"])
+        self.assertEqual(query["lang"], ["en"])
+        self.assertEqual(sorted(query["osm_tag"]), ["amenity:cafe", "shop:coffee", "shop:tea"])
+        self.assertLessEqual(call["timeout"], 12)  # a quick service: no long waits
         self.assertEqual(call["headers"]["User-agent"], "TripTribe/1.0")
 
-    def test_results_put_notable_places_first_and_skip_the_unnamed(self):
-        self.upstream(OVERPASS)
+    def test_every_kind_asks_for_its_own_tags(self):
+        fake = self.upstream(AROUND)
+        asked = {}
+        for kind in geo.KINDS:
+            self.nearby(kind=kind, bbox=DELHI_BOX)
+            asked[kind] = set(parse_qs(urlparse(fake.calls[-1]["url"]).query)["osm_tag"])
+        self.assertIn("historic:monument", asked["sights"])
+        self.assertIn("amenity:restaurant", asked["food"])
+        self.assertIn("tourism:hotel", asked["stays"])
+        self.assertIn("leisure:park", asked["nature"])
+        self.assertIn("shop:mall", asked["shopping"])
+        self.assertIn("railway:station", asked["transit"])
+        self.assertNotIn("highway:bus_stop", asked["transit"])  # they crowd out the metro and railway stations
+        self.assertIn("amenity:atm", asked["essentials"])
+        every = [tag for tags in asked.values() for tag in tags]
+        self.assertEqual(len(every), len(set(every)), "a tag belongs to one kind only")
+        self.assertTrue(all(re.fullmatch(r"[a-z_]+:[a-z_]+", tag) for tag in every), every)
+
+    def test_a_wide_view_asks_for_a_circle_of_at_most_fifteen_km(self):
+        fake = self.upstream(AROUND)
+        self.nearby(kind="food", bbox="77.00,28.40,77.24,28.64")
+        self.assertEqual(parse_qs(urlparse(fake.calls[0]["url"]).query)["radius"], ["15"])
+        self.nearby(kind="food", bbox="77.21,28.61,77.212,28.612")  # very close in: snaps out to a 0.02° box
+        self.assertEqual(parse_qs(urlparse(fake.calls[1]["url"]).query)["radius"], ["2"])
+
+    def test_results_keep_photons_nearest_first_order_and_skip_the_unnamed(self):
+        self.upstream(AROUND)
         body = self.nearby(kind="cafes", bbox=DELHI_BOX).json()
         self.assertEqual(body["kind"], "cafes")
         results = body["results"]
-        self.assertEqual([x["name"] for x in results][:1], ["Indian Coffee House"])
-        self.assertEqual(sorted(x["name"] for x in results), ["Corner Chai", "Garden Cafe", "Indian Coffee House"])
-        coffee = results[0]
-        self.assertEqual((coffee["id"], coffee["kind"], coffee["tag"], coffee["category"], coffee["hours"], coffee["notable"]),
-                         ("n2", "cafes", "amenity=cafe", "Cafe", "Mo-Su 09:00-21:00", True))
-        garden = next(x for x in results if x["name"] == "Garden Cafe")
-        self.assertEqual((garden["id"], garden["lat"], garden["lon"], garden["area"]), ("w4", 28.61, 77.21, "Lodhi Colony"))
+        self.assertEqual([x["name"] for x in results], ["Indian Coffee House", "Corner Chai", "Garden Cafe"])
+        self.assertEqual(results[0], dict(id="N2", name="Indian Coffee House", category="Cafe", kind="cafes",
+                                          tag="amenity=cafe", lat=28.6201, lon=77.2201, area="Connaught Place",
+                                          city="New Delhi", state="Delhi", hours=None, notable=False))
+        self.assertEqual((results[1]["tag"], results[1]["category"]), ("shop=tea", "Tea"))
+        self.assertEqual((results[2]["id"], results[2]["area"]), ("W4", "Lodhi Colony"))
 
     def test_essentials_without_a_name_get_a_plain_label(self):
-        self.upstream({"elements": [element(9, 28.62, 77.22, amenity="atm"),
-                                    element(10, 28.621, 77.221, amenity="atm", operator="State Bank of India"),
-                                    element(11, 28.622, 77.222, amenity="toilets")]})
+        self.upstream({"features": [around("", 77.22, 28.62, value="atm", osm=("N", 9)),
+                                    around("State Bank of India", 77.221, 28.621, value="atm", osm=("N", 10)),
+                                    around("", 77.222, 28.622, value="toilets", osm=("N", 11))]})
         results = self.nearby(kind="essentials", bbox=DELHI_BOX).json()["results"]
-        self.assertEqual(sorted(x["name"] for x in results), ["ATM", "State Bank of India", "Toilets"])
+        self.assertEqual([x["name"] for x in results], ["ATM", "State Bank of India", "Toilets"])
 
-    def test_at_most_sixty_results(self):
-        many = {"elements": [element(i, 28.6 + i / 10000, 77.2 + i / 10000, amenity="restaurant", name=f"Dhaba {i}")
-                             for i in range(1, 120)]}
+    def test_stations_are_called_stations(self):
+        # Photon can't tell a metro station from a railway station: both are railway=station.
+        self.upstream({"features": [around("Rajiv Chowk", 77.219, 28.633, key="railway", value="station")]})
+        result, = self.nearby(kind="transit", bbox=DELHI_BOX).json()["results"]
+        self.assertEqual(result["category"], "Station")
+
+    def test_at_most_fifty_results(self):
+        many = {"features": [around(f"Dhaba {i}", 77.2 + i / 10000, 28.6 + i / 10000, value="restaurant", osm=("N", i))
+                             for i in range(1, 80)]}
         self.upstream(many)
-        self.assertEqual(len(self.nearby(kind="food", bbox=DELHI_BOX).json()["results"]), 60)
+        self.assertEqual(len(self.nearby(kind="food", bbox=DELHI_BOX).json()["results"]), 50)
 
     def test_neighbouring_views_share_one_cached_answer(self):
-        fake = self.upstream(OVERPASS)
+        fake = self.upstream(AROUND)
         a = self.nearby(kind="cafes", bbox="77.205,28.601,77.238,28.639").json()
         b = self.nearby(client=TestClient(module.app), kind="cafes", bbox="77.201,28.605,77.235,28.638").json()
         self.assertEqual(len(fake.calls), 1)
@@ -292,52 +321,43 @@ class NearbyTests(GeoCase):
         self.nearby(kind="food", bbox="77.205,28.601,77.238,28.639")
         self.assertEqual(len(fake.calls), 2)
 
+    def test_answers_from_the_old_overpass_cache_are_not_reused(self):
+        # Overpass answers were cached by box; Photon's answers are a different shape of question.
+        store.geo_put("nearby:cafes:77.20,28.60,77.24,28.64", [{"id": "n1", "name": "Old"}], geo.NEARBY_TTL)
+        fake = self.upstream(AROUND)
+        results = self.nearby(kind="cafes", bbox=DELHI_BOX).json()["results"]
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual(results[0]["name"], "Indian Coffee House")
+
     def test_each_person_is_throttled(self):
-        self.upstream(OVERPASS)
+        self.upstream(AROUND)
         with mock.patch.dict(util.LIMITS, {"geo_nearby": (2, 600)}):
             self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 200)
             self.assertEqual(self.nearby(kind="food", bbox=DELHI_BOX).status_code, 200)
             self.assertEqual(self.nearby(kind="stays", bbox=DELHI_BOX).status_code, 429)
 
-    def test_overpass_slow_or_down_is_a_friendly_503(self):
-        # Every server busy: the main one times out and the fallback says 504.
-        fake = self.upstream(socket.timeout("slow"), HTTPError("u", 504, "gateway", {}, None), OVERPASS)
-        r = self.nearby(kind="cafes", bbox=DELHI_BOX)
-        self.assertEqual(r.status_code, 503)
-        self.assertIn("Try again", r.json()["detail"])
+    def test_photon_slow_or_down_is_a_friendly_503_and_nothing_is_cached(self):
+        fake = self.upstream(socket.timeout("slow"), HTTPError("u", 503, "busy", {}, None), b"<html>oops</html>", AROUND)
+        for _ in range(3):
+            r = self.nearby(kind="cafes", bbox=DELHI_BOX)
+            self.assertEqual(r.status_code, 503)
+            self.assertIn("Try again", r.json()["detail"])
         self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 200)
-        self.assertEqual(len(fake.calls), 3)
+        self.assertEqual(len(fake.calls), 4)
 
-    def test_a_busy_overpass_falls_back_to_the_next_public_server(self):
-        fake = self.upstream(HTTPError("u", 429, "busy", {}, None), OVERPASS)
-        r = self.nearby(kind="cafes", bbox=DELHI_BOX)
-        self.assertEqual(r.status_code, 200, r.text)
-        self.assertEqual([c["url"] for c in fake.calls],
-                         ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"])
-        self.assertEqual(fake.calls[0]["data"], fake.calls[1]["data"])  # the same question to both
+    def test_nonsense_or_a_refusal_from_photon_is_a_502(self):
+        for answer in ([], {"features": "no"}, HTTPError("u", 400, "bad request", {}, None)):
+            self.upstream(answer)
+            r = self.nearby(kind="cafes", bbox=DELHI_BOX)
+            self.assertEqual(r.status_code, 502, answer)
+            self.assertIn("Try again", r.json()["detail"])
 
-    def test_an_error_page_instead_of_data_counts_as_busy(self):
-        # A broken server can answer 200 with an HTML "runtime error" page; ask the next one.
-        page = b'<?xml version="1.0"?><html><body><p>Error: runtime error: open64</p></body></html>'
-        fake = self.upstream(page, OVERPASS)
-        self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 200)
-        self.assertEqual(len(fake.calls), 2)
-
-    def test_the_main_server_gets_longer_than_the_fallback(self):
-        fake = self.upstream(socket.timeout("slow"), OVERPASS)
-        self.nearby(kind="cafes", bbox=DELHI_BOX)
-        first, second = fake.calls
-        self.assertGreaterEqual(first["timeout"], 40)  # it queues requests for 40 s and more when busy
-        self.assertLess(second["timeout"], first["timeout"])
-
-    def test_a_refused_query_is_not_retried_elsewhere(self):
-        fake = self.upstream(HTTPError("u", 400, "bad query", {}, None), OVERPASS)
-        self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 502)
-        self.assertEqual(len(fake.calls), 1)
-
-    def test_overpass_refusing_the_query_is_a_502(self):
-        self.upstream(HTTPError("u", 400, "bad query", {}, None))
-        self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 502)
+    def test_no_request_goes_to_overpass_any_more(self):
+        self.assertFalse(hasattr(geo, "OVERPASS_SERVERS"))
+        fake = self.upstream(AROUND)
+        for kind in geo.KINDS:
+            self.nearby(kind=kind, bbox=DELHI_BOX)
+        self.assertTrue(all(c["url"].startswith("https://photon.komoot.io/") for c in fake.calls))
 
 
 if __name__ == "__main__":
