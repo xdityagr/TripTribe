@@ -85,6 +85,9 @@ def create_trip(page):
         goto(page, "home")
     trip = page.evaluate(
         """async () => {
+            await fetch('/api/profile', {method: 'POST', headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({name: 'Aanya Rao', home: 'Bengaluru',
+                                    style: {name: 'Heritage hunter', pace: 'Balanced', interests: ['Heritage', 'Food']}})});
             const r = await fetch('/api/trips', {method: 'POST', headers: {'Content-Type': 'application/json'},
               body: JSON.stringify({city: 'Udaipur', date: '2026-12-25', members: ['Aanya', 'Rohan', 'Kabir', 'Isha'],
                                     interests: ['Heritage', 'Food']})});
@@ -186,6 +189,20 @@ def check_calendar_keyboard(browser, ctx):
     cal.get_by_role("button", name="Next month").click()
     page.wait_for_timeout(500)
     expect("January 2027" in cal.inner_text(), "next month heading is not January 2027")
+    # Arrow keys keep working after a month change, from whichever day has focus.
+    day("2027-01-11").focus()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(350)
+    expect(page.evaluate("document.activeElement.dataset.date") == "2027-01-12",
+           "ArrowRight after changing month did not move to 12 Jan")
+    expect("January 2027" in cal.inner_text(), "arrow key after a month change jumped to another month")
+    day("2027-01-31").focus()
+    page.keyboard.press("ArrowDown")
+    page.wait_for_timeout(450)
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(450)
+    expect(page.evaluate("document.activeElement.dataset.date") == "2027-02-08",
+           "after crossing into February by keyboard, ArrowRight did not reach 8 Feb")
     return page.errors
 
 
@@ -198,6 +215,14 @@ def check_sheet_keyboard(browser, ctx):
     dialog = page.locator('[role="dialog"][aria-modal="true"]')
     expect(dialog.is_visible(), "sheet did not open")
     expect(page.evaluate("!!document.activeElement.closest('[role=dialog]')"), "focus did not move into the sheet")
+    inside = "!!document.activeElement.closest('[role=dialog]')"
+    page.locator('[role="dialog"] button').last.focus()
+    page.keyboard.press("Tab")
+    expect(page.evaluate(inside), "Tab from the last control left the sheet")
+    page.locator('[role="dialog"] button:not([disabled])').first.focus()
+    page.keyboard.press("Shift+Tab")
+    expect(page.evaluate(inside) and page.evaluate("document.activeElement.tagName") == "BUTTON",
+           "Shift+Tab from the first control did not wrap to a button in the sheet")
     page.keyboard.press("Escape")
     page.wait_for_timeout(700)
     expect(dialog.count() == 0, "Escape did not close the sheet")
@@ -213,35 +238,39 @@ def check_sheet_keyboard(browser, ctx):
 def check_nav_overlap(browser, ctx):
     page = open_page(browser)
     trip = ctx["create_trip"](page)
-    for route in ("home", "trips", f"trip/{trip}", "community"):
+    for route in ("home", "trips", f"trip/{trip}", f"trip/{trip}/money", "map", "community", "profile"):
         goto(page, route)
+        page.wait_for_timeout(500)
         expect(page.locator(".tt-nav").is_visible(), f"navbar not visible on #{route}")
-        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.evaluate("window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})")
         page.wait_for_timeout(400)
         covered = page.evaluate(
             """() => {
-                const els = [...document.querySelectorAll('main a, main button, main input, main select, main textarea')]
+                const els = [...document.querySelectorAll('.tt-screen:not([inert]) :is(a, button, input, textarea, [tabindex="0"])')]
                   .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0
-                                 && getComputedStyle(e).visibility !== 'hidden'; });
+                                 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[role=dialog], .tt-map-sheet'); });
                 const last = els[els.length - 1];
-                if (!last) return 'no focusable element in main';
+                if (!last) return 'no control on screen';
                 const r = last.getBoundingClientRect();
+                if (r.bottom > innerHeight + 1) return '';  // still below the fold: not a fixed overlap
                 const hit = document.elementFromPoint(r.left + r.width / 2, Math.min(r.top + r.height / 2, innerHeight - 1));
-                return hit && (hit === last || last.contains(hit)) ? '' : (last.textContent || last.tagName).trim().slice(0, 40);
+                return hit && (hit === last || last.contains(hit)) ? '' : (last.getAttribute('aria-label') || last.textContent || last.tagName).trim().slice(0, 40);
             }"""
         )
-        expect(not covered, f"#{route}: last control is covered: {covered}")
-    goto(page, "plan/Udaipur/1")
-    expect(page.locator(".tt-nav").count() == 0, "navbar should be hidden in the plan flow")
-    goto(page, "map")
-    expect(page.get_by_text("Map", exact=True).first.is_visible(), "#map shows no Map screen")
+        expect(not covered, f"#{route}: last control is covered by the navbar: {covered}")
+    for route in ("plan", f"place/udaipur-1", "onboarding"):
+        goto(page, route)
+        page.wait_for_timeout(400)
+        expect(page.locator(".tt-nav").count() == 0, f"navbar should be hidden on #{route}")
     return page.errors
 
 
 def check_nav_fallback(browser, ctx):
     page = open_page(browser)
     emulate_features(page, [{"name": "prefers-reduced-transparency", "value": "reduce"}])
+    ctx["create_trip"](page)
     goto(page, "trips")
+    page.wait_for_timeout(400)
     style = page.evaluate(
         "(() => { const s = getComputedStyle(document.querySelector('.tt-nav')); return [s.backdropFilter, s.backgroundColor]; })()"
     )
@@ -267,35 +296,69 @@ def check_kit_reduced(browser, ctx):
     return page.errors
 
 
-def open_first_trip(page):
+def open_trip(page, trip):
     goto(page, "trips")
-    page.locator("main .destcard").first.click()
+    page.wait_for_timeout(500)
+    page.evaluate(f"location.hash = 'trip/{trip}'")
     page.wait_for_function("location.hash.startsWith('#trip/')", timeout=5000)
     page.wait_for_timeout(700)
 
 
+def screen_ok(page):
+    return page.evaluate(
+        """() => { const s = document.querySelector('.tt-screen:not([inert])');
+                   if (!s) return 'no screen';
+                   const r = s.getBoundingClientRect(), o = getComputedStyle(s).opacity;
+                   return s.innerText.trim().length > 0 && r.height > 200 && +o > 0.99 && Math.abs(r.left) < 2 ? '' :
+                          `text=${s.innerText.trim().length} h=${Math.round(r.height)} opacity=${o} left=${Math.round(r.left)}`; }"""
+    )
+
+
 def check_back_forward(browser, ctx):
     page = open_page(browser)
-    ctx["create_trip"](page)
-    open_first_trip(page)
+    trip = ctx["create_trip"](page)
+    open_trip(page, trip)
     page.go_back()
     page.wait_for_timeout(800)
     expect(page.evaluate("location.hash") == "#trips", "back did not return to #trips")
-    expect("My trips" in page.locator("main").inner_text(), "Trips screen is blank after going back")
+    expect(not screen_ok(page), f"Trips screen not shown after going back: {screen_ok(page)}")
     page.go_forward()
     page.wait_for_timeout(800)
     expect(page.evaluate("location.hash").startswith("#trip/"), "forward did not reopen the trip")
-    size = page.evaluate("(() => { const m = document.querySelector('main'); return [m.offsetHeight, m.innerText.trim().length]; })()")
-    expect(size[0] > 200 and size[1] > 0, f"trip screen blank after forward: {size}")
+    expect(not screen_ok(page), f"trip screen not shown after forward: {screen_ok(page)}")
     goto(page, "story/missing")
-    page.wait_for_timeout(600)
+    page.wait_for_timeout(800)
     expect(page.locator(".tt-toast").is_visible(), "missing story link shows no message")
     page.goto(f"{ctx['base']}/#join/bad")
     page.wait_for_timeout(1500)
     expect(page.evaluate("location.hash") == "#home", "a bad join link did not land on #home")
     expect(page.locator(".tt-toast").is_visible(), "a bad join link shows no message")
-    # The app legitimately logs failed API calls (404/400) for the bad links above.
+    # The app logs failed API calls (404/400) for the bad links above.
     return [e for e in page.errors if "Failed to load resource" not in e]
+
+
+def check_transitions_scrolled(browser, ctx):
+    """Switching tabs from a scrolled page: no visible scroll jump, and the navbar lens stays in the bar."""
+    page = open_page(browser)
+    ctx["create_trip"](page)
+    goto(page, "home")
+    page.wait_for_timeout(800)
+    page.evaluate("window.scrollTo({top: 900, behavior: 'instant'})")
+    page.wait_for_timeout(300)
+    page.get_by_role("button", name="Trips").click()
+    samples = []
+    for _ in range(14):
+        samples.append(page.evaluate(
+            """() => { const nav = document.querySelector('.tt-nav').getBoundingClientRect();
+                       const lens = document.querySelector('.tt-nav-lens')?.getBoundingClientRect();
+                       const s = document.querySelector('.tt-screen:not([inert])')?.getBoundingClientRect();
+                       return [lens ? lens.top - nav.top : 0, s ? s.top : 0, scrollY]; }"""))
+        page.wait_for_timeout(30)
+    lens_off = max(abs(x[0]) for x in samples)
+    tops = [round(x[1]) for x in samples]
+    expect(lens_off <= 8, f"navbar lens left the bar by {lens_off:.0f}px during the switch")
+    expect(max(tops) - min(tops) <= 4, f"entering screen moved vertically during the switch: {tops}")
+    return page.errors
 
 
 def drag_from_edge(page):
@@ -309,8 +372,8 @@ def drag_from_edge(page):
 
 def check_swipe_back(browser, ctx):
     page = open_page(browser, init_script="Object.defineProperty(navigator, 'standalone', {get: () => true})")
-    ctx["create_trip"](page)
-    open_first_trip(page)
+    trip = ctx["create_trip"](page)
+    open_trip(page, trip)
     page.mouse.move(4, 420)
     page.mouse.down()
     for i in range(1, 7):
@@ -319,15 +382,15 @@ def check_swipe_back(browser, ctx):
     page.mouse.up()
     page.wait_for_timeout(900)
     expect(page.evaluate("location.hash").startswith("#trip/"), "a short, slow edge drag went back")
-    x = page.evaluate("getComputedStyle(document.querySelector('.tt-screen')).transform")
+    x = page.evaluate("getComputedStyle(document.querySelector('.tt-screen:not([inert])')).transform")
     expect(x in ("none", "matrix(1, 0, 0, 1, 0, 0)"), f"screen did not spring back after a short drag: {x}")
     drag_from_edge(page)
     page.wait_for_timeout(1000)
     expect(page.evaluate("location.hash") == "#trips", "edge swipe did not go back when installed")
     errors = list(page.errors)
     plain = open_page(browser)
-    ctx["create_trip"](plain)
-    open_first_trip(plain)
+    trip2 = ctx["create_trip"](plain)
+    open_trip(plain, trip2)
     drag_from_edge(plain)
     plain.wait_for_timeout(1000)
     expect(plain.evaluate("location.hash").startswith("#trip/"), "edge swipe navigated in a browser tab")

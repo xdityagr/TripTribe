@@ -1,4 +1,6 @@
 """Editorial starter catalogue. All hours, fares and durations are indicative."""
+from datetime import date, timedelta
+
 CITIES = {
     "Jaipur": ["Rajasthan", "Palaces, craft and the old city", 26.9239, 75.8267],
     "Udaipur": ["Rajasthan", "Lakes, galleries and palace courtyards", 24.575, 73.681],
@@ -71,3 +73,109 @@ for city, rows in ROWS.items():
         PLACES[key] = dict(id=key, city=city, name=name, tag=tag, lat=lat, lon=lon,
             opens=opens*60, closes=closes*60, minutes=minutes, fee=fee,
             indoor=bool(indoor), gem=bool(gem), note=note)
+
+# ---------------------------------------------------------------------------
+# Editorial data for the overhaul. Indicative, like the places above.
+
+# Home cities: every catalogue city plus the big metros. lat/lon is the city
+# centre (the catalogue cities reuse CITIES); airport is the IATA code of the
+# city's nearest airport with scheduled flights.
+_METROS = {
+    "Bengaluru": ("Karnataka", 12.9716, 77.5946, "BLR"),
+    "Mumbai": ("Maharashtra", 19.076, 72.8777, "BOM"),
+    "Chennai": ("Tamil Nadu", 13.0827, 80.2707, "MAA"),
+    "Hyderabad": ("Telangana", 17.385, 78.4867, "HYD"),
+    "Kolkata": ("West Bengal", 22.5726, 88.3639, "CCU"),
+    "Pune": ("Maharashtra", 18.5204, 73.8567, "PNQ"),
+    "Ahmedabad": ("Gujarat", 23.0225, 72.5714, "AMD"),
+    "Lucknow": ("Uttar Pradesh", 26.8467, 80.9462, "LKO"),
+    "Chandigarh": ("Chandigarh", 30.7333, 76.7794, "IXC"),
+}
+_AIRPORTS = {"Jaipur": "JAI", "Udaipur": "UDR", "Kochi": "COK", "Panaji": "GOI", "Mysuru": "MYQ", "Delhi": "DEL"}
+HOME_CITIES = dict(sorted(
+    [(name, dict(state=state, lat=lat, lon=lon, airport=_AIRPORTS[name])) for name, (state, _, lat, lon) in CITIES.items()]
+    + [(name, dict(state=state, lat=lat, lon=lon, airport=code)) for name, (state, lat, lon, code) in _METROS.items()]))
+
+# Holidays for 2026 and 2027. "Public holiday" entries are the Government of
+# India's gazetted list for central government offices (DoP&T O.M. of 3 July
+# 2025 for 2026, with Bakrid moved to 28 May and Ambedkar Jayanti added by later
+# orders; O.M. of 16 July 2026 for 2027). "Festival" entries are widely observed
+# days from its restricted list. Festival dates follow the lunar calendar and
+# can shift by a day locally, so treat every date here as indicative.
+_HOLIDAYS = {
+    "Public holiday": [
+        ("2026-01-26", "Republic Day"), ("2026-03-04", "Holi"), ("2026-03-21", "Id-ul-Fitr"),
+        ("2026-03-26", "Ram Navami"), ("2026-03-31", "Mahavir Jayanti"), ("2026-04-03", "Good Friday"),
+        ("2026-04-14", "Ambedkar Jayanti"), ("2026-05-01", "Buddha Purnima"), ("2026-05-28", "Bakrid"),
+        ("2026-06-26", "Muharram"), ("2026-08-15", "Independence Day"), ("2026-08-26", "Milad-un-Nabi"),
+        ("2026-09-04", "Janmashtami"), ("2026-10-02", "Gandhi Jayanti"), ("2026-10-20", "Dussehra"),
+        ("2026-11-08", "Diwali"), ("2026-11-24", "Guru Nanak Jayanti"), ("2026-12-25", "Christmas"),
+        ("2027-01-26", "Republic Day"), ("2027-03-10", "Id-ul-Fitr"), ("2027-03-23", "Holi"),
+        ("2027-03-26", "Good Friday"), ("2027-04-15", "Ram Navami"), ("2027-04-19", "Mahavir Jayanti"),
+        ("2027-05-17", "Bakrid"), ("2027-05-20", "Buddha Purnima"), ("2027-06-16", "Muharram"),
+        ("2027-08-15", "Independence Day"), ("2027-08-15", "Milad-un-Nabi"), ("2027-08-25", "Janmashtami"),
+        ("2027-10-02", "Gandhi Jayanti"), ("2027-10-09", "Dussehra"), ("2027-10-29", "Diwali"),
+        ("2027-11-14", "Guru Nanak Jayanti"), ("2027-12-25", "Christmas"),
+    ],
+    "Festival": [
+        ("2026-01-14", "Makar Sankranti / Pongal"), ("2026-02-15", "Maha Shivratri"),
+        ("2026-03-19", "Ugadi / Gudi Padwa"), ("2026-08-26", "Onam"), ("2026-08-28", "Raksha Bandhan"),
+        ("2026-09-14", "Ganesh Chaturthi"), ("2026-11-11", "Bhai Dooj"), ("2026-11-15", "Chhath Puja"),
+        ("2027-01-14", "Makar Sankranti"), ("2027-01-15", "Pongal"), ("2027-03-06", "Maha Shivratri"),
+        ("2027-04-07", "Ugadi / Gudi Padwa"), ("2027-08-17", "Raksha Bandhan"), ("2027-09-04", "Ganesh Chaturthi"),
+        ("2027-09-12", "Onam"), ("2027-10-31", "Bhai Dooj"), ("2027-11-04", "Chhath Puja"),
+    ],
+}
+HOLIDAYS = sorted((dict(date=day, name=name, kind=kind) for kind, rows in _HOLIDAYS.items() for day, name in rows),
+                  key=lambda h: (h["date"], h["kind"] != "Public holiday"))
+
+
+def long_weekends(holidays):
+    """Breaks that public holidays make with the weekend.
+
+    A holiday on a Friday or Monday joins its weekend. One on a Thursday or
+    Tuesday does too, with the Friday or Monday between taken as a bridge day.
+    Breaks that touch or overlap are merged; leave counts the bridge days."""
+    days_off = {h["date"] for h in holidays if h["kind"] == "Public holiday"}
+    spans = []
+    for h in holidays:
+        d = date.fromisoformat(h["date"])
+        reach = {0: (-2, 0), 1: (-3, 0), 3: (0, 3), 4: (0, 2)}.get(d.weekday())
+        if h["kind"] == "Public holiday" and reach:
+            spans.append([d+timedelta(reach[0]), d+timedelta(reach[1]), [h["name"]]])
+    merged = []
+    for start, end, names in sorted(spans):
+        if merged and start <= merged[-1][1]+timedelta(1):
+            last = merged[-1]
+            last[1] = max(last[1], end)
+            last[2] += [n for n in names if n not in last[2]]
+        else:
+            merged.append([start, end, names])
+    result = []
+    for start, end, names in merged:
+        span = [start+timedelta(i) for i in range((end-start).days+1)]
+        leave = sum(d.weekday() < 5 and d.isoformat() not in days_off for d in span)
+        result.append(dict(start=start.isoformat(), end=end.isoformat(), days=len(span),
+                           holiday=" · ".join(names), leave=leave))
+    return result
+
+
+LONG_WEEKENDS = long_weekends(HOLIDAYS)
+
+# Per destination: the best months (1-12), the usual way of getting around (a
+# key of engine.MODES), a typical spend per person per day in rupees (stay,
+# food, local travel and entries) and a one-line season note.
+CITY_INFO = {
+    "Jaipur": dict(best_months=[10, 11, 12, 1, 2, 3], mode="Auto", day_cost=2600,
+                   season="Cool, dry days from October to March"),
+    "Udaipur": dict(best_months=[9, 10, 11, 12, 1, 2, 3], mode="Auto", day_cost=3000,
+                    season="Full lakes after the monsoon and mild winter days"),
+    "Kochi": dict(best_months=[10, 11, 12, 1, 2, 3], mode="Auto", day_cost=2800,
+                  season="Dry, breezy weather between the monsoons"),
+    "Panaji": dict(best_months=[11, 12, 1, 2, 3], mode="Taxi", day_cost=3400,
+                   season="Sunny and festive from November to March"),
+    "Mysuru": dict(best_months=[10, 11, 12, 1, 2], mode="Auto", day_cost=2200,
+                   season="Pleasant from Dasara in October through February"),
+    "Delhi": dict(best_months=[10, 11, 2, 3], mode="Bus / metro", day_cost=3200,
+                  season="Mild in autumn and spring; winter brings fog"),
+}
