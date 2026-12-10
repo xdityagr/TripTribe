@@ -3,8 +3,26 @@ import assert from "node:assert/strict";
 import {
   readPost, readPage, readPhoto, feedPath, mergePosts, visiblePosts, feedReducer, EMPTY_FEED, withLike, settleLike,
   likeTracker, postedAt, timeAgo, timeAgoLong, canDelete, readPostReply, postUrl, tripSnapshot, postContext,
-  isPhotoPost, isTripPost,
+  isPhotoPost, isTripPost, ownTrip,
 } from "./posts.js";
+
+test("ownTrip: by id when the snapshot has one, else your own post matched by city, title and length", () => {
+  const trips = [
+    { id: "a", city: "Udaipur", title: "Udaipur journal", duration: 2 },
+    { id: "b", city: "Udaipur", title: "Udaipur journal", duration: 3 },
+    { id: "c", city: "Goa", title: "Goa journal", duration: 3 },
+  ];
+  const snap = (x) => tripSnapshot({ kind: "trip", trip: x });
+  assert.equal(ownTrip(snap({ id: "c", city: "Goa", days: 3 }), { mine: false }, trips).id, "c");
+  assert.equal(ownTrip(snap({ id: "zz", city: "Goa", days: 3 }), { mine: true }, trips), null);
+  // The real snapshot has no id: match your own post, never someone else's.
+  const real = snap({ city: "Udaipur", title: "Udaipur journal", days: 2, stops: ["udaipur-1"] });
+  assert.equal(ownTrip(real, { mine: true }, trips).id, "a");
+  assert.equal(ownTrip(real, { mine: false }, trips), null);
+  // Two of yours fit: don't guess.
+  assert.equal(ownTrip(real, { mine: true }, [...trips, { id: "d", city: "Udaipur", title: "Udaipur journal", duration: 2 }]), null);
+  assert.equal(ownTrip(real, { mine: true }, undefined), null);
+});
 
 test("readPost fills every social field, legacy posts included", () => {
   const legacy = readPost({ id: 7, kind: "Join a day", host: "Meera", title: "Walk" });

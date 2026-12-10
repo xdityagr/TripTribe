@@ -41,10 +41,12 @@ const QUESTIONS = {
 // The guided composer: one question at a time, then a preview of the post as it will appear.
 //   start: { kind, trip } to open part-way in (the trip's "Share to Tribe", a photo shortcut).
 export function Composer({ open, start, city, onClose, onPosted }) {
-  const { data, notify } = useApp();
+  const { data, notify, go } = useApp();
   const reduce = useReducedMotion();
   const today = todayIso();
   const signedIn = !!data.account;
+  // Photo and trip posts (and photos on any post) need an account; the server says so too.
+  const needsAccount = (kind) => !signedIn && NEW_KINDS.some((x) => x.kind === kind);
   const blank = (s = {}) => ({
     kind: s.kind || null, date: null, place: null, title: "", text: "", capacity: 3, city, visibility: "city", trip: s.trip || null,
   });
@@ -66,7 +68,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
     if (!open) return;
     releasePreviews(kept.current);
     setUploads([]);
-    const s = start || {};
+    const s = needsAccount(start?.kind) ? {} : start || {};
     setD(blank(s));
     setStep(s.kind === "trip" && s.trip ? 2 : s.kind ? 1 : 0);
     setDir(1);
@@ -101,6 +103,16 @@ export function Composer({ open, start, city, onClose, onPosted }) {
     setStep((s) => Math.max(0, s - 1));
   };
   const choose = (kind) => {
+    if (needsAccount(kind)) {
+      notify(`Make an account to share ${kind === "trip" ? "trips" : "photos"}. It takes a minute.`, {
+        label: "Sign in",
+        onPress: () => {
+          onClose();
+          go("welcome");
+        },
+      });
+      return;
+    }
     if (kind !== d.kind) {
       releasePreviews(uploads);
       setUploads([]);
@@ -175,7 +187,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
                   </span>
                   <span className="tt-tribe-compose-tile-tx">
                     <b>{x.label}</b>
-                    <small>{x.blurb}</small>
+                    <small>{signedIn ? x.blurb : "Sign in to share"}</small>
                   </span>
                 </Pressable>
               </m.div>
@@ -383,7 +395,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
             aria-invalid={!!show("text")} />
           {show("text") && <em>{errs.text}</em>}
         </label>
-        {takesPhotos(d.kind) && (
+        {takesPhotos(d.kind) && signedIn && (
           <div className="tt-tribe-compose-meet">
             <b>Photos <small>optional</small></b>
             <PhotoPicker uploads={uploads} setUploads={setUploads} pick={pick} compact />

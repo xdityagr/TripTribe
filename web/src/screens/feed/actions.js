@@ -49,10 +49,11 @@ export function usePostActions(update) {
       } catch (e) {
         if (!tracker.isLatest(post.id, n)) return;
         update(post.id, (p) => withLike(p, !on));
-        notify(e.status === 404 ? "This post isn't here any more." : e.message);
+        if (e.status === 401) notify(e.message, { label: "Sign in", onPress: () => go("welcome") });
+        else notify(e.status === 404 ? "This post isn't here any more." : e.message);
       }
     },
-    [update, notify],
+    [update, notify, go],
   );
 
   const comment = useCallback(

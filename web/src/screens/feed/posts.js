@@ -217,6 +217,16 @@ export function tripSnapshot(post, places = {}) {
   };
 }
 
+// Your own trip behind a trip post, for "Open your trip". The snapshot may not carry the trip's
+// id (it's public), so on your own post match by city, title and length, and only if one fits.
+export function ownTrip(snap, post, trips = []) {
+  const list = Array.isArray(trips) ? trips : [];
+  if (snap.id) return list.find((x) => x.id === snap.id) || null;
+  if (!post?.mine) return null;
+  const fits = list.filter((x) => x.city === snap.city && (x.title || "") === snap.title && +x.duration === snap.days);
+  return fits.length === 1 ? fits[0] : null;
+}
+
 // The quiet line under the author's name: where, and what kind of post.
 export function postContext(post, places = {}) {
   const place = post.place && places[post.place];

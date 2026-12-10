@@ -93,7 +93,7 @@ export default function PostDetail({ id }) {
         const r = readPostReply(await api("posts/" + enc(post.id)));
         setComments(r.comments);
       }
-      update(post.id, (p) => ({ comments: (p.comments || 0) + 1 }));
+      update(post.id, (p) => ({ comments: Number.isFinite(reply?.comments) ? reply.comments : (p.comments || 0) + 1 }));
       setText("");
       requestAnimationFrame(() => listEnd.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" }));
     } catch (e) {
@@ -113,7 +113,8 @@ export default function PostDetail({ id }) {
     setComments((list) => list.filter((x) => x.id !== c.id));
     update(post.id, (p) => ({ comments: Math.max(0, (p.comments || 0) - 1) }));
     try {
-      await api("comments/" + enc(c.id), { op: "delete" });
+      const reply = await api("comments/" + enc(c.id), { op: "delete" });
+      if (Number.isFinite(reply?.comments)) update(post.id, { comments: reply.comments });
     } catch (e) {
       setComments(before);
       update(post.id, (p) => ({ comments: (p.comments || 0) + 1 }));
@@ -253,6 +254,14 @@ export default function PostDetail({ id }) {
             <div ref={listEnd} className="tt-post-end" />
           </section>
 
+          {!data.account ? (
+            <div className="tt-post-say is-guest">
+              <span>Make an account to comment and like.</span>
+              <Pressable className="tt-tribe-join" onClick={() => go("welcome")}>
+                Sign in
+              </Pressable>
+            </div>
+          ) : (
           <form className="tt-post-say" onSubmit={(e) => (e.preventDefault(), send())}>
             <Avatar name={meName} src={data.account?.avatar} size={36} you />
             <label className="tt-post-say-box">
@@ -276,6 +285,7 @@ export default function PostDetail({ id }) {
               )}
             </AnimatePresence>
           </form>
+          )}
         </>
       )}
 

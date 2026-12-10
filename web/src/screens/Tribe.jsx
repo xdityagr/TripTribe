@@ -217,7 +217,8 @@ export default function Tribe() {
     else if (scope === "city" && d.city !== city)
       notify(`Posted to the ${d.city} Tribe`, { label: "See it", onPress: () => pickCity(d.city) });
     else notify(d.kind === "trip" ? "Your trip is on the Tribe" : `Posted to the ${d.city} Tribe`);
-    if (reply && reply.id && reply.kind && (scope === "city" ? reply.city === city : true)) dispatch({ type: "prepend", post: readPost(reply) });
+    const made = reply?.post || (reply?.id && reply?.kind ? reply : null);
+    if (made && (scope === "city" ? made.city === city : true)) dispatch({ type: "prepend", post: readPost(made) });
     load();
   };
 

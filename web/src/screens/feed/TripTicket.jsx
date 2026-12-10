@@ -8,7 +8,7 @@ import { springs } from "../../kit/motion.js";
 import { Glyph } from "../tribe/Glyph";
 import { useDoubleTap } from "./Carousel";
 import { barcode, cityCode } from "../trips/ticket.js";
-import { tripSnapshot } from "./posts.js";
+import { ownTrip, tripSnapshot } from "./posts.js";
 
 // A shared trip as a ticket: the city's photo in the window, a punched perforation, the days,
 // stops and pace in serif figures, the first stops as a little route, and "Copy this trip".
@@ -19,7 +19,7 @@ export function TripTicket({ post, onCopy, copying, preview = false, onDoubleTap
   const city = cityPhoto(t.city);
   const src = t.cover?.thumb || city.small || city.src;
   const position = t.cover ? "50% 50%" : city.position || "50% 40%";
-  const yours = t.id && (data.trips || []).find((x) => x.id === t.id);
+  const yours = ownTrip(t, post, data.trips);
   const tap = useDoubleTap(preview ? null : onDoubleTap);
   const shown = t.stops.slice(0, 3);
   const more = Math.max(0, t.stopCount - shown.length);
@@ -78,13 +78,15 @@ export function TripTicket({ post, onCopy, copying, preview = false, onDoubleTap
               )}
             </ol>
           )}
-          {!preview && (yours || !post.mine) && (
+          {!preview && (
             <div className="tt-feed-trip-act">
               {yours ? (
                 <Pressable className="tt-feed-trip-btn is-light" onClick={() => go("trip/" + yours.id)}>
                   <TTIcon name="trips" size={19} />
                   Open your trip
                 </Pressable>
+              ) : post.mine ? (
+                <span className="tt-feed-trip-note">Travellers can copy this plan into a trip of their own.</span>
               ) : (
                 <Pressable className="tt-feed-trip-btn" disabled={!onCopy || copying} onClick={() => onCopy?.(post)}>
                   <AnimatePresence mode="popLayout" initial={false}>
