@@ -11,7 +11,7 @@ import { TTIcon } from "../../kit/icons";
 import { stagger } from "../../kit/motion.js";
 import { Glyph } from "../people/Glyph";
 import { PersonRow, Pill } from "../people/PersonRow";
-import { useDebounced, useLoad } from "../people/hooks.js";
+import { errorText, useDebounced, useLoad } from "../people/hooks.js";
 import { rankPeople, tribeLists } from "../people/relation.js";
 import { canSearch, searchQuery } from "../people/username.js";
 import { INVITE_STATUS, inviteLine, inviteRows, inviteState, inviteSummary } from "./people-invites.js";
@@ -26,14 +26,18 @@ function useInvite(trip, refresh) {
   const [busy, setBusy] = useState(null);
   const invite = async (p) => {
     setBusy(p.username);
-    try {
-      await api(`trips/${trip.id}/add`, { username: p.username });
+    const remember = (status, id = null) =>
       setSent((s) => [...s.filter((x) => x.username !== p.username),
-        { username: p.username, name: p.name || p.username, avatar: p.avatar || null, status: "pending", at: Date.now() }]);
+        { id, username: p.username, name: p.name || p.username, avatar: p.avatar || null, status, at: Date.now() }]);
+    try {
+      const r = await api(`trips/${trip.id}/add`, { username: p.username });
+      remember("pending", r?.invite?.id ?? null);
       notify(`${firstName(p.name || p.username)} is invited to ${trip.city}`);
       refresh?.();
     } catch (e) {
-      notify(e.status === 404 ? "This needs the updated TripTribe server." : e.message);
+      // 409: they're already on the trip (say, through the invite link).
+      if (e.status === 409) remember("accepted");
+      notify(errorText(e));
     } finally {
       setBusy(null);
     }

@@ -13,8 +13,8 @@ test("bioLeft counts code points", () => {
 });
 
 test("privacy defaults, help and summary", () => {
-  assert.deepEqual(privacyOf(null), { discoverable: "everyone", add_to_trips: "tribe" });
-  assert.deepEqual(privacyOf({ privacy: { discoverable: "nobody", add_to_trips: "bad" } }), { discoverable: "nobody", add_to_trips: "tribe" });
+  assert.deepEqual(privacyOf(null), { discoverable: "everyone", add_to_trips: "everyone" });
+  assert.deepEqual(privacyOf({ privacy: { discoverable: "nobody", add_to_trips: "bad" } }), { discoverable: "nobody", add_to_trips: "everyone" });
   for (const k of ["discoverable", "add_to_trips"]) for (const v of ["everyone", "tribe", "nobody"]) assert.ok(privacyHelp(k, v));
   assert.equal(privacySummary({ discoverable: "everyone", add_to_trips: "tribe" }), "Found by everyone · Added to trips by your tribe");
 });
@@ -31,7 +31,7 @@ test("profileDraft reads /api/home", () => {
   assert.equal(d.name, "");
   assert.equal(d.username, "aanya");
   assert.deepEqual(d.languages, ["Hindi"]);
-  assert.deepEqual(d.privacy, { discoverable: "everyone", add_to_trips: "tribe" });
+  assert.deepEqual(d.privacy, { discoverable: "everyone", add_to_trips: "everyone" });
   assert.equal(profileDraft({}).username, "");
 });
 
@@ -42,7 +42,7 @@ test("profileChanges sends only what changed", () => {
     privacy: { ...before.privacy, discoverable: "tribe" } };
   assert.deepEqual(profileChanges(before, after), {
     name: "Aanya S", bio: "Hi there", languages: ["Hindi", "Tamil"], cover: "Kochi",
-    privacy: { discoverable: "tribe", add_to_trips: "tribe" },
+    privacy: { discoverable: "tribe", add_to_trips: "everyone" },
   });
   assert.deepEqual(profileChanges(before, { ...before, name: "  " }), {});
   assert.deepEqual(profileChanges(before, { ...before, bio: "" }), { bio: "" });

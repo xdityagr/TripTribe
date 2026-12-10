@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   toMs, timeAgo, targetOf, activityText, activityIcon, activityActions, activityRoute, groupActivity, unreadCount, KNOWN_KINDS,
+  activityState,
 } from "./activity.js";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
@@ -81,4 +82,44 @@ test("groupActivity splits new from earlier, newest first", () => {
   assert.deepEqual(groupActivity([{ id: 1, read: true, at: 1 }]).map((x) => x.key), ["earlier"]);
   assert.deepEqual(groupActivity(null), []);
   assert.equal(unreadCount(items), 3);
+});
+
+// The shapes the accounts server sends (backend/social.py).
+test("server shapes: nested trip, invite status, tribe relation", () => {
+  const invite = { id: 1, kind: "trip_invite", actor: { username: "kiran" },
+    target: { invite: "inv1", status: "pending", trip: { id: null, title: "Lakes", city: "Udaipur", date: "2026-12-25", duration: 3 } },
+    at: 1765350000000, read: false };
+  const t = targetOf(invite);
+  assert.equal(t.invite, "inv1");
+  assert.equal(t.trip, null);
+  assert.equal(t.city, "Udaipur");
+  assert.equal(t.title, "Lakes");
+  assert.equal(t.duration, 3);
+  assert.equal(activityActions(invite), "invite");
+  assert.equal(activityState(invite), null);
+  assert.equal(activityRoute(invite), "user/kiran");
+
+  const joined = { ...invite, target: { ...invite.target, status: "accepted", trip: { ...invite.target.trip, id: "t9" } } };
+  assert.equal(activityState(joined), "accepted");
+  assert.equal(activityActions(joined), null);
+  assert.equal(activityRoute(joined), "trip/t9");
+  assert.equal(activityState({ ...invite, target: { ...invite.target, status: "declined" } }), "declined");
+
+  const accept = { id: 2, kind: "trip_accept", actor: { username: "dev" }, target: { trip: { id: "t1", city: "Jaipur" } } };
+  assert.equal(targetOf(accept).trip, "t1");
+  assert.equal(activityRoute(accept), "trip/t1/people");
+  assert.equal(activityText(accept), "joined your Jaipur trip.");
+
+  const req = { id: 3, kind: "tribe_request", actor: { username: "arjun" }, target: { relation: "incoming" } };
+  assert.equal(activityActions(req), "tribe");
+  const done = { ...req, target: { relation: "tribe" } };
+  assert.equal(activityState(done), "accepted");
+  assert.equal(activityActions(done), null);
+  assert.equal(activityActions({ ...req, target: { relation: "none" } }), null);
+
+  const comment = { id: 4, kind: "comment", actor: { username: "r" },
+    target: { post: "p1", kind: "photo", title: "", city: "Kochi", thumb: "/x.webp", comment: "c1", text: "Lovely" } };
+  assert.equal(targetOf(comment).text, "Lovely");
+  assert.equal(activityRoute(comment), "post/p1");
+  assert.equal(toMs(1765350000000), 1765350000000);
 });

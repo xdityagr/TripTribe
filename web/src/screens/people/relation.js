@@ -47,6 +47,13 @@ export function personLine(p) {
   return [p?.username && "@" + p.username, p?.home].filter(Boolean).join(" · ");
 }
 
+// A suggestion's line: "@sana · 2 trips together" when the server counts shared trips.
+export function sharedLine(p) {
+  const n = Number(p?.trips) || 0;
+  if (!n) return personLine(p);
+  return [p?.username && "@" + p.username, n === 1 ? "1 trip together" : n + " trips together"].filter(Boolean).join(" · ");
+}
+
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const ORDER = { tribe: 0, incoming: 1, requested: 2, none: 3, self: 4 };
 

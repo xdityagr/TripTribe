@@ -765,8 +765,7 @@
   padding: 10px;
   text-align: left;
   color: var(--tt-ink);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.08);
+  background: #f6f3ec; /* paper, like a page torn from the journal */
 }
 .tt-account-tile.is-words small {
   font-size: 9.5px;

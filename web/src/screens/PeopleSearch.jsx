@@ -13,7 +13,7 @@ import { CodeSheet, shareProfile } from "./people/CodeSheet";
 import { PersonRow, RelationAction } from "./people/PersonRow";
 import { TribeStamp, StampSlot } from "./people/TribeStamp";
 import { useDebounced, useLoad, useNotch, useTribeOp } from "./people/hooks.js";
-import { applyTribeOp, rankPeople, relationAfter, tribeLists } from "./people/relation.js";
+import { applyTribeOp, rankPeople, relationAfter, sharedLine, tribeLists } from "./people/relation.js";
 import { canSearch, handle, profileLink, searchQuery } from "./people/username.js";
 
 const ease = [0.32, 0.72, 0, 1];
@@ -153,7 +153,7 @@ function People({ section }) {
               </div>
               <ul className="tt-account-list">
                 {lists.suggested.map((p, i) => (
-                  <PersonRow key={p.username} person={p} i={i} onOpen={() => open(p)}
+                  <PersonRow key={p.username} person={p} i={i} onOpen={() => open(p)} note={sharedLine(p)}
                     action={<RelationAction person={p} busy={busy === p.username} onOp={onOp} />} />
                 ))}
               </ul>

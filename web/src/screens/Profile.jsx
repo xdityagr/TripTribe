@@ -112,7 +112,11 @@ function ProfileMain({ section }) {
         { key: "days", label: "Days away", value: totals.days },
         { key: "cities", label: "Cities", value: totals.cities },
       ];
-  const mrz = mrzLines({ name, code, ...totals, year: new Date().getFullYear() });
+  // The machine-readable lines repeat the stub's figures, so they always agree with it.
+  const mrz = mrzLines({
+    name, code, ...totals, year: new Date().getFullYear(),
+    fields: account ? stats.map((s) => [s.value ?? 0, s.key.toUpperCase()]) : undefined,
+  });
   const posts = Array.isArray(me.data?.posts) ? me.data.posts.slice(0, 9) : [];
   const person = account && { ...account, name, home: data.home };
   const rise = (i) => ({

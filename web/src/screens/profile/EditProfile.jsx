@@ -37,7 +37,8 @@ function useUsernameCheck(username, current) {
     if (settled !== username || settled === current || usernameProblem(settled)) return;
     let live = true;
     api(`username?u=${encodeURIComponent(settled)}`)
-      .then((r) => live && setSt(r?.available ? { state: "available" } : { state: "taken", message: r?.reason || "Someone already has that one." }))
+      .then((r) => live && setSt(r?.available ? { state: "available" }
+        : { state: "taken", message: r?.reason || "Someone already has that one.", ideas: Array.isArray(r?.suggestions) ? r.suggestions : null }))
       .catch(() => live && setSt({ state: "error", message: "Couldn't check just now. We'll check when you save." }));
     return () => {
       live = false;
@@ -85,7 +86,9 @@ function AccountEdit() {
     }
   };
 
-  const ideas = check.state === "taken" ? usernameIdeas(draft.name || data.name, draft.username) : [];
+  // The server's suggestions when it sends them (it knows which are free), else our own.
+  const ideas = check.state !== "taken" ? [] : check.ideas?.length ? check.ideas.slice(0, 4)
+    : usernameIdeas(draft.name || data.name, draft.username);
   const left = bioLeft(draft.bio);
   const rise = (i) => ({
     initial: reduce ? { opacity: 0 } : { opacity: 0, y: 14 },
@@ -290,7 +293,8 @@ function AvatarEditor({ name, avatar }) {
       await reload();
       notify("Photo updated");
     } catch (err) {
-      notify(err.status === 404 ? "Photo upload needs the updated TripTribe server." : err.message || "That photo didn't upload. Try another one.");
+      notify(err.status === 404 && (!err.message || err.message === "Not Found")
+        ? "Photo upload needs the updated TripTribe server." : err.message || "That photo didn't upload. Try another one.");
     } finally {
       setUp(null);
       if (preview) setTimeout(() => URL.revokeObjectURL(preview), 2000);

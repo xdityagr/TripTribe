@@ -22,7 +22,7 @@ export const PRIVACY_OPTIONS = [
 const level = (v, fallback) => (PRIVACY_LEVELS.includes(v) ? v : fallback);
 export function privacyOf(account) {
   const p = account?.privacy || {};
-  return { discoverable: level(p.discoverable, "everyone"), add_to_trips: level(p.add_to_trips, "tribe") };
+  return { discoverable: level(p.discoverable, "everyone"), add_to_trips: level(p.add_to_trips, "everyone") };
 }
 // One plain sentence per setting, for under the switch.
 export function privacyHelp(key, value) {

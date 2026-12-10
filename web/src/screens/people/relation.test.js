@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   relationOf, relationButton, relationNote, relationAfter, opMessage, personLine, rankPeople, tribeLists, applyTribeOp,
+  sharedLine,
 } from "./relation.js";
 
 test("relationOf falls back to none", () => {
@@ -91,4 +92,10 @@ test("applyTribeOp moves a person between lists", () => {
   const declined = applyTribeOp(lists, lists.incoming[0], "decline");
   assert.equal(declined.incoming.length, 0);
   assert.equal(declined.members.length, 1);
+});
+
+test("sharedLine counts trips together", () => {
+  assert.equal(sharedLine({ username: "sana", home: "Pune", trips: 2 }), "@sana · 2 trips together");
+  assert.equal(sharedLine({ username: "sana", trips: 1 }), "@sana · 1 trip together");
+  assert.equal(sharedLine({ username: "sana", home: "Pune" }), "@sana · Pune");
 });

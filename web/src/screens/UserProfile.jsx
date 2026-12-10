@@ -141,7 +141,7 @@ export default function UserProfile({ username }) {
             {(!canAdd || isPrivate) && relation !== "incoming" && (
               <p className="tt-account-user-note">
                 <Glyph name="lock" size={15} />
-                {relation === "tribe" ? `${first} isn't taking trip invites right now.` : `${first} only takes trip invites from their tribe.`}
+                {relation === "tribe" ? `${first} isn't taking trip invites right now.` : `${first} isn't taking trip invites from you.`}
               </p>
             )}
           </>

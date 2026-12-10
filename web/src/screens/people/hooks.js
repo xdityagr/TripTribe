@@ -51,7 +51,7 @@ export function useTribeOp() {
         reload().catch(() => {});
         return true;
       } catch (e) {
-        notify(e.status === 404 ? "This needs the updated TripTribe server." : e.message);
+        notify(errorText(e));
         return false;
       } finally {
         setBusy(null);
@@ -74,6 +74,13 @@ export function useNotch(ticket, perf, deps = []) {
     if (ro && ticket.current) ro.observe(ticket.current);
     return () => ro?.disconnect();
   }, deps);
+}
+
+// A failed request as a toast. The accounts server's own 404s say what's missing ("No one goes by
+// @x here."); a bare "Not Found" means the server predates these endpoints.
+export function errorText(e, older = "This needs the updated TripTribe server.") {
+  if (e?.status === 404 && (!e.message || e.message === "Not Found")) return older;
+  return e?.message || "Something went wrong. Please try again.";
 }
 
 // Says why a people endpoint failed, in words.

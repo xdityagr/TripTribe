@@ -28,20 +28,35 @@ export function timeAgo(at, now = Date.now()) {
 const obj = (v) => (v && typeof v === "object" ? v : {});
 const idOf = (v) => (v && typeof v === "object" ? v.id : v) ?? null;
 
-// The target's fields under the names the screens use, whatever shape the server sent.
+// The target's fields under the names the screens use, whatever shape the server sent. The server
+// nests a trip as {id, title, city, date, duration} (id only once you're on it), gives an invite's
+// `status`, and a tribe request's current `relation`.
 export function targetOf(item) {
   const t = obj(item?.target);
+  const trip = obj(t.trip);
+  const tripId = t.trip && typeof t.trip === "object" ? trip.id ?? null : t.trip ?? null;
   return {
     post: t.post ?? (["like", "comment", "join_request", "join_accept"].includes(item?.kind) ? idOf(item?.target) : null),
-    trip: t.trip ?? (["trip_invite", "trip_accept"].includes(item?.kind) ? t.id ?? null : null),
+    trip: tripId ?? (["trip_invite", "trip_accept"].includes(item?.kind) && !t.invite ? t.id ?? null : null),
     invite: t.invite ?? item?.invite ?? (item?.kind === "trip_invite" ? t.id ?? idOf(item?.target) : null),
-    city: t.city || null,
-    title: t.title || null,
-    date: t.date || null,
-    duration: t.duration || null,
-    text: t.text || t.comment || null,
+    city: t.city || trip.city || null,
+    title: t.title || trip.title || null,
+    date: t.date || trip.date || null,
+    duration: t.duration || trip.duration || null,
+    text: t.text || (typeof t.comment === "string" ? t.comment : null) || null,
     thumb: t.thumb || t.photo || null,
+    status: t.status || null,
+    relation: t.relation || null,
   };
+}
+
+// Whether a request or invite has been answered: "accepted" | "declined" | null (still open).
+export function activityState(item) {
+  if (item?.state === "accepted" || item?.state === "declined") return item.state;
+  const t = targetOf(item);
+  if (item?.kind === "trip_invite" && (t.status === "accepted" || t.status === "declined")) return t.status;
+  if (item?.kind === "tribe_request" && t.relation === "tribe") return "accepted";
+  return null;
 }
 
 const KINDS = {
@@ -71,8 +86,11 @@ export const activityIcon = (item) => KINDS[item?.kind]?.icon || "bell";
 // Inline actions: "tribe" (accept or decline a request), "invite" (join or decline a trip),
 // or null. Answered ones (state accepted/declined) have none.
 export function activityActions(item) {
-  if (item?.state === "accepted" || item?.state === "declined") return null;
-  if (item?.kind === "tribe_request") return "tribe";
+  if (activityState(item)) return null;
+  if (item?.kind === "tribe_request") {
+    const rel = targetOf(item).relation;
+    return !rel || rel === "incoming" ? "tribe" : null;
+  }
   if (item?.kind === "trip_invite" && targetOf(item).invite) return "invite";
   return null;
 }
@@ -90,7 +108,7 @@ export function activityRoute(item) {
     case "trip_accept":
       return t.trip ? `trip/${t.trip}/people` : "trips";
     case "trip_invite":
-      return item?.state === "accepted" && t.trip ? `trip/${t.trip}` : who ? `user/${who}` : null;
+      return activityState(item) === "accepted" && t.trip ? `trip/${t.trip}` : who ? `user/${who}` : null;
     default:
       return who ? `user/${who}` : null;
   }

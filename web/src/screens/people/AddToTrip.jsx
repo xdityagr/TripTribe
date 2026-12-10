@@ -9,6 +9,8 @@ import { Sheet } from "../../kit/Sheet";
 import { Button } from "../../kit/Button";
 import { stagger } from "../../kit/motion.js";
 import { Pill } from "./PersonRow";
+import { errorText } from "./hooks.js";
+import { inviteRows } from "../trip/people-invites.js";
 
 // "Add to a trip": your open trips as small tickets; one tap sends the invite.
 export function AddToTripSheet({ open, onClose, person }) {
@@ -37,7 +39,9 @@ export function AddToTripSheet({ open, onClose, person }) {
 
 function TripInvite({ trip, person, i }) {
   const { notify } = useApp();
-  const [state, setState] = useState("idle");
+  // Start from what the trip already knows: invited and waiting, or on it already.
+  const known = inviteRows(trip).find((r) => r.username === person.username)?.status;
+  const [state, setState] = useState(known === "accepted" ? "on" : known === "pending" ? "sent" : "idle");
   const photo = cityPhoto(trip.city);
   const first = firstName(person.name || person.username);
   const send = async () => {
@@ -47,8 +51,8 @@ function TripInvite({ trip, person, i }) {
       setState("sent");
       notify(`${first} is invited to ${trip.city}`);
     } catch (e) {
-      setState("idle");
-      notify(e.status === 404 ? "This needs the updated TripTribe server." : e.message);
+      setState(e.status === 409 ? "on" : "idle");
+      notify(errorText(e));
     }
   };
   return (
@@ -62,8 +66,10 @@ function TripInvite({ trip, person, i }) {
           {trip.date ? ` · ${rangeLabel(trip.date, trip.duration || 1)}` : ""}
         </small>
       </span>
-      {state === "sent" ? (
-        <span className="tt-account-pill is-done is-static">Invited</span>
+      {state === "on" ? (
+        <span className="tt-account-pill is-done is-static">On the trip</span>
+      ) : state === "sent" ? (
+        <span className="tt-account-pill is-quiet is-static">Invited</span>
       ) : (
         <Pill icon="plus" busy={state === "busy"} onClick={send} aria-label={`Invite ${first} to ${trip.title || trip.city}`}>
           Invite

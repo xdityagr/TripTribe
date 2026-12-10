@@ -10,9 +10,10 @@ import { Button } from "../kit/Button";
 import { stagger } from "../kit/motion.js";
 import { Glyph } from "./people/Glyph";
 import { Pill } from "./people/PersonRow";
-import { useLoad } from "./people/hooks.js";
+import { errorText, useLoad } from "./people/hooks.js";
 import {
-  activityActions, activityIcon, activityRoute, activityText, groupActivity, targetOf, timeAgo, unreadCount,
+  activityActions, activityIcon, activityRoute, activityState, activityText, groupActivity, targetOf, timeAgo,
+  unreadCount,
 } from "./people/activity.js";
 
 const ease = [0.32, 0.72, 0, 1];
@@ -55,11 +56,11 @@ export default function Activity() {
         setAnswers((a) => ({ ...a, [item.id]: { state: yes ? "accepted" : "declined", trip } }));
         if (yes) {
           await reload();
-          notify(`You're on the ${t.city || "trip"}`, trip ? { label: "Open", onPress: () => go(`trip/${trip}/people`) } : undefined);
+          notify(t.city ? `You're on the ${t.city} trip` : "You're on the trip", trip ? { label: "Open", onPress: () => go(`trip/${trip}/people`) } : undefined);
         } else notify("Invite declined");
       }
     } catch (e) {
-      notify(e.status === 404 ? "This needs the updated TripTribe server." : e.message);
+      notify(errorText(e));
     } finally {
       setBusy(null);
     }
@@ -129,6 +130,7 @@ function Row({ item, i, busy, reduce, go, onAnswer }) {
   const when = timeAgo(item.at);
   const icon = activityIcon(item);
   const invite = item.kind === "trip_invite";
+  const state = activityState(item);
   return (
     <m.li className={"tt-account-act-row" + (item.read ? "" : " is-new")} initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }} transition={{ delay: stagger(i), duration: 0.32, ease }}>
@@ -156,9 +158,9 @@ function Row({ item, i, busy, reduce, go, onAnswer }) {
             <Pill tone="quiet" busy={busy} onClick={() => onAnswer(false)}>{invite ? "Not this time" : "Decline"}</Pill>
           </div>
         )}
-        {!actions && (item.state === "accepted" || item.state === "declined") && (item.kind === "tribe_request" || invite) && (
-          <p className={"tt-account-act-done is-" + item.state}>
-            {item.state === "accepted" ? (
+        {!actions && state && (item.kind === "tribe_request" || invite) && (
+          <p className={"tt-account-act-done is-" + state}>
+            {state === "accepted" ? (
               <>
                 <Glyph name="check" size={15} />
                 {invite ? "You joined this trip" : "In your tribe"}
