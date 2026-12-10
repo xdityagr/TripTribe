@@ -15,3 +15,8 @@ test("single names, accents, symbols and long names", () => {
   assert.equal(mrzLines({ name: "", code: "" }, 16)[0], "TT<IND<TRAVELLER");
   assert.equal(mrzLines({ name: "Venkata Subramanian Krishnamurthy", code: "MAA" })[0].length, 30);
 });
+
+test("custom fields on line two", () => {
+  const [, b] = mrzLines({ name: "Kiran", code: "JAI", year: 2026, fields: [[4, "TRIPS"], [12, "TRIBE"], [null, "POSTS"]] });
+  assert.equal(b, "4TRIPS<12TRIBE<0POSTS<<2026<<<");
+});

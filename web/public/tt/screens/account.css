@@ -1,1 +1,1096 @@
-/* Owned by its builder; see docs/superpowers/plans/2026-12-10-accounts-build-brief.md. */
+/* Accounts: the activity bell, people rows and pills, the QR code ticket, post grids,
+   and the People, User and Activity screens. Classes are prefixed tt-account-. */
+
+/* ---------- Bell ---------- */
+.tt-account-bell {
+  position: relative;
+  flex: none;
+  display: grid !important;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.tt-account-bell.is-photo {
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+}
+.tt-account-bell.is-photo svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+.tt-account-bell.is-light {
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+}
+.tt-account-bell-dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+  box-shadow: 0 0 0 2px #fff;
+}
+.tt-account-bell.is-photo .tt-account-bell-dot {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-account-bell.is-photo {
+    background: rgba(18, 19, 23, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------- Screen frame (People, Activity, lost states) ---------- */
+.tt-account {
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--tt-gutter) 40px;
+}
+.tt-account h1,
+.tt-account h2,
+.tt-account p,
+.tt-account ul {
+  margin: 0;
+  padding: 0;
+}
+.tt-account small,
+.tt-account-row small {
+  display: block;
+}
+.tt-account-bar {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 50px;
+}
+.tt-account-title {
+  text-align: center;
+  font: 300 21px/1 var(--tt-sans) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--tt-ink);
+}
+.tt-account-title b {
+  font-weight: 800;
+}
+.tt-account-lead {
+  margin-top: 18px !important;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tt-ink-2);
+}
+.tt-account-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-account-sec {
+  margin-top: 32px;
+}
+.tt-account-sec.is-results {
+  margin-top: 22px;
+}
+.tt-account-sec.is-results .tt-account-k {
+  margin: 0 0 10px 4px;
+}
+.tt-account-sec-hd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.tt-account-h {
+  font: 700 21px/1.2 var(--tt-sans) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--tt-ink);
+}
+.tt-account-sec-hd p {
+  margin-top: 3px !important;
+  font-size: 15px;
+  color: var(--tt-mute);
+}
+.tt-account-count {
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--tt-ink);
+}
+.tt-account-sheet-lead {
+  margin: 0 0 16px !important;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-account-sheet-acts {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.tt-account-perf {
+  height: 0;
+  margin: 18px -8px;
+  border-top: 2px dashed #e0e2e7;
+}
+
+/* Search */
+.tt-account-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  margin-top: 16px;
+  padding: 0 6px 0 20px;
+  border-radius: 28px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+}
+.tt-account-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-account-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16.5px var(--tt-sans) !important;
+  color: var(--tt-ink);
+  cursor: text !important;
+}
+.tt-account-input::placeholder {
+  color: var(--tt-mute);
+}
+.tt-account-input:focus-visible {
+  outline: none !important;
+}
+.tt-account-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.tt-account-clear {
+  color: var(--tt-ink-2);
+}
+.tt-account-hint {
+  margin: 18px 6px 0 !important;
+  font-size: 15px;
+  color: var(--tt-mute);
+}
+
+/* ---------- People rows and pills ---------- */
+.tt-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07);
+  overflow: hidden;
+}
+.tt-account-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 74px;
+  padding: 0 12px 0 0;
+}
+.tt-account-row + .tt-account-row {
+  box-shadow: inset 0 1px 0 #f0f1f4;
+}
+.tt-account-row-open {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 0 12px 14px;
+  color: var(--tt-ink);
+}
+.tt-account-row-open .tt-mono {
+  box-shadow: none;
+}
+.tt-account-row-tx {
+  min-width: 0;
+}
+.tt-account-row-tx b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-row-tx small {
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--tt-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-pill {
+  position: relative;
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 15px 0 13px;
+  border-radius: var(--tt-r-pill);
+  font: 700 14px/1 var(--tt-sans);
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.tt-account-pill::before {
+  content: "";
+  position: absolute;
+  inset: -2px -2px;
+}
+.tt-account-pill.is-primary {
+  color: #fff;
+  background: var(--tt-ink);
+}
+.tt-account-pill.is-quiet {
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-account-pill.is-done {
+  color: var(--tt-green-text);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(46, 156, 106, 0.35);
+}
+.tt-account-pill.is-static {
+  cursor: default;
+  padding: 0 14px 0 12px;
+}
+.tt-account-pill:disabled {
+  opacity: 0.5;
+}
+.tt-account-pair {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tt-account-decline {
+  width: 44px !important;
+  height: 44px !important;
+}
+.tt-account-you {
+  flex: none;
+  padding: 0 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+
+/* Loading ghosts: soft shimmering lines, no grey boxes */
+.tt-account-row.is-ghost,
+.tt-account-act-row.is-ghost {
+  padding-left: 14px;
+}
+.tt-account-ghost-ava,
+.tt-account-ghost-photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f2f3f5 0%, #f8f9fa 50%, #f2f3f5 100%) 0 0 / 200% 100%;
+  animation: tt-account-shimmer 1.3s ease-in-out infinite;
+}
+.tt-account-ghost-tx {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.tt-account-ghost-tx i {
+  display: block;
+  height: 11px;
+  width: 62%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f2f3f5 0%, #f8f9fa 50%, #f2f3f5 100%) 0 0 / 200% 100%;
+  animation: tt-account-shimmer 1.3s ease-in-out infinite;
+}
+.tt-account-ghost-tx i + i {
+  width: 38%;
+}
+@keyframes tt-account-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Empty and quiet states */
+.tt-account-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 28px 22px 24px;
+  border-radius: 26px;
+  border: 1.5px dashed #d5d8de;
+  text-align: center;
+  color: var(--tt-ink-2);
+}
+.tt-account-empty.is-quiet {
+  margin-top: 0;
+}
+.tt-account-empty.is-sheet {
+  margin: 4px 0 12px;
+}
+.tt-account-empty b {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-account-empty p {
+  max-width: 290px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.tt-account-empty .tt-btn {
+  margin-top: 10px;
+}
+.tt-account-lost {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 72px 12px 20px;
+  text-align: center;
+}
+.tt-account-lost-stamp {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-ink), inset 0 0 0 6px #fff, inset 0 0 0 7.5px rgba(18, 19, 23, 0.35);
+  transform: rotate(-8deg);
+}
+.tt-account-lost-waves {
+  position: absolute;
+  left: 82px;
+  top: 34px;
+  width: 64px;
+  height: 32px;
+  fill: none;
+  stroke: var(--tt-ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+.tt-account-lost-t {
+  max-width: 320px;
+  font: 400 34px/1.05 var(--tt-serif) !important;
+  color: var(--tt-ink);
+  overflow-wrap: anywhere;
+}
+.tt-account-lost p {
+  max-width: 300px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--tt-ink-2);
+}
+.tt-account-lost .tt-btn {
+  margin-top: 14px;
+}
+
+/* ---------- Your code: ticket on the People screen and the sheet ---------- */
+.tt-account-codecard-w,
+.tt-account-code-w {
+  filter: drop-shadow(0 16px 20px rgba(18, 19, 23, 0.13)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-account-codecard-w {
+  margin-top: 26px;
+}
+.tt-account-codecard,
+.tt-account-code {
+  --y: 140px;
+  position: relative;
+  border-radius: var(--tt-r-card);
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-account-codecard {
+  padding: 18px 18px 18px;
+}
+.tt-account-codecard-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tt-account-codecard-qr {
+  flex: none;
+  display: grid !important;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 20px;
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-account-codecard-tx {
+  min-width: 0;
+}
+.tt-account-codecard-h {
+  margin-top: 4px !important;
+  font: 400 30px/1.05 var(--tt-serif) !important;
+  color: var(--tt-ink);
+  overflow-wrap: anywhere;
+}
+.tt-account-codecard-tx p:last-child {
+  margin-top: 6px !important;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-account-codecard .tt-account-perf {
+  margin: 18px -18px 16px;
+}
+.tt-account-codecard-acts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.tt-account-qr {
+  display: block;
+  color: var(--tt-ink);
+}
+
+/* The code sheet's ticket */
+.tt-account-code-body {
+  padding: 4px 0 8px;
+}
+.tt-account-code {
+  padding: 10px 10px 0;
+}
+.tt-account-code-win {
+  position: relative;
+  height: 112px;
+  border-radius: 22px;
+  background-size: cover;
+  overflow: hidden;
+}
+.tt-account-code-win::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.3), rgba(8, 10, 16, 0.05));
+}
+.tt-account-code-win span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--tt-r-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-account-code-who {
+  display: grid;
+  justify-items: center;
+  margin-top: -38px;
+  text-align: center;
+}
+.tt-account-code-who .tt-mono {
+  position: relative;
+  box-shadow: 0 0 0 4px #fff !important;
+}
+.tt-account-code-who b {
+  margin-top: 8px;
+  font: 400 30px/1.05 var(--tt-serif);
+}
+.tt-account-code-who small {
+  margin-top: 3px;
+  font: 600 14.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-ink-2);
+}
+.tt-account-code-qr {
+  display: grid;
+  place-items: center;
+  margin: 16px 0 4px;
+}
+.tt-account-code .tt-account-perf {
+  margin: 18px -10px 0;
+}
+.tt-account-code-stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 18px;
+}
+.tt-account-code-stub span {
+  min-width: 0;
+}
+.tt-account-code-stub small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-account-code-stub b {
+  display: block;
+  margin-top: 3px;
+  font: 600 13px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-code-word {
+  flex: none;
+  font: italic 400 20px/1 var(--tt-serif);
+  color: var(--tt-ink-2);
+}
+.tt-account-code-help {
+  margin: 18px 6px 0 !important;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-account-code-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ---------- Tribe as postage stamps ---------- */
+.tt-account-stamps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 10px;
+  justify-items: center;
+}
+.tt-account-stamp-b {
+  display: grid !important;
+  justify-items: center;
+  width: 100%;
+  color: var(--tt-ink);
+  text-align: center;
+}
+.tt-account-stamp-w {
+  position: relative;
+  display: block;
+  padding-bottom: 18px;
+  transform: rotate(var(--tilt, 0deg));
+}
+.tt-account-stamp {
+  display: block;
+  width: 98px;
+  height: 118px;
+  padding: 7px;
+  background: #fff;
+  filter: drop-shadow(0 7px 9px rgba(18, 19, 23, 0.16)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
+}
+.tt-account-stamp-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+}
+.tt-account-stamp-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-account-stamp-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 40%);
+}
+.tt-account-stamp-img em {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 6px;
+  right: 6px;
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-stamp-ava {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+.tt-account-stamp-ava .tt-mono {
+  box-shadow: 0 0 0 3px #fff, 0 6px 12px -4px rgba(18, 19, 23, 0.35) !important;
+}
+.tt-account-stamp-b b {
+  margin-top: 8px;
+  font: 400 21px/1.1 var(--tt-serif);
+}
+.tt-account-stamp-b small {
+  max-width: 108px;
+  margin-top: 1px;
+  font: 600 12px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-stamp-slot {
+  display: block;
+  width: 98px;
+  height: 118px;
+  border-radius: 8px;
+  border: 1.5px dashed #cfd3da;
+  transform: rotate(var(--tilt, 0deg));
+}
+.tt-account-stamp-slot.is-loading {
+  border-style: solid;
+  border-color: #eef0f3;
+  background: linear-gradient(90deg, #f6f7f8 0%, #fbfbfc 50%, #f6f7f8 100%) 0 0 / 200% 100%;
+  animation: tt-account-shimmer 1.3s ease-in-out infinite;
+}
+.tt-account-page {
+  padding: 22px 16px 18px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-account-page-note {
+  margin-top: 20px !important;
+  padding-top: 14px;
+  border-top: 1px solid #eef0f3;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--tt-mute);
+}
+
+/* ---------- Post grid ---------- */
+.tt-account-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.tt-account-tile {
+  position: relative;
+  display: block !important;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+  color: #fff;
+}
+.tt-account-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-account-tile-k {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  right: 8px;
+  font: 400 19px/1 var(--tt-serif);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.tt-account-tile-many {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px 0 6px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(18, 19, 23, 0.45);
+}
+.tt-account-tile.is-words {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  text-align: left;
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.08);
+}
+.tt-account-tile.is-words small {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+}
+.tt-account-tile.is-words b {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 400 16px/1.12 var(--tt-serif);
+}
+
+/* ---------- User profile ---------- */
+.tt-account-user-h {
+  font: 600 16px/1 ui-monospace, "Cascadia Mono", Consolas, monospace !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-user-acts {
+  margin-top: 16px;
+}
+.tt-account-user-acts > .tt-btn-cta {
+  width: 100%;
+}
+.tt-account-user-row {
+  display: flex;
+  gap: 10px;
+}
+.tt-account-user-row .tt-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+}
+.tt-account-user-row .tt-btn.is-done {
+  color: var(--tt-green-text);
+  box-shadow: inset 0 0 0 1.5px rgba(46, 156, 106, 0.4);
+}
+.tt-account-user-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 4px 0 !important;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-account-user-note svg {
+  flex: none;
+}
+.tt-account-user.is-loading {
+  padding-bottom: 40px;
+}
+.tt-account-user-ghost-cover {
+  height: 300px;
+  margin: 0 calc(-1 * var(--tt-gutter));
+  background: linear-gradient(180deg, #eceef1, #fff);
+}
+.tt-account-user-ghost-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: -120px;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-account-ghost-photo {
+  width: 94px;
+  height: 116px;
+  border-radius: 22px;
+}
+
+/* Add to a trip */
+.tt-account-trips {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.tt-account-trip {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 78px;
+  padding: 10px 0;
+}
+.tt-account-trip + .tt-account-trip {
+  border-top: 1px solid #f0f1f4;
+}
+.tt-account-trip-ph {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background-size: cover;
+}
+.tt-account-trip-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-account-trip-tx b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-trip-tx small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--tt-mute);
+}
+
+/* ---------- Activity ---------- */
+.tt-account-act-group {
+  margin-top: 24px;
+}
+.tt-account-act-group > .tt-account-k {
+  margin: 0 0 4px 2px;
+}
+.tt-account-act-new {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+}
+.tt-account-act-list {
+  list-style: none;
+}
+.tt-account-act-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 0;
+}
+.tt-account-act-row + .tt-account-act-row {
+  border-top: 1px solid #f0f1f4;
+}
+.tt-account-act-row.is-ghost {
+  align-items: center;
+  padding-left: 0;
+}
+.tt-account-act-ava {
+  position: relative;
+  flex: none;
+  display: block !important;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.tt-account-act-ava .tt-mono {
+  box-shadow: none;
+}
+.tt-account-act-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.tt-account-act-badge.is-like {
+  background: var(--tt-coral);
+}
+.tt-account-act-body {
+  flex: 1;
+  min-width: 0;
+}
+.tt-account-act-tx {
+  display: block;
+  min-height: 44px;
+  padding-top: 2px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tt-account-act-tx p {
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--tt-ink-2);
+  overflow-wrap: anywhere;
+}
+.tt-account-act-tx b {
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-account-act-tx time {
+  margin-left: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+  white-space: nowrap;
+}
+.tt-account-act-row.is-new .tt-account-act-tx time::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0 2px 6px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+}
+.tt-account-act-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tt-account-act-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-top: 4px !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+.tt-account-act-done.is-accepted {
+  color: var(--tt-green-text);
+}
+.tt-account-act-open {
+  display: inline-grid !important;
+  place-items: center;
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 0 4px;
+  color: var(--tt-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tt-account-act-thumb {
+  flex: none;
+  display: block !important;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.tt-account-act-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A trip invite's boarding-pass stub */
+.tt-account-act-pass {
+  display: flex;
+  margin-top: 8px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08), 0 12px 20px -16px rgba(18, 19, 23, 0.5);
+  overflow: hidden;
+}
+.tt-account-act-pass-win {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  width: 46%;
+  min-height: 78px;
+  padding: 9px 11px;
+  background-size: cover;
+  color: #fff;
+}
+.tt-account-act-pass-win::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0) 30%, rgba(8, 10, 16, 0.6));
+}
+.tt-account-act-pass-win b {
+  position: relative;
+  font: 400 23px/1 var(--tt-serif);
+}
+.tt-account-act-pass-stub {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 14px;
+  border-left: 1.5px dashed var(--tt-line);
+}
+.tt-account-act-pass-stub small {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-account-act-pass-stub b {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tt-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-account-ghost-ava,
+  .tt-account-ghost-photo,
+  .tt-account-ghost-tx i,
+  .tt-account-stamp-slot.is-loading {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-account-code-win span {
+    background: rgba(18, 19, 23, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

@@ -3,6 +3,9 @@ import { Pressable } from "../../kit/Pressable";
 import { Button } from "../../kit/Button";
 import { Sheet } from "../../kit/Sheet";
 import { TTIcon } from "../../kit/icons";
+import { Segmented } from "../../kit/Segmented";
+import { Glyph } from "../people/Glyph";
+import { PRIVACY_OPTIONS, PROVIDERS, privacyHelp, privacyOf, privacySummary } from "./account.js";
 import { homeCityList, searchCities } from "./cities.js";
 import { PACE_LABEL, styleFromDna } from "./styles.js";
 
@@ -17,26 +20,114 @@ export function dnaSummary(dna) {
   return [dna.pace && PACE_LABEL[dna.pace], dna.interests?.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
 }
 
-// Settings as a short list; each row opens its own sheet.
-export function SettingsList({ data, onOpen }) {
-  const rows = [
-    { key: "name", icon: "solo", label: "Name", value: data.name || "Traveller" },
+// Settings as a short list; each row opens its own sheet. Accounts see how they signed in,
+// privacy and sign out; guests edit their name and home here.
+export function settingsRows(data) {
+  const a = data.account;
+  const learn = { key: "learn", icon: "spark", label: "How trips learn from you", value: dnaSummary(data.dna) };
+  const credits = { key: "credits", icon: "image", label: "Photo credits", value: "Who took the city photos" };
+  if (!a)
+    return [
+      { key: "name", icon: "solo", label: "Name", value: data.name || "Traveller" },
+      { key: "home", icon: "home", label: "Home city", value: data.home || "Not set" },
+      learn,
+      credits,
+    ];
+  const how = PROVIDERS[a.provider] || "TripTribe";
+  return [
+    { key: "account", icon: a.provider === "email" ? "mail" : "at", label: a.email || `Signed in with ${how}`,
+      value: a.email ? `Signed in with ${how}` : `@${a.username || "you"}`, still: true },
+    { key: "privacy", icon: "lock", label: "Privacy", value: privacySummary(privacyOf(a)) },
     { key: "home", icon: "home", label: "Home city", value: data.home || "Not set" },
-    { key: "learn", icon: "spark", label: "How trips learn from you", value: dnaSummary(data.dna) },
+    learn,
+    credits,
+    { key: "signout", icon: "logout", label: "Sign out", value: "This phone goes back to being a guest", tone: "out" },
   ];
+}
+
+export function SettingsList({ data, onOpen }) {
+  const rows = settingsRows(data);
   return (
     <div className="tt-profile-settings">
-      {rows.map((r) => (
-        <Pressable key={r.key} className="tt-profile-setting" onClick={() => onOpen(r.key)} aria-label={`${r.label}: ${r.value}`}>
-          <TTIcon name={r.icon} size={21} />
-          <span className="tt-profile-setting-text">
-            <b>{r.label}</b>
-            <small>{r.value}</small>
-          </span>
-          <TTIcon name="chev" size={18} className="tt-profile-setting-chev" />
-        </Pressable>
+      {rows.map((r) => {
+        const inner = (
+          <>
+            <Glyph name={r.icon} size={21} />
+            <span className="tt-profile-setting-text">
+              <b>{r.label}</b>
+              <small>{r.value}</small>
+            </span>
+            {!r.still && <TTIcon name="chev" size={18} className="tt-profile-setting-chev" />}
+          </>
+        );
+        if (r.still)
+          return (
+            <div key={r.key} className="tt-profile-setting is-still">
+              {inner}
+            </div>
+          );
+        return (
+          <Pressable key={r.key} className={"tt-profile-setting" + (r.tone ? " is-" + r.tone : "")} onClick={() => onOpen(r.key)}
+            aria-label={`${r.label}: ${r.value}`}>
+            {inner}
+          </Pressable>
+        );
+      })}
+    </div>
+  );
+}
+
+// Who can find you and who can add you to trips: two switches with a line each.
+export function PrivacyFields({ value, onChange, disabled }) {
+  return (
+    <div className="tt-profile-privacy">
+      {[
+        ["discoverable", "Who can find you"],
+        ["add_to_trips", "Who can add you to trips"],
+      ].map(([key, title]) => (
+        <div key={key} className="tt-profile-privacy-row">
+          <p className="tt-profile-privacy-t">{title}</p>
+          <div className={disabled ? "is-busy" : undefined}>
+            <Segmented variant="light" label={title} options={PRIVACY_OPTIONS} value={value[key]}
+              onChange={(v) => !disabled && onChange({ ...value, [key]: v })} />
+          </div>
+          <p className="tt-profile-privacy-help">{privacyHelp(key, value[key])}</p>
+        </div>
       ))}
     </div>
+  );
+}
+
+// Privacy straight from Settings: each change saves at once.
+export function PrivacySheet({ open, onClose, data, onSave, busy }) {
+  const [value, setValue] = useState(() => privacyOf(data.account));
+  useEffect(() => {
+    if (open) setValue(privacyOf(data.account));
+  }, [open]);
+  return (
+    <Sheet open={open} onClose={onClose} title="Privacy">
+      <p className="tt-profile-sheet-lead">Your trips stay private to the people on them. These choose who can reach you.</p>
+      <PrivacyFields value={value} disabled={busy} onChange={(v) => {
+        setValue(v);
+        onSave(v);
+      }} />
+    </Sheet>
+  );
+}
+
+// Signing out: what happens, then one button.
+export function SignOutSheet({ open, onClose, onConfirm, busy, email }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Sign out?">
+      <p className="tt-profile-sheet-lead">
+        Your trips, tribe and posts stay safe in your account{email ? ` (${email})` : ""}. Sign back in any time to pick
+        up where you left off.
+      </p>
+      <div className="tt-profile-signout">
+        <Button variant="cta" disabled={busy} onClick={onConfirm}>{busy ? "Signing out…" : "Sign out"}</Button>
+        <Button variant="secondary" onClick={onClose}>Stay signed in</Button>
+      </div>
+    </Sheet>
   );
 }
 
