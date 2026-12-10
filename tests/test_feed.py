@@ -6,7 +6,7 @@ from unittest import mock
 from tt_support import isolate
 from fastapi.testclient import TestClient
 from PIL import Image
-from backend import app as module, media
+from backend import app as module, media, moderate
 from backend.util import LIMITS
 
 
@@ -275,6 +275,29 @@ class LikeAndCommentTests(Base):
         self.assertEqual(self.a.get("/api/activity").json(), [])
         with mock.patch.dict(LIMITS, {"comment": (1, 600)}):
             self.assertEqual(self.b.post(path, json={"text": "One"}).status_code, 429)  # the held one counted
+
+    def test_the_moderation_command(self):
+        def run(*argv):
+            out = io.StringIO()
+            with mock.patch("sys.argv", ["moderate", *argv]), mock.patch("sys.stdout", out):
+                moderate.main()
+            return out.getvalue()
+        cid = self.b.post(f"/api/posts/{self.pid}/comments", json={"text": "Book at www.cheap-tix.com"}).json()["comment"]["id"]
+        held = self.a.post("/api/community", json=dict(city="Kochi", kind="Hidden gem", title="Tix", date="2026-12-01",
+                                                       text="See www.cheap-tix.com")).json()["id"]
+        listing = run("list")
+        self.assertIn(cid, listing)
+        self.assertIn(held, listing)
+        run("approve", cid)
+        self.assertEqual(len(self.a.get("/api/posts/" + self.pid).json()["comments"]), 1)
+        self.assertEqual([i["kind"] for i in self.a.get("/api/activity").json()], ["comment"])
+        run("approve", held)
+        self.assertEqual(self.b.get(f"/api/posts/{held}").status_code, 200)
+        run("remove", cid)
+        self.assertEqual((self.a.get("/api/posts/" + self.pid).json()["comments"], self.a.get("/api/activity").json()), ([], []))
+        run("remove", self.pid)
+        self.assertEqual(self.a.get("/api/posts/" + self.pid).status_code, 404)
+        self.assertEqual(run("list"), "")
 
     def test_blocked_commenters_are_hidden(self):
         self.b.post(f"/api/posts/{self.pid}/comments", json={"text": "Nice"})

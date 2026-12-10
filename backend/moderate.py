@@ -77,17 +77,21 @@ def main():
                 print("comment", row["id"], "on", row["post"], row["body"])
             return
         post = c.execute("select body from posts where id=?", (args.item,)).fetchone()
-        comment = c.execute("select id from comments where id=?", (args.item,)).fetchone()
+        comment = c.execute("select c.owner, c.review, p.owner as post_owner from comments c join posts p on p.id=c.post "
+                            "where c.id=?", (args.item,)).fetchone()
         if not post and not comment:
             parser.error("Unknown post or comment")
         if comment:
             if args.action == "remove":
                 c.execute("delete from comments where id=?", (args.item,))
-            else:
+                c.execute("delete from activity where kind=? and ref=?", ("comment", args.item))
+            elif comment["review"] != "visible":
+                from .social import notify
                 c.execute("update comments set review=? where id=?", ("visible", args.item))
+                notify(c, comment["post_owner"], "comment", comment["owner"], args.item)
             return
         if args.action == "remove":
-            from .social import delete_post
+            from .feed import delete_post
             delete_post(c, args.item)
         else:
             item = json.loads(post["body"])

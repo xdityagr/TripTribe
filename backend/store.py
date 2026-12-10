@@ -125,34 +125,48 @@ class Store:
             try:
                 con.rollback()
             except Exception:
-                self._local.con = None
+                self.drop()
             raise
 
     def _pg(self):
         """A connection per thread, reused across requests and checked after a quiet spell."""
         import psycopg
-        con = getattr(self._local, "con", None)
-        if con is not None and not con.closed:
-            if time.monotonic() - self._local.used < 30:
-                self._local.used = time.monotonic()
-                return con
+        held = getattr(self._local, "held", None)
+        if held is not None and not held.con.closed:
+            if time.monotonic() - held.used < 30:
+                held.used = time.monotonic()
+                return held.con
             try:
-                con.execute("select 1")
-                con.commit()
-                self._local.used = time.monotonic()
-                return con
+                held.con.execute("select 1")
+                held.con.commit()
+                held.used = time.monotonic()
+                return held.con
             except psycopg.Error:
-                con.close()
+                held.con.close()
         # prepare_threshold=None: no server-side prepared statements, so pooled (PgBouncer) URLs work.
-        con = psycopg.connect(self.target, prepare_threshold=None, connect_timeout=10)
-        self._local.con, self._local.used = con, time.monotonic()
-        return con
+        self._local.held = _Held(psycopg.connect(self.target, prepare_threshold=None, connect_timeout=10))
+        return self._local.held.con
+
+    def drop(self):
+        """Forget this thread's connection (after an error left it unusable)."""
+        held = getattr(self._local, "held", None)
+        self._local.held = None
+        if held is not None:
+            held.close()
+
+
+class _Held:
+    """A thread's connection, closed when the thread ends."""
+    def __init__(self, con):
+        self.con, self.used = con, time.monotonic()
 
     def close(self):
-        con = getattr(self._local, "con", None)
-        if con is not None:
-            con.close()
-            self._local.con = None
+        try:
+            self.con.close()
+        except Exception:
+            pass
+
+    __del__ = close
 
 
 _store = None
