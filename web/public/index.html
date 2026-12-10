@@ -17,9 +17,157 @@
     <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/tt.css" />
+    <style>
+      /* Boot splash: painted before the app's code runs, and reused by Splash.jsx, so the
+         hand-over is invisible. Every delay adds --tt-splash-t (minus the time already
+         elapsed), so a copy made later carries on from the same frame. */
+      body:has(.tt-splash) { margin: 0; }
+      .tt-splash {
+        --tt-splash-t: 0ms;
+        --tt-splash-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        position: relative;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: #fff;
+        color: #121317;
+        text-align: center;
+      }
+      .tt-splash-art { display: grid; justify-items: center; margin-top: -7vh; }
+      .tt-splash-icon {
+        width: 96px;
+        height: 96px;
+        border-radius: 27px;
+        background: linear-gradient(160deg, #ff8752 0%, #fa743d 48%, #f2602c 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(150, 40, 0, 0.12),
+          0 2px 5px rgba(226, 85, 42, 0.16), 0 24px 44px -18px rgba(226, 85, 42, 0.6);
+        animation: tt-splash-icon 0.75s var(--tt-splash-ease) calc(40ms + var(--tt-splash-t)) backwards;
+      }
+      .tt-splash-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+      .tt-splash-plane {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: tt-splash-plane 0.95s var(--tt-splash-ease) calc(110ms + var(--tt-splash-t)) backwards;
+      }
+      .tt-splash-name {
+        display: block;
+        width: 152px;
+        height: auto;
+        margin-top: 26px;
+        fill: currentColor;
+        animation: tt-splash-rise 0.7s var(--tt-splash-ease) calc(280ms + var(--tt-splash-t)) backwards;
+      }
+      .tt-splash-tag {
+        margin: 10px 0 0;
+        font: 800 11px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #8f95a1;
+        animation: tt-splash-rise 0.7s var(--tt-splash-ease) calc(400ms + var(--tt-splash-t)) backwards;
+      }
+      /* Still loading after a moment: a dotted route with a dot travelling along it. */
+      .tt-splash-wait {
+        position: absolute;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+        width: 64px;
+        height: 6px;
+        margin-left: -32px;
+        background: radial-gradient(circle, #d3d6dc 1.2px, transparent 1.6px) 0 50% / 8px 6px repeat-x;
+        animation: tt-splash-show 0.5s ease calc(1600ms + var(--tt-splash-t)) backwards;
+      }
+      .tt-splash-wait::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff6a3d;
+        animation: tt-splash-dot 1.5s cubic-bezier(0.45, 0, 0.55, 1) calc(1600ms + var(--tt-splash-t)) infinite backwards;
+      }
+      .tt-splash-word { font: 400 44px/1 "Instrument Serif", Georgia, serif; }
+      /* Couldn't load: a calm note and a retry, where the loading dots were. */
+      .tt-splash-fail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 0 36px;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        animation: tt-splash-rise 0.45s var(--tt-splash-ease) backwards;
+      }
+      .tt-splash-fail b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+      .tt-splash-fail span { max-width: 300px; font-size: 14.5px; line-height: 1.45; color: #4d5260; }
+      .tt-splash-retry {
+        all: unset;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 52px;
+        min-width: 168px;
+        margin-top: 14px;
+        padding: 0 28px;
+        border-radius: 999px;
+        background: #121317;
+        color: #fff;
+        font: 700 15.5px/1 "Plus Jakarta Sans", system-ui, sans-serif;
+        cursor: pointer;
+        box-shadow: 0 16px 28px -18px rgba(18, 19, 23, 0.7);
+        transition: transform 0.15s;
+      }
+      .tt-splash-retry:active { transform: scale(0.97); }
+      .tt-splash-retry:focus-visible { outline: 2.5px solid #121317; outline-offset: 3px; }
+      /* The copy that stays on top until the first screen has painted, then fades away. */
+      .tt-splash.is-ghost {
+        position: fixed;
+        z-index: 80;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-width: 480px;
+        min-height: 0;
+        margin: 0 auto;
+        pointer-events: none;
+        transition: opacity 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .tt-splash.is-ghost .tt-splash-wait { display: none; }
+      .tt-splash.is-ghost .tt-splash-art { transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1); }
+      .tt-splash.is-gone { opacity: 0; }
+      .tt-splash.is-gone .tt-splash-art { transform: scale(1.08); }
+      @keyframes tt-splash-icon { from { opacity: 0; transform: scale(0.8); } }
+      @keyframes tt-splash-plane { from { opacity: 0; transform: translate(-7px, 7px) scale(0.72); } }
+      @keyframes tt-splash-rise { from { opacity: 0; transform: translateY(10px); } }
+      @keyframes tt-splash-show { from { opacity: 0; } }
+      @keyframes tt-splash-dot {
+        0% { transform: translateX(0); opacity: 0; }
+        20%, 80% { opacity: 1; }
+        100% { transform: translateX(58px); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tt-splash-icon, .tt-splash-plane, .tt-splash-name, .tt-splash-tag { animation-name: tt-splash-show; }
+        .tt-splash-wait::after { animation: none; opacity: 0; }
+        .tt-splash.is-gone .tt-splash-art { transform: none; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="tt tt-app"><div id="tt-boot" class="tt-splash" role="status" aria-label="Opening TripTribe">
+      <div class="tt-splash-art">
+        <span class="tt-splash-icon"><svg viewBox="0 0 40 40" aria-hidden="true"><g class="tt-splash-plane"><path d="m7 23 23-13-9 23-3-12-11 2Z" fill="#fff8eb"/><path d="m18 21 12-11-9 23z" fill="#ffcf9e"/></g></svg></span>
+        <svg class="tt-splash-name" viewBox="0 -745 3140 955" role="img" aria-label="TripTribe"><path d="M118 0Q103 0 103-11Q103-22 116-23L161-30Q181-33 188-40Q195-48 195-69V-669Q195-683 189-689Q183-695 164-695Q127-695 91-663Q55-631 44-560L39-527Q37-514 25-514Q10-514 12-531L21-712Q23-735 39-735Q46-735 52-732Q58-728 72-724Q87-720 119-720H342Q374-720 388-724Q403-728 410-732Q416-735 422-735Q438-735 440-712L449-531Q451-514 436-514Q424-514 422-527L417-560Q407-631 371-663Q335-695 297-695Q278-695 272-689Q266-683 266-669V-69Q266-48 274-40Q281-33 300-30L345-23Q358-22 358-11Q358 0 343 0ZM567-446Q608-516 666-516Q699-516 715-496Q731-477 731-453Q731-434 722-422Q712-410 692-410Q676-410 668-418Q661-425 656-435Q652-445 646-452Q640-460 626-460Q608-460 592-438Q576-417 566-381Q555-345 555-299V-67Q555-46 562-37Q568-28 589-26L616-23Q627-21 627-12Q627 0 612 0H443Q428 0 428-11Q428-20 441-23L453-25Q474-29 480-38Q487-46 487-67V-403Q487-421 482-428Q476-434 462-436L441-439Q428-440 428-450Q428-458 444-461Q475-466 492-477Q508-488 526-504Q535-513 541-513Q550-513 550-501V-447Q550-440 556-438Q562-437 567-446ZM845-605Q824-605 810-620Q795-635 795-658Q795-681 810-696Q824-710 845-710Q866-710 880-696Q894-681 894-658Q894-635 880-620Q866-605 845-605ZM761 0Q746 0 746-11Q746-20 759-23L771-25Q796-29 803-38Q810-46 810-67V-403Q810-421 804-428Q799-434 785-436L764-439Q751-440 751-450Q751-458 767-461Q798-466 817-477Q836-488 854-504Q863-513 869-513Q878-513 878-501V-67Q878-46 884-37Q890-28 907-26L932-23Q943-21 943-12Q943 0 928 0ZM981 205Q966 205 966 194Q966 183 979 182L993 180Q1014 177 1020 168Q1027 159 1027 138V-403Q1027-421 1022-428Q1016-434 1002-436L981-439Q968-440 968-450Q968-458 984-461Q1015-466 1032-477Q1048-488 1066-504Q1075-513 1081-513Q1090-513 1090-501V-470Q1090-463 1096-460Q1102-458 1110-466L1121-477Q1141-497 1162-506Q1183-516 1210-516Q1256-516 1292-486Q1327-455 1348-401Q1368-347 1368-274Q1368-191 1342-127Q1316-63 1270-27Q1225 9 1166 9Q1136 9 1113-2Q1095-10 1095 9V138Q1095 159 1102 166Q1108 174 1129 177L1166 182Q1177 184 1177 193Q1177 205 1162 205ZM1169-16Q1225-16 1260-82Q1294-148 1294-260Q1294-363 1264-417Q1234-471 1179-471Q1145-471 1120-443Q1095-415 1095-365V-113Q1095-68 1116-42Q1136-16 1169-16ZM1516 0Q1501 0 1501-11Q1501-22 1514-23L1559-30Q1579-33 1586-40Q1593-48 1593-69V-669Q1593-683 1587-689Q1581-695 1562-695Q1525-695 1489-663Q1453-631 1442-560L1437-527Q1435-514 1423-514Q1408-514 1410-531L1419-712Q1421-735 1437-735Q1444-735 1450-732Q1456-728 1470-724Q1485-720 1517-720H1740Q1772-720 1786-724Q1801-728 1808-732Q1814-735 1820-735Q1836-735 1838-712L1847-531Q1849-514 1834-514Q1822-514 1820-527L1815-560Q1805-631 1769-663Q1733-695 1695-695Q1676-695 1670-689Q1664-683 1664-669V-69Q1664-48 1672-40Q1679-33 1698-30L1743-23Q1756-22 1756-11Q1756 0 1741 0ZM1965-446Q2006-516 2064-516Q2097-516 2113-496Q2129-477 2129-453Q2129-434 2120-422Q2110-410 2090-410Q2074-410 2066-418Q2059-425 2054-435Q2050-445 2044-452Q2038-460 2024-460Q2006-460 1990-438Q1974-417 1964-381Q1953-345 1953-299V-67Q1953-46 1960-37Q1966-28 1987-26L2014-23Q2025-21 2025-12Q2025 0 2010 0H1841Q1826 0 1826-11Q1826-20 1839-23L1851-25Q1872-29 1878-38Q1885-46 1885-67V-403Q1885-421 1880-428Q1874-434 1860-436L1839-439Q1826-440 1826-450Q1826-458 1842-461Q1873-466 1890-477Q1906-488 1924-504Q1933-513 1939-513Q1948-513 1948-501V-447Q1948-440 1954-438Q1960-437 1965-446ZM2243-605Q2222-605 2208-620Q2193-635 2193-658Q2193-681 2208-696Q2222-710 2243-710Q2264-710 2278-696Q2292-681 2292-658Q2292-635 2278-620Q2264-605 2243-605ZM2159 0Q2144 0 2144-11Q2144-20 2157-23L2169-25Q2194-29 2201-38Q2208-46 2208-67V-403Q2208-421 2202-428Q2197-434 2183-436L2162-439Q2149-440 2149-450Q2149-458 2165-461Q2196-466 2215-477Q2234-488 2252-504Q2261-513 2267-513Q2276-513 2276-501V-67Q2276-46 2282-37Q2288-28 2305-26L2330-23Q2341-21 2341-12Q2341 0 2326 0ZM2558 9Q2517 9 2479-17Q2457-32 2439-9Q2429 2 2424 6Q2419 9 2414 9Q2403 9 2406-5Q2410-28 2412-64Q2414-100 2414-160V-640Q2414-658 2408-664Q2403-671 2389-673L2368-676Q2357-678 2357-688Q2357-698 2368-700Q2396-706 2415-714Q2434-722 2447-730Q2463-740 2471-740Q2482-740 2482-724V-477Q2482-469 2488-466Q2495-464 2503-472Q2546-516 2597-516Q2643-516 2678-486Q2714-455 2734-401Q2755-347 2755-274Q2755-191 2729-127Q2703-63 2658-27Q2614 9 2558 9ZM2556-16Q2612-16 2646-82Q2681-148 2681-260Q2681-363 2651-417Q2621-471 2566-471Q2532-471 2507-443Q2482-415 2482-365V-113Q2482-68 2502-42Q2523-16 2556-16ZM2987 9Q2939 9 2901-23Q2863-55 2840-114Q2818-172 2818-249Q2818-328 2841-388Q2864-448 2904-482Q2944-516 2993-516Q3052-516 3088-468Q3125-419 3125-310Q3125-277 3100-277H2910Q2890-277 2890-254Q2890-148 2921-95Q2952-42 3000-42Q3038-42 3062-69Q3086-96 3101-160Q3104-171 3114-171Q3126-171 3123-151Q3107-62 3072-26Q3037 9 2987 9ZM2907-302H3008Q3056-302 3056-352Q3056-417 3040-454Q3024-491 2992-491Q2953-491 2926-446Q2900-401 2892-318Q2890-302 2907-302Z"/></svg>
+        <p class="tt-splash-tag">Travel India together</p>
+      </div>
+      <i class="tt-splash-wait" aria-hidden="true"></i>
+    </div></div></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
