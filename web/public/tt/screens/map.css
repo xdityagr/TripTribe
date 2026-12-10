@@ -1,5 +1,7 @@
-/* map screen: a MapLibre map with glass controls and bottom sheets. Classes are prefixed
-   tt-map- (screen) and tt-pin / tt-you (things drawn on the map). */
+/* map screen: a map with glass controls, photo pins and bottom sheets. Classes are prefixed
+   tt-map- (screen), tt-pin / tt-you (things drawn on the map), and tt-pc- (the place sheet).
+   A place's colours come from its kind (map/kinds.js kindVars) as --k-* custom properties;
+   .tt-k picks the light or dark set as --solid, --tint and --deep. */
 
 /* Full screen under the floating navbar: no page scroll here. */
 body:has(.tt-map) {
@@ -9,13 +11,18 @@ body:has(.tt-map) {
   padding-bottom: 0;
 }
 .tt-map {
-  --tt-map-glass: rgba(var(--tt-card-rgb), 0.76);
-  --tt-map-glass-filter: blur(20px) saturate(180%);
-  --tt-map-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.09), 0 10px 26px -14px rgba(var(--tt-shadow-rgb), 0.45);
+  --tt-map-glass: rgba(var(--tt-card-rgb), 0.78);
+  --tt-map-glass-filter: blur(22px) saturate(180%);
+  --tt-map-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.08), 0 10px 28px -14px rgba(var(--tt-shadow-rgb), 0.42);
   --tt-map-rim: rgba(255, 255, 255, 0.9); /* the glass's lit top edge */
   --tt-map-edge: #fff;
   --tt-pin-ring: #fff;
+  --tt-pin-halo: #fff; /* the glow round a pin's name, so it reads on any street */
   --tt-star: #f2a516;
+  --tt-soon: #b25e00;
+  --tt-shut: #c0392b;
+  --tt-ticket: #f5f6f8;
+  --tt-photo-glass: rgba(255, 255, 255, 0.84);
   position: relative;
   height: 100vh;
   height: 100dvh;
@@ -95,23 +102,36 @@ body:has(.tt-map) {
 }
 
 /* ---- shared ---- */
+.tt-k {
+  --solid: var(--k-solid, #4d5260);
+  --tint: var(--k-tint, #eceef1);
+  --deep: var(--k-deep, #3c414c);
+}
+:root[data-theme="dark"] .tt-k {
+  --solid: var(--k-solid-dk, #5c616d);
+  --tint: var(--k-tint-dk, rgba(77, 82, 96, 0.22));
+  --deep: var(--k-deep-dk, #c4c1bb);
+}
 .tt-map-glass {
   background: var(--tt-map-glass);
   backdrop-filter: var(--tt-map-glass-filter);
   -webkit-backdrop-filter: var(--tt-map-glass-filter);
   box-shadow: inset 0 1px 0 var(--tt-map-rim), var(--tt-map-shadow);
 }
-.tt-map-kicker {
+.tt-map .tt-kicker,
+.tt-search .tt-kicker {
+  display: block;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
-  font-weight: 800;
-  line-height: 15px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--tt-mute);
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--tt-coral-text);
+}
+.tt-star {
+  flex: none;
+  color: var(--tt-star);
 }
 .tt-map-spin {
   width: 20px;
@@ -132,6 +152,40 @@ body:has(.tt-map) {
     transform: rotate(360deg);
   }
 }
+.tt-map-skel {
+  display: block;
+  flex: none;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--tt-fill) 30%, #f7f8fa 50%, var(--tt-fill) 70%) 0 0 / 300% 100%;
+  animation: tt-map-skel 1.3s linear infinite;
+}
+.tt-map-skel.is-card {
+  height: 196px;
+  border-radius: 26px;
+}
+.tt-map-skel.is-line {
+  width: 70%;
+  height: 14px;
+  margin-top: 12px;
+  border-radius: 7px;
+}
+.tt-map-skel.is-line.is-short {
+  width: 44%;
+}
+.tt-map-skel.is-ticket {
+  height: 80px;
+  margin-top: 20px;
+}
+.tt-map-skel.is-mosaic {
+  height: 218px;
+  margin-top: 30px;
+  border-radius: 22px;
+}
+@keyframes tt-map-skel {
+  to {
+    background-position: -150% 0;
+  }
+}
 /* A photo thumbnail (a place's or city's own photo only). */
 .tt-map-thumb {
   display: block;
@@ -142,264 +196,255 @@ body:has(.tt-map) {
   background-position: center;
   box-shadow: inset 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.08);
 }
-/* A kind as a tile: its pin's colour and glyph, lit from the top left like the pins. */
+/* A place with no photo of its own: its type's glyph in the deep colour on its tint. */
 .tt-map-tile {
   display: grid;
   place-items: center;
   flex: none;
   border-radius: var(--r, 14px);
-  color: #fff;
-  background: radial-gradient(120% 110% at 28% 12%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 58%), var(--pin, #4d5260);
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-.tt-map-skel {
-  display: block;
-  flex: none;
-  border-radius: 20px;
-  background: linear-gradient(90deg, var(--tt-fill) 30%, #f7f8fa 50%, var(--tt-fill) 70%) 0 0 / 300% 100%;
-  animation: tt-map-skel 1.3s linear infinite;
-}
-@keyframes tt-map-skel {
-  to {
-    background-position: -150% 0;
-  }
+  color: var(--deep);
+  background: var(--tint);
 }
 
-/* ---- top: the search bar and the layer chips (above everything, sheets included) ---- */
+/* Over a photo: a frosted white chip (a rating, open now, how many photos). */
+.tt-photo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 14px;
+  font: 800 14px/1 var(--tt-sans);
+  white-space: nowrap;
+  color: var(--tt-photo-ink);
+  background: var(--tt-photo-glass);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
+}
+/* Open, closing soon, closed: a dot and words. */
+.tt-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--tt-green-text);
+}
+.tt-status i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tt-status.is-soon {
+  color: var(--tt-soon);
+}
+.tt-status.is-shut {
+  color: var(--tt-shut);
+}
+.tt-status.is-plain {
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-status.is-plain i {
+  display: none;
+}
+.tt-photo-chip.tt-status {
+  font-weight: 700;
+  color: var(--tt-photo-ink);
+}
+.tt-photo-chip.tt-status.is-open i {
+  background: #2e9c6a;
+}
+.tt-photo-chip.tt-status.is-soon i {
+  background: #e08a00;
+}
+.tt-photo-chip.tt-status.is-shut i {
+  background: #d64545;
+}
+/* The heart on a photo. */
+.tt-heart {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tt-photo-ink);
+  background: var(--tt-photo-glass);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.tt-heart.is-on {
+  color: #d6336c;
+}
+.tt-heart-ic {
+  display: grid;
+  place-items: center;
+}
+/* A round glass button over a photo (the place sheet's close, share and save). */
+.tt-glass-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tt-photo-ink);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.tt-glass-btn.is-dark {
+  color: #fff;
+  background: rgba(30, 30, 32, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.tt-glass-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* A soft round button on the sheet (close, the day stepper). */
+.tt-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+  cursor: pointer;
+}
+.tt-round.is-small {
+  width: 32px;
+  height: 32px;
+}
+.tt-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* Filter pills: soft until on, then ink with a tick. */
+.tt-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.tt-pills::-webkit-scrollbar {
+  display: none;
+}
+.tt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 17px;
+  font: 700 15px/1 var(--tt-sans);
+  white-space: nowrap;
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+}
+.tt-pill.is-on {
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+}
+.tt-pill svg {
+  margin-left: -3px;
+}
+/* "Google Maps", where its places are listed (its terms ask for the name). */
+.tt-google {
+  margin: 14px 0 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 18px;
+  color: var(--tt-mute);
+}
+
+/* ---- top: the search bar and the chips (above the list sheet) ---- */
 .tt-map-top {
   position: absolute;
   z-index: 20;
   left: 0;
   right: 0;
   top: 0;
-  padding: calc(12px + env(safe-area-inset-top)) 0 0;
+  padding: calc(14px + env(safe-area-inset-top)) 0 0;
   pointer-events: none;
+  transition: opacity 0.24s, visibility 0s;
 }
 .tt-map-top > * {
   pointer-events: auto;
 }
-.tt-map-search-wrap {
-  position: relative;
-  margin: 0 14px;
+/* The place sheet at its top rest covers them: they step back under the dimmed map. */
+.tt-map.has-card-full .tt-map-top {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s, visibility 0s linear 0.18s;
 }
 .tt-map-search {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
+  width: calc(100% - 28px);
   height: 52px;
-  padding: 0 5px 0 16px;
+  margin: 0 14px;
+  padding: 0 18px 0 19px;
+  border: 0;
   border-radius: 26px;
+  font: 500 16.5px/1 var(--tt-sans);
+  text-align: left;
+  color: var(--tt-ink-2);
+  cursor: text;
 }
 .tt-map-search-ic {
   flex: none;
-  color: var(--tt-ink-2);
+  color: var(--tt-ink);
 }
-.tt-map-search-in {
+.tt-map-search-tx {
   flex: 1;
   min-width: 0;
-  height: 100%;
-  padding: 0 4px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font: 600 16px/1 var(--tt-sans);
-  color: var(--tt-ink);
-  -webkit-appearance: none;
-  appearance: none;
-}
-.tt-map-search-in:focus-visible {
-  outline: none; /* the whole bar shows focus */
-}
-.tt-map-search-in::placeholder {
-  color: #737986;
-  font-weight: 500;
-}
-.tt-map-search-in::-webkit-search-cancel-button,
-.tt-map-search-in::-webkit-search-decoration {
-  -webkit-appearance: none;
-}
-.tt-map-search:focus-within {
-  box-shadow: inset 0 1px 0 var(--tt-map-rim), 0 0 0 2px var(--tt-ink), var(--tt-map-shadow);
-}
-.tt-map-search-btn {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 21px;
-  background: transparent;
-  color: var(--tt-ink);
-  font: 700 15px/1 var(--tt-sans);
-  cursor: pointer;
-}
-.tt-map-search-btn.is-text {
-  padding: 0 14px;
-  background: rgba(var(--tt-ink-rgb), 0.06);
-}
-.tt-map-search-btn:focus-visible,
-.tt-map-chip:focus-visible,
-.tt-map-ctl:focus-visible,
-.tt-map-credit-btn:focus-visible,
-.tt-map-btn:focus-visible,
-.tt-map-tool:focus-visible,
-.tt-map-rcard:focus-visible,
-.tt-map-row:focus-visible,
-.tt-map-result:focus-visible,
-.tt-map-note:focus-visible,
-.tt-map-sheet-hdl:focus-visible,
-.tt-map-card-x:focus-visible,
-.tt-map-fact-btn:focus-visible,
-.tt-map-info-row:focus-visible,
-.tt-map-photo a:focus-visible,
-.tt-pin:focus-visible {
-  outline: 2.5px solid var(--tt-ink);
-  outline-offset: 2px;
-}
-.tt-map-sheet:focus-visible {
-  outline: none;
-}
-
-/* Search results drop under the chips, which stay in view. */
-.tt-map-results {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 108px;
-  max-height: calc(100dvh - 108px - 150px - env(safe-area-inset-top));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 8px;
-  border-radius: 26px;
-  background: rgba(var(--tt-card-rgb), 0.94);
-  transform-origin: 50% 0;
-}
-.tt-map-result {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 62px;
-  padding: 8px 12px 8px 8px;
-  border: 0;
-  border-radius: 18px;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-.tt-map-result.is-active {
-  background: rgba(var(--tt-ink-rgb), 0.05);
-}
-.tt-map-result-tx {
-  flex: 1;
-  min-width: 0;
-}
-.tt-map-result-tx b,
-.tt-map-row-tx b,
-.tt-map-rcard-tx b {
-  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 21px;
-  color: var(--tt-ink);
-}
-.tt-map-result-tx small,
-.tt-map-row-tx small,
-.tt-map-rcard-tx small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-  color: var(--tt-mute);
-}
-.tt-map-result-km,
-.tt-map-row-km {
-  flex: none;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tt-ink-2);
-}
-.tt-map-searching,
-.tt-map-noresult {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 14px 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--tt-ink-2);
-}
-.tt-map-quick {
-  padding: 8px 6px 6px;
-}
-.tt-map-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px 6px;
-  margin: 12px 0 14px;
-}
-.tt-map-quick-city {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.tt-map-quick-city .tt-map-thumb {
-  border-radius: 18px;
-}
-.tt-map-quick-city b {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tt-ink);
-}
-.tt-map-hint {
-  margin: 0;
-  padding: 0 4px;
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 19px;
-  color: var(--tt-ink-2);
 }
 
-/* The chips: one row of frosted pills that scrolls sideways, its ends fading where there is
-   more. The one that's on fills with its colour. */
+/* The chips: separate white pills in a row that scrolls sideways and fades at its right edge.
+   Each has its icon in a disc of its colour; the one that's on turns ink and springs. */
 .tt-map-layers {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .tt-map-chips {
-  --l: 0px;
-  --r: 34px;
   display: flex;
-  align-items: center;
   gap: 8px;
-  /* room inside the scroller for the chips' shadows, which it would otherwise cut off */
-  margin: -6px 0 -18px;
-  padding: 6px 14px 18px;
+  margin-bottom: -14px;
+  padding: 0 14px 14px;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
   scrollbar-width: none;
-  scroll-padding: 0 14px;
-  pointer-events: none; /* the map stays draggable in the gaps; chips take taps */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent);
-}
-.tt-map-chips.is-scrolled {
-  --l: 26px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent);
 }
 .tt-map-chips.is-end {
-  --r: 0px;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .tt-map-chips::-webkit-scrollbar {
   display: none;
@@ -407,40 +452,53 @@ body:has(.tt-map) {
 .tt-map-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   flex: none;
-  height: 38px;
-  padding: 0 15px 0 12px;
+  height: 44px;
+  padding: 0 17px 0 6px;
   border: 0;
-  border-radius: 19px;
-  font: 700 14px/1 var(--tt-sans);
-  letter-spacing: -0.005em;
-  color: var(--tt-ink);
+  border-radius: 22px;
+  font: 700 15.5px/1 var(--tt-sans);
   white-space: nowrap;
+  color: var(--tt-ink);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.07), 0 8px 20px -10px rgba(var(--tt-shadow-rgb), 0.38);
+  transition: background 0.24s, color 0.24s, box-shadow 0.24s;
   cursor: pointer;
-  pointer-events: auto;
-  background: var(--tt-map-glass);
-  backdrop-filter: var(--tt-map-glass-filter);
-  -webkit-backdrop-filter: var(--tt-map-glass-filter);
-  box-shadow: inset 0 1px 0 var(--tt-map-rim), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.1), 0 6px 16px -10px rgba(var(--tt-shadow-rgb), 0.5);
-  transition: background-color 0.22s, color 0.22s, box-shadow 0.22s;
 }
-.tt-map-chip svg {
-  color: var(--tt-ink-2);
-  transition: color 0.22s;
+.tt-map-chip-disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--deep);
+  background: var(--tint);
+  transition: background 0.24s, color 0.24s;
 }
 .tt-map-chip.is-on {
-  color: #fff;
-  background: var(--chip);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 0.5px rgba(0, 0, 0, 0.12),
-    0 8px 18px -9px var(--chip);
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+  box-shadow: 0 10px 22px -10px rgba(var(--tt-shadow-rgb), 0.6);
 }
-.tt-map-chip.is-on svg {
+.tt-map-chip.is-on .tt-map-chip-disc {
   color: #fff;
+  background: var(--solid);
 }
-.tt-map-chip.is-on .tt-map-spin {
-  border-color: rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+.tt-map-chip.is-pop {
+  animation: tt-map-chip-pop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tt-map-chip-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* ---- under the chips: the layer note, the controls and the map credit ----
@@ -501,7 +559,8 @@ body:has(.tt-map) {
 .tt-map-side {
   transition: opacity 0.2s, visibility 0s;
 }
-.tt-map.has-search .tt-map-side {
+.tt-map.has-search .tt-map-side,
+.tt-map.has-list-full .tt-map-side {
   opacity: 0;
   visibility: hidden; /* under the open search results */
   transition: opacity 0.15s, visibility 0s linear 0.15s;
@@ -630,173 +689,236 @@ body:has(.tt-map) {
   text-underline-offset: 2px;
 }
 
-/* ---- pins: one family of discs ---- */
+/* ---- pins: photos of the best places, discs for the rest ----
+   Each pin's box is just its photo or disc, so its middle is the place; the name and badges
+   hang outside it. They pop in one after another (--d). */
 .tt-pin {
-  --size: 30px;
   position: relative;
   display: block;
-  width: var(--size);
-  height: var(--size);
   padding: 0;
   border: 0;
   background: none;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: tt-pin-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: tt-pin-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) both;
 }
-.tt-pin.is-tribe,
-.tt-pin.is-notable {
-  --size: 34px;
+@keyframes tt-pin-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .tt-pin::after {
-  /* a 44 px target around the disc */
-  content: "";
+  content: ""; /* a finger-sized target round a small disc */
   position: absolute;
-  inset: -7px;
-}
-.tt-pin-disc {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  inset: -6px;
   border-radius: 50%;
-  color: #fff;
-  background: radial-gradient(110% 110% at 30% 18%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 60%), var(--pin, #4d5260);
-  box-shadow: 0 0 0 2px var(--tt-pin-ring), 0 4px 10px -3px rgba(var(--tt-shadow-rgb), 0.5);
-  transform-origin: 50% 50%;
-  transition: transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.25s;
-}
-.tt-pin.is-tribe .tt-pin-disc {
-  box-shadow: 0 0 0 2.5px var(--tt-pin-ring), 0 5px 12px -3px rgba(var(--tt-shadow-rgb), 0.55);
-}
-.tt-pin-disc b {
-  font: 800 14.5px/1 var(--tt-sans);
-}
-/* a group: a soft halo in its colour says "more than one", the badge says how many */
-.tt-pin.is-group .tt-pin-disc {
-  box-shadow: 0 0 0 2px var(--tt-pin-ring), 0 0 0 6px color-mix(in srgb, var(--pin) 26%, transparent),
-    0 5px 12px -3px rgba(var(--tt-shadow-rgb), 0.5);
-}
-.tt-pin-badge {
-  position: absolute;
-  z-index: 1;
-  top: -6px;
-  right: -7px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.tt-pin-badge.is-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 10px;
-  font: 800 11.5px/1 var(--tt-sans);
-  color: var(--tt-ink);
-  background: var(--tt-card);
-  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.16), 0 3px 6px -2px rgba(var(--tt-shadow-rgb), 0.45);
-}
-.tt-pin-badge.is-gem {
-  top: -4px;
-  right: -5px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--tt-coral);
-  box-shadow: 0 0 0 2px var(--tt-pin-ring);
-}
-.tt-pin-badge.is-saved {
-  top: -4px;
-  right: -5px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  color: #d6336c;
-  background: var(--tt-card);
-  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.14), 0 2px 5px rgba(var(--tt-shadow-rgb), 0.3);
 }
 .tt-pin-name {
   position: absolute;
+  top: calc(100% + 5px);
   left: 50%;
-  top: calc(100% + 4px);
-  transform: translateX(-50%);
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 12.5px/16px var(--tt-sans);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 15px;
   color: var(--tt-ink);
-  text-shadow: 0 0 2px var(--tt-surface), 0 0 2px var(--tt-surface), 0 0 3px var(--tt-surface), 0 0 4px var(--tt-surface);
+  text-shadow: 0 0 2px var(--tt-pin-halo), 0 0 3px var(--tt-pin-halo), 0 0 6px var(--tt-pin-halo), 0 0 10px var(--tt-pin-halo);
+  transform: translateX(-50%);
   pointer-events: none;
 }
-/* the picked pin rises off its spot: larger, on a pointer whose tip is the place */
-.tt-pin-tip {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  box-sizing: border-box;
-  width: 15px;
-  height: 15px;
-  margin: -18px 0 0 -7.5px; /* its lower corner rests on the spot; the disc covers the rest */
-  border-right: 2px solid var(--tt-pin-ring);
-  border-bottom: 2px solid var(--tt-pin-ring);
-  border-bottom-right-radius: 2px;
-  background: var(--pin, #4d5260);
-  opacity: 0;
-  transform: rotate(45deg) scale(0.3);
-  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
-  pointer-events: none;
+
+/* one place as its own photo */
+.tt-pin.is-photo {
+  --ring: var(--tt-pin-ring);
+  width: 50px;
+  height: 50px;
 }
-.tt-pin.is-on::before {
-  /* its shadow on the ground */
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 5px;
-  margin: -2.5px 0 0 -6px;
+.tt-pin.is-photo.is-pick {
+  --ring: var(--tt-coral);
+}
+.tt-pin-ph {
+  display: block;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
   border-radius: 50%;
-  background: rgba(var(--tt-shadow-rgb), 0.32);
-  filter: blur(1.2px);
+  background: var(--tt-fill);
+  box-shadow: 0 0 0 3px var(--ring), 0 8px 18px -6px rgba(var(--tt-shadow-rgb), 0.55);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
 }
-.tt-pin.is-on .tt-pin-tip {
-  opacity: 1;
-  transform: rotate(45deg) scale(1);
-  animation: tt-pin-tip 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+.tt-pin-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.tt-pin.is-on .tt-pin-disc {
-  transform: translateY(calc(var(--size) * -0.71 - 12px)) scale(1.42);
-  box-shadow: 0 0 0 2px var(--tt-pin-ring), 0 8px 16px -6px rgba(var(--tt-shadow-rgb), 0.55);
-  animation: tt-pin-lift 0.46s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+.tt-pin-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--deep);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1.5px rgba(var(--tt-ink-rgb), 0.06), 0 3px 8px -3px rgba(var(--tt-shadow-rgb), 0.5);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.tt-pin.is-on .tt-pin-name {
-  top: calc(50% + 7px);
+.tt-pin.is-pick .tt-pin-badge {
+  color: #fff;
+  background: var(--tt-coral);
+  box-shadow: 0 0 0 2px #fff, 0 3px 8px -3px rgba(226, 85, 42, 0.8);
 }
-@keyframes tt-pin-lift {
-  from {
-    transform: none;
-  }
+.tt-pin.is-photo .tt-pin-name {
+  top: calc(100% + 7px);
 }
-@keyframes tt-pin-tip {
-  from {
-    opacity: 0;
-    transform: rotate(45deg) scale(0.3);
-  }
+.tt-pin.is-photo.is-on .tt-pin-ph {
+  --ring: var(--tt-ink);
+  transform: scale(1.14);
+  box-shadow: 0 0 0 3px var(--tt-ink), 0 0 0 6px var(--tt-pin-ring), 0 12px 24px -8px rgba(var(--tt-shadow-rgb), 0.6);
 }
-@keyframes tt-pin-in {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
+.tt-pin.is-photo.is-on .tt-pin-badge {
+  transform: translate(3px, 3px);
 }
-/* a trip's stops: numbered, in coral */
+.tt-pin.is-photo.is-on .tt-pin-name {
+  top: calc(100% + 11px);
+}
+
+/* one place as a disc with its type's glyph */
+.tt-pin.is-icon {
+  width: 34px;
+  height: 34px;
+}
+.tt-pin-disc {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--deep);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.08), 0 6px 14px -5px rgba(var(--tt-shadow-rgb), 0.5);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+}
+.tt-pin.is-icon.is-on .tt-pin-disc {
+  color: #fff;
+  background: var(--solid);
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px var(--tt-pin-ring), 0 10px 20px -6px rgba(var(--tt-shadow-rgb), 0.55);
+}
+.tt-pin.is-icon.is-on .tt-pin-name {
+  top: calc(100% + 9px);
+}
+.tt-pin-mark {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 0 0 1.5px var(--tt-pin-ring);
+}
+.tt-pin-mark.is-pick {
+  background: var(--tt-coral);
+}
+.tt-pin-mark.is-saved {
+  background: #d6336c;
+}
+
+/* several places: two faces and how many more, or a disc and how many */
+.tt-pin.is-group.is-faces {
+  width: 38px;
+  height: 38px;
+}
+.tt-pin.is-group.is-faces.is-two {
+  width: 54px;
+}
+.tt-pin-face {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tt-fill);
+  box-shadow: 0 0 0 2.5px var(--tt-pin-ring), 0 6px 14px -5px rgba(var(--tt-shadow-rgb), 0.5);
+}
+.tt-pin-face.is-back {
+  left: 18px;
+  bottom: 6px;
+  z-index: 0;
+}
+.tt-pin-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-pin-count {
+  position: absolute;
+  z-index: 2;
+  right: -12px;
+  top: -12px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 2px var(--tt-pin-ring);
+}
+.tt-pin.is-group.is-faces.is-two .tt-pin-count {
+  right: -8px;
+  top: -14px;
+}
+.tt-pin.is-icon.is-group .tt-pin-count {
+  right: -10px;
+  top: -9px;
+}
+
+/* a trip's stops: numbered, in coral (the only numbers on the map) */
 .tt-pin.is-stop {
-  --pin: var(--tt-coral);
+  width: 34px;
+  height: 34px;
 }
-.tt-pin.is-stop.is-done {
-  --pin: var(--tt-card);
+.tt-pin.is-stop .tt-pin-disc {
+  color: #fff;
+  background: var(--tt-coral);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 0 0 2.5px var(--tt-pin-ring), 0 6px 14px -5px rgba(226, 85, 42, 0.75);
+}
+.tt-pin.is-stop.is-on .tt-pin-disc {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--tt-pin-ring), 0 0 0 6px rgba(255, 106, 61, 0.28), 0 10px 20px -6px rgba(226, 85, 42, 0.8);
+}
+.tt-pin.is-stop.is-on .tt-pin-name {
+  top: calc(100% + 9px);
 }
 .tt-pin.is-stop.is-done .tt-pin-disc {
   color: var(--tt-ink-2);
@@ -806,6 +928,8 @@ body:has(.tt-map) {
 .tt-pin.is-stop.is-next:not(.is-on) .tt-pin-disc {
   box-shadow: 0 0 0 2.5px var(--tt-pin-ring), 0 0 0 7px rgba(255, 106, 61, 0.3), 0 6px 14px -5px rgba(226, 85, 42, 0.8);
 }
+
+/* you: a blue dot that breathes */
 .tt-you {
   position: relative;
   display: block;
@@ -838,7 +962,7 @@ body:has(.tt-map) {
   }
 }
 
-/* ---- bottom sheets: the list (under the floating navbar) and the place card ---- */
+/* ---- bottom sheets: the list (under the floating navbar) and the place sheet ---- */
 .tt-map-sheet {
   position: absolute;
   z-index: 15;
@@ -848,21 +972,17 @@ body:has(.tt-map) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 28px 28px 0 0;
-  background: rgba(var(--tt-card-rgb), 0.9);
+  border-radius: 30px 30px 0 0;
+  background: rgba(var(--tt-card-rgb), 0.97);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--tt-map-edge), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.08),
-    0 -16px 40px -22px rgba(var(--tt-shadow-rgb), 0.45);
+  box-shadow: inset 0 1px 0 var(--tt-map-edge), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06),
+    0 -18px 44px -24px rgba(var(--tt-shadow-rgb), 0.42);
   outline: none;
-}
-.tt-map-card {
-  z-index: 16;
-  background: rgba(var(--tt-card-rgb), 0.96);
 }
 .tt-map-sheet-grab {
   flex: none;
-  padding: 0 18px 10px;
+  padding: 0 22px 14px;
   touch-action: none;
   cursor: grab;
 }
@@ -870,7 +990,7 @@ body:has(.tt-map) {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 20px;
+  height: 24px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -889,61 +1009,77 @@ body:has(.tt-map) {
   overscroll-behavior: contain;
   padding-bottom: var(--tt-sheet-clear, 20px);
 }
-/* The list runs on under the navbar: its rows fade out above the bar, so the bar floats on
-   the sheet's plain glass instead of over a smear of tiles. */
+/* The list runs on under the navbar: its cards fade out above the bar, so the bar floats on
+   the sheet instead of over a smear of photos. */
 .tt-map-list-sheet .tt-map-sheet-body {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--tt-sheet-clear) - 22px), transparent calc(100% - var(--tt-sheet-clear) + 6px));
   mask-image: linear-gradient(180deg, #000 calc(100% - var(--tt-sheet-clear) - 22px), transparent calc(100% - var(--tt-sheet-clear) + 6px));
 }
 
-/* the list's header */
+/* the list's header: a coral kicker, a serif title, one action */
 .tt-map-sheet-hd {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: 52px;
+  padding-top: 2px;
 }
 .tt-map-sheet-hd-tx {
   flex: 1;
   min-width: 0;
 }
-.tt-map-sheet-hd-tx b {
-  display: block;
+.tt-map-sheet-title {
+  margin: 2px 0 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--tt-serif);
-  font-size: 26px;
+  font-size: 37px;
   font-weight: 400;
-  line-height: 29px;
+  line-height: 42px;
+  letter-spacing: -0.01em;
   color: var(--tt-ink);
+}
+.tt-map-sheet-title.is-small {
+  font-size: 28px;
+  line-height: 33px;
 }
 .tt-map-sheet-hd-tx small {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 19px;
   color: var(--tt-mute);
 }
-.tt-map-hd-btn {
-  display: grid;
-  place-items: center;
+.tt-map-sheet-hd .tt-round {
+  align-self: center;
+  width: 40px;
+  height: 40px;
+}
+.tt-map-sheet-hd .tt-round.is-small {
+  width: 32px;
+  height: 32px;
+}
+.tt-map-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   flex: none;
-  width: 36px;
   height: 36px;
-  padding: 0;
+  padding: 0 11px 0 15px;
   border: 0;
   border-radius: 18px;
-  background: rgba(var(--tt-ink-rgb), 0.07);
+  font: 800 15px/1 var(--tt-sans);
   color: var(--tt-ink);
+  background: var(--tt-surface-2);
   cursor: pointer;
 }
-.tt-map-hd-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
+.tt-map-sheet-grab .tt-pills {
+  margin: 14px -22px 0;
+  padding: 0 22px 2px;
 }
 .tt-map-days {
   display: flex;
@@ -957,7 +1093,7 @@ body:has(.tt-map) {
   font-weight: 800;
 }
 
-/* the sideways rail (what the peek shows); it folds away once the list under it is in view */
+/* the sideways carousel (what the peek shows); it folds away once the cards under it show */
 .tt-map-rail-fold {
   display: grid;
   grid-template-rows: 1fr;
@@ -976,12 +1112,279 @@ body:has(.tt-map) {
 .tt-map-list-sheet[data-snap="peek"] .tt-map-lead {
   display: none;
 }
-.tt-map-lead {
-  padding: 0 16px 8px;
+.tt-map-rail.is-posters {
+  overflow-anchor: none; /* picks that gain their photos move first: the row stays at its start */
+  gap: 12px;
+  padding: 2px 22px 16px;
+  scroll-padding: 0 22px;
 }
-.tt-map-lead .tt-map-rcard {
+
+/* cards that rise into place, one after another (--d) */
+@keyframes tt-map-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+/* a Tribe pick in the carousel: 190 x 240, photo, rating, heart, serif name */
+.tt-poster {
+  position: relative;
+  flex: none;
+  width: 190px;
+  height: 240px;
+  scroll-snap-align: start;
+  animation: tt-map-card-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+.tt-poster-hit,
+.tt-lcard-hit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--tt-fill);
+  text-align: left;
+  color: #fff;
+  box-shadow: 0 16px 30px -20px rgba(var(--tt-shadow-rgb), 0.7);
+  cursor: pointer;
+}
+.tt-card-img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
+.tt-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.7) 100%);
+}
+/* no photo of its own: its type's glyph on its tint, and dark words */
+.tt-card-bare {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 56px;
+  color: var(--deep);
+  background: var(--tint);
+}
+.is-bare .tt-poster-tx,
+.is-bare .tt-lcard-tx {
+  color: var(--tt-ink);
+}
+.is-bare .tt-poster-tx small,
+.is-bare .tt-lcard-tx small {
+  color: var(--tt-ink-2);
+}
+.tt-poster-chip {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+.tt-poster-heart {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.tt-poster-tx {
+  position: absolute;
+  left: 16px;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+}
+.tt-poster-tx em {
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.tt-poster-tx b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--tt-serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 29px;
+}
+.tt-poster-tx small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 18px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.tt-poster.is-bare .tt-poster-hit {
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06), 0 16px 30px -24px rgba(var(--tt-shadow-rgb), 0.6);
+}
+
+/* a layer's card: the full width, 196 px */
+.tt-map-cards {
+  display: grid;
+  gap: 14px;
+  padding: 2px 22px 16px;
+}
+.tt-lcard {
+  position: relative;
+  height: 196px;
+  animation: tt-map-card-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+.tt-lcard.is-tall {
+  height: 210px;
+}
+.tt-lcard-hit {
+  border-radius: 26px;
+}
+.tt-lcard-status {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+.tt-lcard-heart {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.tt-lcard-tx {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: grid;
+}
+.tt-lcard-tx b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tt-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 34px;
+}
+.tt-lcard-tx small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 19px;
+  color: rgba(255, 255, 255, 0.92);
+}
+.tt-lcard-tx small > span,
+.tt-srow-tx small > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tt-lcard.is-bare .tt-lcard-hit {
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06), 0 16px 30px -24px rgba(var(--tt-shadow-rgb), 0.6);
+}
+/* your upcoming trip, above the cards */
+.tt-map-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px 12px 12px;
+  border: 0;
+  border-radius: 22px;
+  text-align: left;
+  color: var(--tt-ink);
+  background: #fff3ee;
+  cursor: pointer;
+}
+.tt-map-lead-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tt-coral);
+}
+.tt-map-lead-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-map-lead-tx b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 21px;
+  color: var(--tt-coral-text);
+}
+.tt-map-lead-tx small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--tt-ink-2);
+}
+.tt-map-empty {
+  margin: 0;
+  padding: 14px 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--tt-ink-2);
+}
+.tt-map-rail .tt-map-empty {
+  white-space: normal;
+}
+.tt-map-empty.is-action {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.tt-map-empty.is-action p {
+  margin: 0;
+}
+.tt-map-row-tx b,
+.tt-map-rcard-tx b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 21px;
+  color: var(--tt-ink);
+}
+.tt-map-row-tx small,
+.tt-map-rcard-tx small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--tt-mute);
+}
+
 .tt-map-rail {
   display: flex;
   gap: 10px;
@@ -1062,13 +1465,6 @@ body:has(.tt-map) {
   width: 238px;
   height: 68px;
 }
-.tt-map-empty {
-  margin: 0;
-  padding: 14px 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--tt-ink-2);
-}
 
 /* the list (what half and full show) */
 .tt-map-list {
@@ -1144,411 +1540,922 @@ body:has(.tt-map) {
   width: calc(100% - 32px);
 }
 
-/* ---- the place card ---- */
-.tt-map-card-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding-top: 2px;
+/* ---- the place sheet ---- */
+.tt-map-card {
+  z-index: 16;
+  background: var(--tt-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.tt-map-card-hd {
-  flex: 1;
-  min-width: 0;
-  padding-top: 1px;
-}
-.tt-map-card-name {
-  margin: 1px 0 0;
-  font-family: var(--tt-serif);
-  font-size: 29px;
-  font-weight: 400;
-  line-height: 31px;
-  letter-spacing: -0.005em;
-  color: var(--tt-ink);
-}
-.tt-map-card-name.is-long {
-  font-size: 25px;
-  line-height: 28px;
-}
-.tt-map-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px 10px;
-  margin: 5px 0 0;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 18px;
-  color: var(--tt-ink-2);
-}
-.tt-map-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.tt-map-rating b {
-  font-weight: 800;
-  color: var(--tt-ink);
-}
-.tt-map-rating small {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tt-mute);
-}
-.tt-map-stars {
-  position: relative;
-  display: inline-block;
-  line-height: 0;
-  color: rgba(var(--tt-ink-rgb), 0.16);
-}
-.tt-map-stars-row {
-  display: flex;
-  gap: 1px;
-  white-space: nowrap;
-}
-.tt-map-stars-row svg {
-  flex: none; /* the filled row is cut short, not squeezed */
-}
-.tt-map-stars-row.is-fill {
+/* Its handle floats over the photo. */
+.tt-map-sheet.has-overlay .tt-map-sheet-grab {
   position: absolute;
+  z-index: 4;
   top: 0;
   left: 0;
-  bottom: 0;
-  overflow: hidden;
-  color: var(--tt-star);
-}
-.tt-map-price {
-  letter-spacing: 0.05em;
-  color: var(--tt-ink-2);
-}
-.tt-map-gem {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 800;
-  color: var(--tt-coral-text);
-}
-.tt-map-card-meta > * + *::before {
-  /* a dot between the parts */
-  content: "";
-  width: 3px;
-  height: 3px;
-  margin: 0 7px 0 -3px;
-  border-radius: 50%;
-  background: var(--tt-faint);
-}
-.tt-map-card-meta > * {
-  display: inline-flex;
-  align-items: center;
-}
-.tt-map-card-x {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  margin-top: 1px;
+  right: 0;
   padding: 0;
-  border: 0;
-  border-radius: 17px;
-  color: var(--tt-ink-2);
-  background: rgba(var(--tt-ink-rgb), 0.07);
-  cursor: pointer;
 }
-.tt-map-card-x::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
+.tt-map-card .tt-map-sheet-hdl {
+  height: 18px;
 }
-.tt-map-skel.is-line {
-  width: 156px;
-  height: 14px;
-  margin-top: 9px;
-  border-radius: 7px;
+.tt-map-card .tt-map-sheet-hdl span {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
-.tt-map-card-body {
-  padding: 4px 18px 0;
+.tt-map-card .tt-map-sheet-body {
+  padding-bottom: calc(var(--tt-sheet-clear) + 6px);
 }
-.tt-map-photos {
-  display: flex;
-  gap: 8px;
-  margin: 4px -18px 0;
-  padding: 0 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 18px;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+.tt-map-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--tt-ink), 0 -18px 44px -24px rgba(var(--tt-shadow-rgb), 0.42);
 }
-.tt-map-photos::-webkit-scrollbar {
-  display: none;
-}
-.tt-map-photo {
+
+/* the photo header, melting into the sheet: the photo, a blurred copy masked in towards its
+   foot, and a wash to the sheet's colour */
+.tt-pc-hero {
   position: relative;
-  flex: none;
-  height: 148px;
-  margin: 0;
+  height: 322px;
   overflow: hidden;
-  border-radius: 18px;
   background: var(--tt-fill);
-  scroll-snap-align: start;
-  box-shadow: inset 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.08);
 }
-.tt-map-photo img {
+.tt-pc-hero.is-bare {
+  height: 168px;
+  background: var(--tint);
+}
+.tt-pc-hero.is-loading {
+  background: linear-gradient(90deg, var(--tt-fill) 30%, #f7f8fa 50%, var(--tt-fill) 70%) 0 0 / 300% 100%;
+  animation: tt-map-skel 1.3s linear infinite;
+}
+.tt-pc-hero-img,
+.tt-pc-hero-blur {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  -webkit-user-drag: none;
 }
-.tt-map-photo figcaption {
+.tt-pc-hero-blur {
+  filter: blur(22px) saturate(1.25);
+  transform: scale(1.12);
+  -webkit-mask-image: linear-gradient(180deg, transparent 46%, #000 82%);
+  mask-image: linear-gradient(180deg, transparent 46%, #000 82%);
+}
+.tt-pc-hero-melt {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  padding: 22px 10px 7px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: rgba(255, 255, 255, 0.94);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5));
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0) 24%),
+    linear-gradient(180deg, rgba(var(--tt-card-rgb), 0) 50%, rgba(var(--tt-card-rgb), 0.5) 68%, rgba(var(--tt-card-rgb), 0.9) 84%, var(--tt-card) 100%);
   pointer-events: none;
 }
-.tt-map-photo figcaption a {
-  color: inherit;
-  text-decoration: none;
-  pointer-events: auto;
+.tt-pc-hero.is-bare .tt-pc-hero-melt {
+  background: linear-gradient(180deg, rgba(var(--tt-card-rgb), 0) 40%, var(--tt-card) 100%);
 }
-.tt-map-photo figcaption a:hover {
+.tt-pc-hero-mark {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border-radius: 50%;
+  color: var(--deep);
+  background: rgba(var(--tt-card-rgb), 0.6);
+}
+.tt-pc-close {
+  position: absolute;
+  z-index: 5;
+  left: 16px;
+  top: 20px;
+}
+.tt-pc-tools {
+  position: absolute;
+  z-index: 5;
+  right: 16px;
+  top: 20px;
+  display: flex;
+  gap: 8px;
+}
+.tt-pc-credit {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  top: 172px;
+  max-width: calc(100% - 170px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.3);
+}
+a.tt-pc-credit:hover {
   text-decoration: underline;
 }
-.tt-map-photos.is-single .tt-map-photo {
-  width: 100%;
-  height: 172px;
+.tt-pc-count {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 167px;
+  cursor: pointer;
 }
-.tt-map-photos.is-loading {
-  overflow: hidden;
+
+/* what it is: pulled up into the melting foot of the photo */
+.tt-pc-head {
+  position: relative;
+  z-index: 3;
+  margin-top: -92px;
+  padding: 0 22px;
 }
-.tt-map-skel.is-photo {
-  width: 198px;
-  height: 148px;
-  border-radius: 18px;
+.tt-pc-hero.is-bare + .tt-pc-head {
+  margin-top: -40px;
 }
-.tt-map-card-note {
-  margin: 14px 0 0;
-  font-size: 14.5px;
+.tt-pc-name {
+  margin: 6px 0 0;
+  font-family: var(--tt-serif);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 46px;
+  letter-spacing: -0.012em;
+  color: var(--tt-ink);
+  overflow-wrap: break-word;
+}
+.tt-pc-name.is-long {
+  font-size: 38px;
+  line-height: 41px;
+}
+.tt-pc-name.is-longer {
+  font-size: 32px;
+  line-height: 35px;
+}
+.tt-pc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin: 8px 0 0;
+  font-size: 15px;
   font-weight: 500;
   line-height: 21px;
   color: var(--tt-ink-2);
 }
-.tt-map-facts {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.tt-map-facts > li,
-.tt-map-fact-row,
-.tt-map-fact-btn {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--tt-ink-2);
-}
-.tt-map-facts > li.tt-map-fact-open {
-  display: block;
-}
-.tt-map-facts svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--tt-mute);
-}
-.tt-map-fact-tx {
-  flex: 1;
-  min-width: 0;
-}
-.tt-map-facts .is-open {
-  color: var(--tt-green-text);
-}
-.tt-map-facts .is-shut {
-  color: #b42318;
-}
-.tt-map-fact-src {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tt-mute);
-}
-.tt-map-fact-btn {
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-}
-.tt-map-fact-more {
+.tt-pc-rating {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  flex: none;
-  font-size: 13px;
+  gap: 5px;
+}
+.tt-pc-rating b {
   font-weight: 800;
   color: var(--tt-ink);
 }
-.tt-map-fact-more svg {
-  margin: 0;
-  color: inherit;
-  transition: rotate 0.25s;
+.tt-pc-meta > span + span:not(.tt-pc-gem) {
+  margin-left: -4px;
 }
-.tt-map-fact-btn[aria-expanded="true"] .tt-map-fact-more svg {
-  rotate: 180deg;
+.tt-pc-gem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--tt-coral-text);
+  background: rgba(255, 106, 61, 0.12);
 }
-.tt-map-week {
-  margin: 6px 0 2px 25px;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
+.tt-pc-status {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 22px;
 }
-.tt-map-week li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-  font-size: 13.5px;
+.tt-pc-status i {
+  width: 9px;
+  height: 9px;
+}
+.tt-pc-main {
+  padding: 0 22px;
+}
+.tt-pc-aside {
+  margin: 12px 2px 0;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 18px;
+  color: var(--tt-mute);
+}
+
+/* a tip from the tribe */
+.tt-tip {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 14px 16px 14px 14px;
+  border-radius: 20px;
+  background: #fff3ee;
+}
+.tt-tip-av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--tt-coral);
+}
+.tt-tip blockquote {
+  margin: 0;
+  font-family: var(--tt-serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 24px;
+  color: var(--tt-ink);
+}
+.tt-tip figcaption {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 17px;
+  color: var(--tt-coral-text);
+}
+
+/* the ticket: a stub with what it costs, then today's hours and how far */
+.tt-ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 80px;
+  margin: 20px 0 0;
+  border-radius: 20px;
+  background: var(--tt-ticket);
+}
+.tt-ticket-stub {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  flex: none;
+  min-width: 108px;
+  max-width: 50%;
+  padding: 12px 14px 12px 16px;
+  border-radius: 20px 0 0 20px;
+  border-right: 2px dashed rgba(var(--tt-ink-rgb), 0.13);
+  background: var(--tint);
+  background: color-mix(in srgb, var(--tint) 62%, var(--tt-ticket));
+}
+.tt-ticket-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--deep);
+}
+.tt-ticket-value {
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tt-serif);
+  font-size: 33px;
+  font-weight: 400;
+  line-height: 36px;
+  color: var(--tt-ink);
+}
+.tt-ticket-value.is-long {
+  font-size: 27px;
+  line-height: 32px;
+}
+.tt-ticket-rows {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px 12px 16px;
+  font-size: 14.5px;
+  font-weight: 500;
   line-height: 19px;
   color: var(--tt-ink-2);
 }
-.tt-map-week li.is-today {
-  font-weight: 800;
-  color: var(--tt-ink);
+.tt-ticket-rows > span:not(.tt-map-skel) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
-.tt-map-card-acts {
-  display: grid;
-  gap: 16px;
-  margin-top: 16px;
+.tt-ticket-rows svg {
+  flex: none;
+  color: var(--deep);
 }
-.tt-map-card-pair {
+.tt-ticket.is-plain .tt-ticket-rows {
+  padding-left: 18px;
+}
+.tt-ticket-notch {
+  position: absolute;
+  right: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tt-card);
+}
+.tt-ticket-notch.is-top {
+  top: -9px;
+}
+.tt-ticket-notch.is-bottom {
+  bottom: -9px;
+}
+
+/* the one thing to do next */
+.tt-pc-acts {
   display: flex;
   gap: 10px;
+  margin-top: 18px;
 }
-/* the quiet tools share the row in equal columns */
-.tt-map-tools {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-}
-.tt-map-tool {
-  display: flex;
-  flex-direction: column;
+.tt-pc-primary {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
   min-width: 0;
+  height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 27px;
+  font: 800 16px/1 var(--tt-sans);
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+  box-shadow: 0 14px 26px -16px rgba(var(--tt-shadow-rgb), 0.85);
+  cursor: pointer;
+}
+.tt-pc-primary.is-soft {
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+  box-shadow: none;
+}
+.tt-pc-primary:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tt-pc-coral {
+  color: var(--tt-coral);
+}
+.tt-pc-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: 50%;
   color: var(--tt-ink);
+  background: var(--tt-surface-2);
   text-decoration: none;
   cursor: pointer;
 }
-.tt-map-tool-ic {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 24px;
-  background: rgba(var(--tt-ink-rgb), 0.06);
-  box-shadow: inset 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.05);
-  transition: background-color 0.2s, color 0.2s;
+.tt-pc-round:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
-.tt-map-tool-tx {
-  font-size: 12px;
+
+/* photos, what people say, highlights */
+.tt-pc-sec {
+  margin-top: 32px;
+}
+.tt-pc-sec h3 {
+  margin: 0;
+  font-family: var(--tt-serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 31px;
+  color: var(--tt-ink);
+}
+.tt-pc-sec-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tt-pc-more {
+  padding: 4px 0;
+  border: 0;
+  font: 800 15px/1 var(--tt-sans);
+  color: var(--tt-ink-2);
+  background: none;
+  cursor: pointer;
+}
+.tt-mosaic {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: 106px 106px;
+  gap: 6px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.tt-mosaic.is-two {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 180px;
+}
+.tt-mosaic-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--tt-fill);
+  cursor: zoom-in;
+}
+.tt-mosaic:not(.is-two) .tt-mosaic-tile:first-child {
+  grid-row: span 2;
+}
+.tt-mosaic-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  .tt-mosaic-tile:hover img {
+    transform: scale(1.04);
+  }
+}
+.tt-pc-quote {
+  margin: 12px 0 0;
+  font-family: var(--tt-serif);
+  font-size: 22px;
+  font-style: italic;
+  line-height: 27px;
+  color: var(--tt-ink);
+}
+.tt-pc-quote.is-review {
+  font-size: 20px;
+  line-height: 25px;
+}
+.tt-pc-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  margin: 8px 0 0;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 14px;
-  white-space: nowrap;
+  line-height: 18px;
+  color: var(--tt-mute);
+}
+.tt-pc-src a {
+  color: var(--tt-ink-2);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--tt-ink-rgb), 0.25);
+  text-underline-offset: 2px;
+}
+.tt-pc-src-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tt-hl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-hl li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--tt-ink-2);
 }
-.tt-map-heart.is-on .tt-map-tool-ic {
-  color: #d6336c;
-  background: #fdebf1;
-}
-.tt-map-heart-ic {
+.tt-hl li span {
   display: grid;
   place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--tt-green-text);
+  background: rgba(46, 156, 106, 0.12);
 }
-.tt-map-info {
-  margin: 20px 0 0;
+.tt-pc-loading {
+  display: grid;
+}
+
+/* the details: full-width rows */
+.tt-info {
+  margin: 28px 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--tt-rule);
 }
-.tt-map-info > li {
+.tt-info > li {
   border-bottom: 1px solid var(--tt-rule);
 }
-.tt-map-info-row {
+.tt-info-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   min-height: 52px;
-  padding: 10px 2px;
+  padding: 12px 22px;
   border: 0;
-  background: none;
+  font: 500 16px/22px var(--tt-sans);
   text-align: left;
   text-decoration: none;
-  font: 600 14.5px/20px var(--tt-sans);
   color: var(--tt-ink);
+  background: none;
+}
+button.tt-info-row,
+a.tt-info-row {
   cursor: pointer;
 }
-div.tt-map-info-row {
-  cursor: default;
-}
-.tt-map-info-row > svg {
+.tt-info-row > svg {
   flex: none;
-  color: var(--tt-mute);
 }
-.tt-map-info-row > svg:first-child {
-  color: var(--tt-ink-2);
-}
-.tt-map-info-row.is-guide > svg:first-child {
-  color: var(--tt-coral);
-}
-.tt-map-info-tx {
+.tt-info-tx {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.tt-map-info-row.is-guide .tt-map-info-tx {
-  font-weight: 800;
-}
-.tt-map-info-tx small {
+.tt-info-tx small {
   display: block;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 17px;
-  color: var(--tt-mute);
-}
-.tt-map-card-aside,
-.tt-map-card-src {
-  margin: 14px 0 0;
-  font-size: 12.5px;
-  font-weight: 500;
   line-height: 18px;
   color: var(--tt-mute);
 }
-.tt-map-card-src {
-  font-size: 11.5px;
+.tt-info-row.is-guide > svg:first-child {
+  color: var(--tt-coral);
+}
+.tt-info-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--tt-ink-2);
+}
+.tt-info-more svg {
+  transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tt-info-row[aria-expanded="true"] .tt-info-more svg {
+  transform: rotate(180deg);
+}
+.tt-week {
+  margin: 0;
+  padding: 0 22px 12px 56px;
+  overflow: hidden;
+  list-style: none;
+}
+.tt-week li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--tt-ink-2);
+}
+.tt-week li.is-today {
+  font-weight: 800;
+  color: var(--tt-ink);
+}
+.tt-pc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 22px 6px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--tt-mute);
+}
+.tt-pc-foot b {
+  font-weight: 800;
+}
+.tt-pc-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--tt-ink-2);
+  text-decoration: none;
+}
+
+/* ---- search: a full screen over the map ---- */
+.tt-search {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--tt-card);
+}
+.tt-search-top {
+  flex: none;
+  padding: calc(14px + env(safe-area-inset-top)) 14px 4px;
+}
+.tt-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 18px 0 7px;
+  border-radius: 29px;
+  background: #f2f3f5;
+}
+.tt-search-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06), 0 4px 12px -4px rgba(var(--tt-shadow-rgb), 0.28);
+  cursor: pointer;
+}
+.tt-search-in {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font: 600 17px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tt-search-in::placeholder {
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-search-in::-webkit-search-cancel-button,
+.tt-search-in::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+.tt-search-in:focus-visible {
+  outline: none; /* the field shows the ring */
+}
+.tt-search-field:has(.tt-search-in:focus-visible) {
+  box-shadow: 0 0 0 2px rgba(var(--tt-ink-rgb), 0.16);
+}
+.tt-search-top .tt-pills {
+  margin: 12px -14px 0;
+  padding: 0 36px 2px;
+}
+.tt-search-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 36px calc(28px + env(safe-area-inset-bottom));
+}
+.tt-search-h {
+  margin: 22px 0 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-search-body .tt-lcard {
+  margin-bottom: 4px;
+}
+.tt-srow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 11px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--tt-rule);
+  border-radius: 0;
+  text-align: left;
+  color: var(--tt-ink);
+  background: none;
+  cursor: pointer;
+  animation: tt-map-card-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+.tt-srow.is-active {
+  border-radius: 18px;
+  border-bottom-color: transparent;
+  background: rgba(var(--tt-ink-rgb), 0.045);
+}
+.tt-srow-tx {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.tt-srow-tx b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tt-serif);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 27px;
+}
+.tt-srow-tx small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--tt-mute);
+}
+.tt-srow-tx .tt-status {
+  margin-top: 2px;
+}
+.tt-srow.is-on .tt-srow-tx b {
+  color: var(--tt-coral-text);
+}
+.tt-srow-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  color: #1a73e8;
+  background: rgba(26, 115, 232, 0.1);
+}
+.tt-search-cities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+.tt-search-city {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font: 700 14.5px/18px var(--tt-sans);
+  text-align: left;
+  color: var(--tt-ink);
+  background: none;
+  cursor: pointer;
+}
+.tt-search-city b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.tt-search-city .tt-map-thumb,
+.tt-search-city .tt-map-tile {
+  width: 100% !important; /* the thumb's size is set for its photo; here it fills the column */
+  height: auto !important;
+  aspect-ratio: 1;
+}
+.tt-search-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 0;
+  font-size: 14.5px;
   font-weight: 600;
+  line-height: 20px;
+  color: var(--tt-ink-2);
+}
+.tt-search-hint {
+  margin: 24px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--tt-mute);
+}
+
+/* ---- a place's photos, full screen ---- */
+.tt-viewer {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  background: #050505;
+  color: #fff;
+}
+.tt-viewer-strip {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tt-viewer-strip::-webkit-scrollbar {
+  display: none;
+}
+.tt-viewer-slide {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.tt-viewer-slide img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.tt-viewer-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 30px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.tt-viewer-top > * {
+  pointer-events: auto;
+}
+.tt-viewer-n {
+  font-size: 15px;
+  font-weight: 800;
+}
+.tt-viewer-gap {
+  width: 42px;
+}
+.tt-viewer-prev,
+.tt-viewer-next {
+  position: absolute;
+  top: 50%;
+  margin-top: -21px;
+}
+.tt-viewer-prev {
+  left: 16px;
+}
+.tt-viewer-next {
+  right: 16px;
+}
+@media (hover: none) {
+  .tt-viewer-prev,
+  .tt-viewer-next {
+    display: none; /* a swipe does it */
+  }
+}
+.tt-viewer-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 40px 20px calc(18px + env(safe-area-inset-bottom));
+  font-size: 13px;
+  font-weight: 700;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+}
+.tt-viewer-credit a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 2px;
 }
 
 /* buttons on the sheets */
@@ -1603,16 +2510,32 @@ div.tt-map-info-row {
   opacity: 0.85;
 }
 
-/* ---- the navbar steps aside while a place card is open, and comes back when it closes ---- */
+/* ---- the map dims under the place sheet at its top rest ---- */
+.tt-map-scrim {
+  position: absolute;
+  z-index: 14;
+  inset: 0;
+  background: var(--tt-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tt-map.has-card-full .tt-map-scrim {
+  opacity: 1;
+}
+
+/* ---- the navbar steps aside while a place sheet or the search is open ---- */
 body:has(.tt-map) .tt-nav {
   transition: translate 0.46s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
 }
-body:has(.tt-map.has-card) .tt-nav {
+body:has(.tt-map.has-card) .tt-nav,
+body:has(.tt-map.has-search) .tt-nav {
   translate: 0 calc(100% + var(--tt-nav-bottom) + 24px + env(safe-area-inset-bottom));
   visibility: hidden; /* and out of the tab order and the accessibility tree */
   transition: translate 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.34s;
 }
-body:has(.tt-map.has-card) .tt-toast {
+body:has(.tt-map.has-card) .tt-toast,
+body:has(.tt-map.has-search) .tt-toast {
   bottom: calc(18px + env(safe-area-inset-bottom));
 }
 
@@ -1683,129 +2606,25 @@ body:has(.tt-map.has-card) .tt-toast {
   box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
 }
 
-/* ---- the options sheet (kit Sheet): trips, around me, cities ---- */
-.tt-map-opt-h {
-  margin: 8px 0 10px;
-  font-family: var(--tt-sans);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tt-mute);
-}
-.tt-map-opt-trips {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.tt-map-opt-trip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 8px 14px 8px 8px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--tt-card);
-  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.08);
-  text-align: left;
-  cursor: pointer;
-}
-.tt-map-opt-trips .tt-map-opt-trip {
-  margin-bottom: 0;
-}
-.tt-map-opt-trip.is-on {
-  box-shadow: 0 0 0 2px var(--tt-ink);
-}
-.tt-map-opt-th {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  flex: none;
-  border-radius: 16px;
-  background-color: #e9ebef;
-  background-size: cover;
-  background-position: center;
-}
-.tt-map-opt-th.is-icon {
-  color: #1a73e8;
-  background: #e8f0fe;
-}
-.tt-map-opt-tx {
-  flex: 1;
-  min-width: 0;
-}
-.tt-map-opt-tx b {
-  display: block;
-  font-family: var(--tt-serif);
-  font-weight: 400;
-  font-size: 23px;
-  line-height: 25px;
-  color: var(--tt-ink);
-}
-.tt-map-opt-tx small {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tt-mute);
-}
-.tt-map-opt-cities {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.tt-map-opt-city {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  padding: 0 0 4px;
-  border: 0;
-  border-radius: 20px;
-  background: transparent;
-  cursor: pointer;
-}
-.tt-map-opt-city-ph {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 20px;
-  background-color: #e9ebef;
-  background-size: cover;
-  background-position: center;
-  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
-}
-.tt-map-opt-city b {
-  font-family: var(--tt-serif);
-  font-weight: 400;
-  font-size: 19px;
-  line-height: 22px;
-  color: var(--tt-ink);
-}
-
-.tt-map-opt-city-ph.is-icon {
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: #4d5260;
-}
-.tt-map-opt-trip .tt-map-thumb {
-  border-radius: 16px;
-}
-
-/* ---- wide screens: the app column is wider than a phone's ---- */
-
 @media (prefers-reduced-motion: reduce) {
   .tt-pin,
-  .tt-pin.is-on .tt-pin-disc,
-  .tt-pin.is-on .tt-pin-tip {
+  .tt-map-chip.is-pop,
+  .tt-poster,
+  .tt-lcard,
+  .tt-srow {
     animation: none;
   }
+  .tt-pin-ph,
   .tt-pin-disc,
-  .tt-pin-tip,
+  .tt-pin-badge,
   .tt-map-compass svg,
   .tt-map-chip,
-  .tt-map-fact-more svg {
+  .tt-map-chip-disc,
+  .tt-info-more svg,
+  .tt-mosaic-tile img,
+  .tt-map-rail-fold,
+  .tt-map-scrim,
+  .tt-map-top {
     transition: none;
   }
   .tt-you-halo {
@@ -1813,22 +2632,23 @@ body:has(.tt-map.has-card) .tt-toast {
     transform: scale(0.7);
     opacity: 0.5;
   }
-  .tt-map-skel {
+  .tt-map-skel,
+  .tt-pc-hero.is-loading {
     animation: none;
   }
   body:has(.tt-map) .tt-nav,
-  body:has(.tt-map.has-card) .tt-nav {
+  body:has(.tt-map.has-card) .tt-nav,
+  body:has(.tt-map.has-search) .tt-nav {
     transition: opacity 0.2s, visibility 0s linear 0.2s;
   }
-  body:has(.tt-map.has-card) .tt-nav {
+  body:has(.tt-map.has-card) .tt-nav,
+  body:has(.tt-map.has-search) .tt-nav {
     translate: none;
     opacity: 0;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   .tt-map-glass,
-  .tt-map-chip:not(.is-on),
-  .tt-map-results,
   .tt-map-sheet,
   .tt-map-credit-btn,
   .tt-map-credit-tx {
@@ -1836,40 +2656,63 @@ body:has(.tt-map.has-card) .tt-toast {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+  .tt-photo-chip,
+  .tt-heart,
+  .tt-glass-btn:not(.is-dark) {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .tt-glass-btn.is-dark {
+    background: #2a2a2c;
+  }
+  .tt-pc-hero-blur {
+    display: none;
+  }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tt-map-glass,
-  .tt-map-chip:not(.is-on),
-  .tt-map-results,
   .tt-map-sheet {
     background: var(--tt-card);
+  }
+  .tt-photo-chip,
+  .tt-heart,
+  .tt-glass-btn:not(.is-dark) {
+    background: rgba(255, 255, 255, 0.95);
   }
 }
 
 /* Dark theme: colours with no token of their own. */
 :root[data-theme="dark"] .tt-map {
-  --tt-map-glass: rgba(var(--tt-card-rgb), 0.72);
+  --tt-map-glass: rgba(var(--tt-card-rgb), 0.74);
   --tt-map-rim: rgba(255, 255, 255, 0.1);
-  --tt-map-edge: rgba(255, 255, 255, 0.08);
+  --tt-map-edge: rgba(255, 255, 255, 0.07);
   --tt-pin-ring: #f3f2ef;
+  --tt-pin-halo: #1b1a18;
+  --tt-soon: #f0b44c;
+  --tt-shut: #ff8a80;
+  --tt-ticket: rgba(255, 255, 255, 0.055);
   background: #1b1a18; /* the dark map's land (DARK.land in map/style.js) while tiles load */
 }
+:root[data-theme="dark"] .tt-map-chip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px -10px rgba(0, 0, 0, 0.8);
+}
 :root[data-theme="dark"] .tt-map-chip.is-on {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
 }
-:root[data-theme="dark"] .tt-map-search-in::placeholder {
-  color: var(--tt-mute);
-}
-:root[data-theme="dark"] .tt-map-note.is-error,
-:root[data-theme="dark"] .tt-map-facts .is-shut {
+:root[data-theme="dark"] .tt-map-note.is-error {
   color: #ff8a80;
 }
-:root[data-theme="dark"] .tt-pin-badge.is-saved,
-:root[data-theme="dark"] .tt-map-heart.is-on .tt-map-tool-ic {
+:root[data-theme="dark"] .tt-pin-mark.is-saved,
+:root[data-theme="dark"] .tt-heart.is-on {
   color: #f06595;
 }
-:root[data-theme="dark"] .tt-map-heart.is-on .tt-map-tool-ic {
-  background: rgba(214, 51, 108, 0.2);
+:root[data-theme="dark"] .tt-pin-mark.is-saved {
+  color: #fff;
+  background: #d6336c;
+}
+:root[data-theme="dark"] .tt-pin.is-pick .tt-pin-badge {
+  box-shadow: 0 0 0 2px #1b1a18, 0 3px 8px -3px rgba(0, 0, 0, 0.8);
 }
 :root[data-theme="dark"] .tt-pin.is-stop.is-done .tt-pin-disc {
   box-shadow: 0 0 0 2.5px var(--tt-line-2), 0 4px 10px -5px rgba(var(--tt-shadow-rgb), 0.5);
@@ -1877,10 +2720,13 @@ body:has(.tt-map.has-card) .tt-toast {
 :root[data-theme="dark"] .tt-map-ctl.is-on {
   color: #6aa5ff;
 }
-:root[data-theme="dark"] .tt-map-rcard.is-trip {
-  background: rgba(255, 106, 61, 0.14);
+:root[data-theme="dark"] .tt-map-rcard.is-trip,
+:root[data-theme="dark"] .tt-map-lead,
+:root[data-theme="dark"] .tt-tip {
+  background: rgba(255, 106, 61, 0.13);
 }
-:root[data-theme="dark"] .tt-map-skel {
+:root[data-theme="dark"] .tt-map-skel,
+:root[data-theme="dark"] .tt-pc-hero.is-loading {
   background-image: linear-gradient(90deg, var(--tt-fill) 30%, #353330 50%, var(--tt-fill) 70%);
 }
 :root[data-theme="dark"] .tt-map-row.is-done .tt-map-row-n {
@@ -1889,7 +2735,24 @@ body:has(.tt-map.has-card) .tt-toast {
 :root[data-theme="dark"] .tt-map-fb-ic {
   background: rgba(255, 106, 61, 0.14);
 }
-:root[data-theme="dark"] .tt-map-opt-th.is-icon {
+:root[data-theme="dark"] .tt-ticket-stub {
+  border-right-color: rgba(255, 255, 255, 0.12);
+  background: var(--tint);
+}
+:root[data-theme="dark"] .tt-hl li span {
+  background: rgba(76, 196, 140, 0.16);
+}
+:root[data-theme="dark"] .tt-search-field {
+  background: var(--tt-surface-2);
+}
+:root[data-theme="dark"] .tt-search-back {
+  background: #3a3835;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .tt-srow-ic {
   color: #6aa5ff;
   background: rgba(26, 115, 232, 0.2);
+}
+:root[data-theme="dark"] .tt-pc-hero-mark {
+  background: rgba(255, 255, 255, 0.08);
 }

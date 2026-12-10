@@ -1,34 +1,34 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { springs } from "../../kit/motion.js";
-import { KINDS, KIND_ORDER } from "./kinds.js";
+import { CHIP_ORDER, KINDS, kindVars } from "./kinds.js";
 
-const CORAL = "#ff6a3d";
-const SAVED = "#d6336c";
+// The chips: a row of separate floating white pills, each with its icon in a disc of its colour.
+// One is on at a time: Tribe picks (layer null), a layer of what's around, or your saved places.
+// The one that's on turns ink, its disc fills with its colour, and it springs; tapping it again
+// goes back to Tribe picks. The row scrolls sideways and fades at its right edge.
 
-function LayerChip({ on, color, icon, busy, onPress, children, label }) {
+function Chip({ id, on, pop, palette, icon, busy, label, onPress, children }) {
   return (
-    <Pressable className={"tt-map-chip" + (on ? " is-on" : "")} style={{ "--chip": color }}
-      aria-pressed={on} aria-label={label} onClick={onPress}>
-      {busy ? <span className="tt-map-spin is-small" aria-hidden="true" /> : <TTIcon name={icon} size={17} />}
+    <Pressable className={"tt-map-chip tt-k" + (on ? " is-on" : "") + (pop ? " is-pop" : "")} data-chip={id}
+      style={kindVars(palette)} aria-pressed={on} aria-label={label} onClick={onPress}>
+      <span className="tt-map-chip-disc" aria-hidden="true">
+        {busy ? <span className="tt-map-spin is-small" /> : <TTIcon name={icon} size={17} />}
+      </span>
       <span>{children}</span>
     </Pressable>
   );
 }
 
-// Fades the row's ends only where there is more to scroll to.
-function useEnds(ref) {
-  const [ends, setEnds] = useState({ start: true, end: false });
+// Whether the row has more to its right, for the fade.
+function useEnd(ref) {
+  const [end, setEnd] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const read = () => {
-      const start = el.scrollLeft <= 2;
-      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
-      setEnds((e) => (e.start === start && e.end === end ? e : { start, end }));
-    };
+    const read = () => setEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
     read();
     el.addEventListener("scroll", read, { passive: true });
     window.addEventListener("resize", read);
@@ -37,28 +37,52 @@ function useEnds(ref) {
       window.removeEventListener("resize", read);
     };
   }, []);
-  return ends;
+  return end;
 }
 
-// Tribe picks (on or off), one layer of what's around at a time, and saved spots. Frosted
-// pills with ink glyphs; the one that's on fills with its colour. Tap it again to turn it off.
-export function LayerChips({ tribe, onTribe, layer, busy, onLayer, savedCount, savedOn, onSaved }) {
+export function LayerChips({ layer, busy, onLayer, savedCount }) {
+  const reduce = useReducedMotion();
   const row = useRef(null);
-  const ends = useEnds(row);
+  const end = useEnd(row);
+  const on = layer || "picks";
+  // The chip that just came on springs; the one on when the map opens does not.
+  const [pop, setPop] = useState(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else setPop(on);
+  }, [on]);
+  // Keep the chip that's on in view, gliding to it (jumping, when the map opens).
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    const el = row.current;
+    const chip = el?.querySelector(`[data-chip="${on}"]`);
+    const smooth = placed.current && !reduce;
+    placed.current = true;
+    if (!chip) return;
+    const start = chip.offsetLeft, stop = start + chip.offsetWidth, view = el.clientWidth, at = el.scrollLeft;
+    let to = at;
+    if (stop > at + view - 36) to = stop - view + 44;
+    else if (start < at + 8) to = start - 14;
+    if (Math.abs(to - at) > 1) el.scrollTo({ left: Math.max(0, to), behavior: smooth ? "smooth" : "auto" });
+  }, [on]);
+
+  const tap = (k) => onLayer(k === "picks" || k === on ? null : k);
   return (
-    <div ref={row} className={"tt-map-chips" + (ends.start ? "" : " is-scrolled") + (ends.end ? " is-end" : "")}
-      role="toolbar" aria-label="Show on the map">
-      <LayerChip on={tribe} color={CORAL} icon="spark" onPress={onTribe}
-        label={tribe ? "Tribe picks: shown. Hide them" : "Show Tribe picks"}>Tribe picks</LayerChip>
-      {KIND_ORDER.map((k) => (
-        <LayerChip key={k} on={layer === k} busy={busy && layer === k} color={KINDS[k].color} icon={KINDS[k].icon}
-          label={layer === k ? `${KINDS[k].label}: shown. Hide` : `Show ${KINDS[k].noun} around here`} onPress={() => onLayer(k)}>
+    <div ref={row} className={"tt-map-chips" + (end ? " is-end" : "")} role="toolbar" aria-label="Show on the map">
+      <Chip id="picks" on={on === "picks"} pop={pop === "picks"} palette="picks" icon="spark" onPress={() => tap("picks")}
+        label="Tribe picks">Tribe picks</Chip>
+      {CHIP_ORDER.map((k) => (
+        <Chip key={k} id={k} on={on === k} pop={pop === k} palette={k} icon={KINDS[k].icon} busy={busy && on === k}
+          label={on === k ? `${KINDS[k].label}: shown. Back to Tribe picks` : `Show ${KINDS[k].noun} around here`} onPress={() => tap(k)}>
           {KINDS[k].label}
-        </LayerChip>
+        </Chip>
       ))}
       {savedCount > 0 && (
-        <LayerChip on={savedOn} color={SAVED} icon={savedOn ? "heartf" : "heart"} onPress={onSaved}
-          label={savedOn ? "Saved spots: shown. Hide them" : "Show your saved spots"}>Saved</LayerChip>
+        <Chip id="saved" on={on === "saved"} pop={pop === "saved"} palette="saved" icon={on === "saved" ? "heartf" : "heart"}
+          label={on === "saved" ? "Saved: shown. Back to Tribe picks" : "Show your saved places"} onPress={() => tap("saved")}>
+          Saved
+        </Chip>
       )}
     </div>
   );

@@ -1,44 +1,66 @@
-import React from "react";
+import React, { useState } from "react";
 import { TTIcon } from "../../kit/icons";
+import { ratingText } from "./card.js";
+import { kindVars, typeLook } from "./kinds.js";
 import { Pin } from "./MapCanvas";
 import { countLabel, groupLook } from "./pins.js";
 
-// Every pin is the same thing: a disc in its kind's colour with a white glyph, in a ring.
-// Tribe picks are a size up; a group is a pin of its most common kind with a count badge;
-// the picked pin rises above its spot on a small pointer, larger, with a halo.
+// The map's pins. The best places in view are round photos of the place itself (a coral ring
+// and sparkle for Tribe picks, a white ring and the type's glyph otherwise), with their name
+// under them. Everything else is a white disc with its type's glyph in its type's colour.
+// Groups are two small faces and a count, or a disc and a count. No numbers anywhere else,
+// except a trip day's stops. Pins pop in, one after another (`delay`, in ms).
+
+const what = (spot, pick) => {
+  if (pick) return `${spot.gem ? "hidden gem, " : ""}Tribe pick`;
+  const r = ratingText(spot.rating);
+  return [spot.type || spot.label || "place", r ? `rated ${r}` : null].filter(Boolean).join(", ");
+};
 
 function Name({ children }) {
   return <span className="tt-pin-name">{children}</span>;
 }
 
-function Disc({ children }) {
+// One place drawn as its own photo, 50 px, ring and badge.
+export function PhotoPin({ spot, url, pick = false, on = false, saved = false, delay = 0, onPress }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return <IconPin spot={spot} pick={pick} on={on} saved={saved} delay={delay} named onPress={onPress} />;
+  const look = typeLook(spot);
   return (
-    <>
-      <span className="tt-pin-tip" aria-hidden="true" />
-      <span className="tt-pin-disc">{children}</span>
-    </>
+    <Pin lat={spot.lat} lon={spot.lon} z={on ? 50 : pick ? 16 : 14}>
+      <button type="button" className={"tt-pin is-photo tt-k" + (pick ? " is-pick" : "") + (on ? " is-on" : "")}
+        style={{ ...kindVars(look.palette), "--d": `${delay}ms` }} aria-pressed={on} data-spot={spot.id}
+        aria-label={`${spot.name}, ${what(spot, pick)}${saved ? ", saved" : ""}`} onClick={onPress}>
+        <span className="tt-pin-ph">
+          <img src={url} alt="" draggable={false} decoding="async" onError={() => setBroken(true)} />
+        </span>
+        <span className="tt-pin-badge" aria-hidden="true">
+          <TTIcon name={pick ? "spark" : look.icon} size={13} />
+        </span>
+        <Name>{spot.name}</Name>
+      </button>
+    </Pin>
   );
 }
 
-// One place: a Tribe pick, a place from OpenStreetMap, a saved spot or a search result.
-export function SpotPin({ spot, on = false, named = false, saved = false, onPress }) {
-  const tribe = spot.source === "tribe";
-  const what = tribe ? `${spot.gem ? "hidden gem, " : ""}Tribe pick` : spot.label || "place";
+// One place as a disc with its type's glyph. Picked, it fills with its colour and says its name.
+export function IconPin({ spot, pick = false, on = false, saved = false, named = false, delay = 0, onPress }) {
+  const look = typeLook(spot);
   return (
-    <Pin lat={spot.lat} lon={spot.lon} z={on ? 50 : tribe ? 14 : spot.notable ? 12 : 10}>
-      <button type="button" className={"tt-pin" + (tribe ? " is-tribe" : "") + (spot.notable ? " is-notable" : "") + (on ? " is-on" : "")}
-        style={{ "--pin": spot.color }} aria-pressed={on} data-spot={spot.id}
-        aria-label={`${spot.name}, ${what}${saved ? ", saved" : ""}`} onClick={onPress}>
-        <Disc>
-          <TTIcon name={spot.icon} size={tribe ? 18 : 16} />
-        </Disc>
-        {!on && spot.gem && (
-          <span className="tt-pin-badge is-gem" aria-hidden="true">
+    <Pin lat={spot.lat} lon={spot.lon} z={on ? 50 : pick ? 13 : 10}>
+      <button type="button" className={"tt-pin is-icon tt-k" + (pick ? " is-pick" : "") + (on ? " is-on" : "")}
+        style={{ ...kindVars(look.palette), "--d": `${delay}ms` }} aria-pressed={on} data-spot={spot.id}
+        aria-label={`${spot.name}, ${what(spot, pick)}${saved ? ", saved" : ""}`} onClick={onPress}>
+        <span className="tt-pin-disc">
+          <TTIcon name={look.icon} size={18} />
+        </span>
+        {pick && !on && (
+          <span className="tt-pin-mark is-pick" aria-hidden="true">
             <TTIcon name="spark" size={10} />
           </span>
         )}
-        {!on && saved && !spot.gem && (
-          <span className="tt-pin-badge is-saved" aria-hidden="true">
+        {saved && !pick && !on && (
+          <span className="tt-pin-mark is-saved" aria-hidden="true">
             <TTIcon name="heartf" size={9} />
           </span>
         )}
@@ -48,34 +70,52 @@ export function SpotPin({ spot, on = false, named = false, saved = false, onPres
   );
 }
 
-// Several places close together: the disc of their most common kind, and how many.
-export function GroupPin({ c, noun, tribe = false, onPress }) {
-  const look = groupLook(c.members);
+// Several places close together: two of their faces and how many more, or, with no photos,
+// the disc of their most common type and how many.
+export function GroupPin({ c, faces = [], noun, delay = 0, onPress }) {
+  const look = typeLook(groupLook(c.members));
+  const label = `${c.count} ${noun} here. Zoom in`;
+  if (faces.length) {
+    const more = c.count - faces.length;
+    return (
+      <Pin lat={c.lat} lon={c.lon} z={8}>
+        <button type="button" className={"tt-pin is-group is-faces" + (faces.length > 1 ? " is-two" : "")} style={{ "--d": `${delay}ms` }}
+          aria-label={label} onClick={onPress}>
+          {faces.map((url, i) => (
+            <span key={url} className={"tt-pin-face" + (i ? " is-back" : "")}>
+              <img src={url} alt="" draggable={false} decoding="async" />
+            </span>
+          ))}
+          {more > 0 && <b className="tt-pin-count tt-num" aria-hidden="true">+{countLabel(more)}</b>}
+        </button>
+      </Pin>
+    );
+  }
   return (
-    <Pin lat={c.lat} lon={c.lon} z={tribe ? 8 : 6}>
-      <button type="button" className={"tt-pin is-group" + (tribe ? " is-tribe" : "")} style={{ "--pin": look.color }}
-        aria-label={`${c.count} ${noun} here. Zoom in`} onClick={onPress}>
-        <Disc>
-          <TTIcon name={look.icon} size={tribe ? 18 : 16} />
-        </Disc>
-        <b className="tt-pin-badge is-count tt-num" aria-hidden="true">{countLabel(c.count)}</b>
+    <Pin lat={c.lat} lon={c.lon} z={6}>
+      <button type="button" className="tt-pin is-icon is-group tt-k" style={{ ...kindVars(look.palette), "--d": `${delay}ms` }}
+        aria-label={label} onClick={onPress}>
+        <span className="tt-pin-disc">
+          <TTIcon name={look.icon} size={18} />
+        </span>
+        <b className="tt-pin-count tt-num" aria-hidden="true">{countLabel(c.count)}</b>
       </button>
     </Pin>
   );
 }
 
-// A stop on the day, numbered in visit order (a route has an order), in the same disc.
+// A stop on the day, numbered in visit order (a route has an order): the only numbers on the map.
 export function StopPin({ stop, on, next, onPress }) {
   const done = stop.status !== "Planned";
   return (
     <Pin lat={stop.place.lat} lon={stop.place.lon} z={on ? 55 : 30}>
-      <button type="button" className={"tt-pin is-stop is-tribe" + (on ? " is-on" : "") + (done ? " is-done" : "") + (next ? " is-next" : "")}
+      <button type="button" className={"tt-pin is-stop" + (on ? " is-on" : "") + (done ? " is-done" : "") + (next ? " is-next" : "")}
         aria-pressed={on} data-spot={stop.spot.id}
         aria-label={`Stop ${stop.n}: ${stop.place.name}${done ? `, ${stop.status.toLowerCase()}` : next ? ", next" : ""}`}
         onClick={onPress}>
-        <Disc>
+        <span className="tt-pin-disc">
           {done && stop.status === "Visited" ? <TTIcon name="check" size={16} /> : <b className="tt-num">{stop.n}</b>}
-        </Disc>
+        </span>
         {on && <Name>{stop.place.name}</Name>}
       </button>
     </Pin>

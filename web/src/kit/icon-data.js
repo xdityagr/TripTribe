@@ -120,3 +120,13 @@ Object.assign(SYMBOLS, {
   "star": '<symbol id="tt-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="m12 3.7 2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.7l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></symbol>',
   "retry": '<symbol id="tt-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.6 4.2v4.4h-4.4"/></symbol>',
 });
+
+// What a place is, for the map's pins and tiles (map/kinds.js TYPES), and adding to a trip day.
+Object.assign(SYMBOLS, Object.fromEntries(Object.entries({
+  tea: '<path d="M6 5h12l-1.6 14.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8zM6.7 10h10.6"/>',
+  bakery: '<path d="M3.5 15c-.7-3.4 1.6-7 4.6-8l2 5-4.4 4.2zM20.5 15c.7-3.4-1.6-7-4.6-8l-2 5 4.4 4.2zM10 12l2-6.5 2 6.5-2 6.5z"/>',
+  dessert: '<path d="M8 11a4 4 0 0 1 8 0M7 11h10l-5 10z"/>',
+  restaurant: '<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8a2 2 0 0 1-2 2M8 3v6M17 21V3c-2 1.5-3 4-3 7s1 4 3 4"/>',
+  park: '<path d="M12 21v-6M12 3a5 5 0 0 1 4.6 7A4 4 0 0 1 15 17H9a4 4 0 0 1-1.6-7A5 5 0 0 1 12 3z"/>',
+  calplus: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4m8-4v4M4 10h16M12 12.5v5M9.5 15h5"/>',
+}).map(([id, d]) => [id, `<symbol id="tt-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`])));
