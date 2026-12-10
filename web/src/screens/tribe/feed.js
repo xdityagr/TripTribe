@@ -81,3 +81,35 @@ export function payload(d, today) {
   if (d.place) body.place = d.place;
   return body;
 }
+
+// The city the Tribe opens on: the last one picked, your home city if we cover it,
+// the city of your next trip, or the first city.
+export function defaultCity(cities, { last, home, trips = [], today } = {}) {
+  if (last && cities.includes(last)) return last;
+  if (home && cities.includes(home)) return home;
+  const next = [...trips].filter((t) => t.date && t.date >= today && cities.includes(t.city))
+    .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  return next ? next.city : cities[0];
+}
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// How many people a joinable post is for. Owners also see how many they've accepted.
+export function spacesLabel(post) {
+  const unit = post.kind === "Carpool" ? ["seat", "seats"] : ["place", "places"];
+  if (post.mine) {
+    const taken = accepted(post);
+    return taken ? `${taken} of ${plural(post.capacity, ...unit)} taken` : plural(post.capacity, ...unit);
+  }
+  return post.kind === "Buddy" ? `Looking for ${post.capacity}` : plural(post.capacity, ...unit);
+}
+
+// Placeholder lines for the composer, per kind.
+export const PROMPTS = {
+  "Join a day": { title: "Sunrise walk to the ghats", text: "Where you'll go, when you'll meet and what to bring." },
+  "Hidden gem": { title: "The rooftop nobody climbs", text: "What makes it worth the detour, and when to go." },
+  "Travel story": { title: "The evening the lake turned gold", text: "What happened, and what you'd tell a friend." },
+  Buddy: { title: "Company for the old city on Saturday", text: "Your plans, your pace, and who you'd like to meet." },
+  Carpool: { title: "Two seats to the airport", text: "Where from, where to, the time, and how you'll split the fare." },
+  "Safety report": { title: "Unlit lane after dark", text: "What you saw, where, and when. A reviewer reads it before it's shown." },
+};

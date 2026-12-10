@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { kindOf, sections, monthLabel, dateBlock, accepted, pending, joinState, tipFor, steps, draftErrors, payload } from "./feed.js";
+import { kindOf, sections, monthLabel, dateBlock, accepted, pending, joinState, tipFor, steps, draftErrors, payload, defaultCity, spacesLabel, PROMPTS, KINDS } from "./feed.js";
 
 const today = "2026-12-10";
 const posts = [
@@ -58,4 +58,26 @@ test("payload: undated kinds post today; only joinable kinds carry capacity", ()
   assert.equal(day.date, "2027-01-01");
   assert.equal(day.capacity, 4);
   assert.equal("place" in day, false);
+});
+
+test("defaultCity: last pick, then home, then the next trip, then the first city", () => {
+  const cities = ["Jaipur", "Udaipur", "Kochi"];
+  const trips = [{ city: "Kochi", date: "2027-01-02" }, { city: "Udaipur", date: "2026-12-25" }, { city: "Jaipur", date: "2026-11-01" }];
+  assert.equal(defaultCity(cities, { last: "Kochi", home: "Jaipur", trips, today }), "Kochi");
+  assert.equal(defaultCity(cities, { last: "Atlantis", home: "Jaipur", trips, today }), "Jaipur");
+  assert.equal(defaultCity(cities, { home: "Bengaluru", trips, today }), "Udaipur");
+  assert.equal(defaultCity(cities, { home: "Bengaluru", trips: [], today }), "Jaipur");
+});
+
+test("spacesLabel counts places, seats or company", () => {
+  assert.equal(spacesLabel({ kind: "Join a day", capacity: 3 }), "3 places");
+  assert.equal(spacesLabel({ kind: "Carpool", capacity: 1 }), "1 seat");
+  assert.equal(spacesLabel({ kind: "Buddy", capacity: 2 }), "Looking for 2");
+  const mine = { kind: "Join a day", capacity: 3, mine: true, applicants: [{ status: "Accepted" }, { status: "Requested" }] };
+  assert.equal(spacesLabel(mine), "1 of 3 places taken");
+  assert.equal(spacesLabel({ ...mine, applicants: [] }), "3 places");
+});
+
+test("every kind has composer prompts", () => {
+  assert.ok(KINDS.every((k) => PROMPTS[k.kind]?.title && PROMPTS[k.kind]?.text));
 });
