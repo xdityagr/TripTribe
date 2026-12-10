@@ -78,10 +78,10 @@ test("the ticket stub: our catalogue's entry fee or meal cost comes first; a mar
 });
 
 test("today's hours for the ticket and the hours row", () => {
-  assert.equal(hoursRow(cafe, { open: { today: "7 am – 11 pm" } }), "Open today · 7 am – 11 pm");
+  assert.equal(hoursRow(cafe, { open: { today: "7 am – 11 pm" } }), "Today · 7 am – 11 pm");
   assert.equal(hoursRow(cafe, { open: { today: "Open 24 hours" } }), "Open 24 hours");
   assert.equal(hoursRow(cafe, { open: { today: "Closed" } }), "Closed today");
-  assert.equal(hoursRow(humayun, null), "Open today · 8 am – 5 pm");
+  assert.equal(hoursRow(humayun, null), "Today · 8 am – 5 pm");
   assert.equal(hoursRow(cafe, null), "Open today until 11 pm");
   assert.equal(hoursRow({ id: "x" }, null), null);
 });

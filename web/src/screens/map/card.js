@@ -145,10 +145,10 @@ export function hoursRow(spot, details) {
   if (today) {
     if (/^open 24/i.test(today)) return "Open 24 hours";
     if (/^closed/i.test(today)) return "Closed today";
-    return `Open today · ${today}`;
+    return `Today · ${today}`; // the day's hours, true whether or not it is open right now
   }
   const p = spot?.place;
-  if (p && Number.isFinite(p.opens) && Number.isFinite(p.closes)) return `Open today · ${hoursLabel(p.opens, p.closes)}`;
+  if (p && Number.isFinite(p.opens) && Number.isFinite(p.closes)) return `Today · ${hoursLabel(p.opens, p.closes)}`;
   const closes = text(details?.closesAt) || text(spot?.closesAt);
   if (closes) return `Open today until ${closes}`;
   return text(spot?.hours);
