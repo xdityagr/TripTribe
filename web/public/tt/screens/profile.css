@@ -75,6 +75,16 @@
   background: var(--tt-surface);
   box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.06);
 }
+.tt-profile-pass.has-stub {
+  --stub: 86px;
+}
+.tt-profile-pass.has-stub::before,
+.tt-profile-pass.has-stub::after {
+  bottom: calc(var(--mrz) + var(--stub) - 12px);
+}
+.tt-profile-pass.no-mrz {
+  --mrz: 0px;
+}
 .tt-profile-pass::before {
   left: -12px;
 }
@@ -97,12 +107,47 @@
   gap: 18px;
   padding: 16px 20px 20px;
 }
+/* The passport photo: their picture, or the serif monogram filling the frame. */
+.tt-profile-photo {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 94px;
+  height: 116px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+  box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.06);
+}
+.tt-profile-photo.is-edit {
+  overflow: visible;
+}
+.tt-profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  object-fit: cover;
+}
 .tt-profile-mono {
   width: 94px !important;
   height: 116px !important;
   border-radius: 22px !important;
   font-size: 46px !important;
   box-shadow: inset 0 0 0 1px rgba(18, 19, 23, 0.06) !important;
+}
+.tt-profile-photo-cam {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 3px #fff;
 }
 .tt-profile-pass-id {
   flex: 1;
@@ -150,6 +195,143 @@
   display: block;
   white-space: pre;
   overflow: hidden;
+}
+.tt-profile-pass.has-stub .tt-profile-mrz {
+  border-top: 0;
+  padding-top: 4px;
+}
+.tt-profile-pass-handle {
+  display: block;
+  margin-top: 4px;
+  font: 600 14.5px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.02em;
+  color: var(--tt-ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* Bio and languages, under the photo. */
+.tt-profile-pass-about {
+  padding: 0 20px 18px;
+}
+.tt-profile-pass-bio {
+  font-size: 15.5px !important;
+  line-height: 1.5 !important;
+  color: var(--tt-ink-2) !important;
+  overflow-wrap: anywhere;
+}
+.tt-profile-pass-langs {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px !important;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tt-ink);
+}
+.tt-profile-pass-bio + .tt-profile-pass-langs {
+  margin-top: 12px !important;
+}
+.tt-profile-pass-langs > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.tt-profile-pass-langs i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #c3c7cf;
+}
+.tt-profile-pass-locked {
+  display: flex;
+  gap: 10px;
+  margin: 0 20px 18px !important;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--tt-line);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-profile-pass-locked svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Their travel style, with its stamp stuck on the page. */
+.tt-profile-pass-style {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 20px;
+  padding: 16px 0 22px;
+  border-top: 1px solid #eef0f3;
+}
+.tt-profile-pass-style-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-profile-pass-style-tx b {
+  display: block;
+  margin-top: 4px;
+  font: 400 27px/1.05 var(--tt-serif);
+}
+.tt-profile-pass-style-tx small {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-profile-pass .tt-profile-pass-stamp {
+  --w: 76px;
+  --h: 96px;
+  margin-right: 4px;
+}
+.tt-profile-pass-stamp .tt-profile-stamp-img span {
+  font-size: 7.5px;
+}
+
+/* The stub: three figures in serif behind a perforation. */
+.tt-profile-pass-stub {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: var(--stub);
+  margin: 0;
+  border-top: 1.5px dashed var(--tt-line);
+}
+.tt-profile-pass-stat {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 0 0 20px;
+  color: var(--tt-ink);
+  text-align: left;
+}
+.tt-profile-pass-stat + .tt-profile-pass-stat {
+  box-shadow: inset 1px 0 0 #eef0f3;
+  margin: 16px 0;
+  padding-left: 16px;
+}
+.tt-profile-pass-stat small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-profile-pass-stat b {
+  font: 400 36px/0.95 var(--tt-serif);
+}
+.tt-profile-pass-stat b.is-none {
+  color: #c3c7cf;
+}
+button.tt-profile-pass-stat:focus-visible,
+.tt-profile-pass-stat:focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
 }
 
 /* ---------- Section headings ---------- */
@@ -793,4 +975,645 @@
   color: #fff;
   background: var(--tt-ink);
   box-shadow: 0 0 0 2.5px #fff;
+}
+
+/* ---------- Cover photo header ---------- */
+.tt-profile.has-cover,
+.tt-profile.is-edit {
+  padding-top: 0;
+}
+.tt-profile-cover {
+  margin: 0 calc(-1 * var(--tt-gutter));
+  padding: 0 var(--tt-gutter);
+}
+.tt-profile-cover .tt-melt-bg {
+  animation: tt-profile-fade 0.45s ease both;
+}
+@keyframes tt-profile-fade {
+  from {
+    opacity: 0.4;
+  }
+}
+.tt-profile-bar.is-photo {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  height: auto;
+  grid-template-columns: 49px 1fr 49px;
+}
+.tt-profile-bar.is-photo .tt-profile-title {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+}
+.tt-profile-card-slot {
+  margin-top: 112px;
+}
+.tt-profile-card-slot .tt-profile-pass {
+  margin-top: 0;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.05), 0 30px 50px -30px rgba(18, 19, 23, 0.55);
+}
+.tt-profile-acts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tt-profile-block.is-first {
+  margin-top: 22px;
+}
+.tt-profile-sec-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tt-profile-more {
+  flex: none;
+  display: inline-grid !important;
+  place-items: center;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-profile-perf {
+  height: 0;
+  margin: 18px -8px;
+  border-top: 2px dashed #e0e2e7;
+}
+
+/* ---------- Create your account (guests): a ticket with a photo window ---------- */
+.tt-profile-join-w {
+  filter: drop-shadow(0 18px 22px rgba(18, 19, 23, 0.14)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-profile-join {
+  --y: 300px;
+  position: relative;
+  padding: 10px 10px 20px;
+  border-radius: var(--tt-r-card);
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-profile-join-win {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 196px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background-size: cover;
+  overflow: hidden;
+  color: #fff;
+}
+.tt-profile-join-win::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.28), rgba(8, 10, 16, 0) 38%, rgba(8, 10, 16, 0.12) 55%, rgba(8, 10, 16, 0.66));
+}
+.tt-profile-join-win > * {
+  position: relative;
+}
+.tt-profile-join-chip {
+  position: absolute !important;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--tt-r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--tt-glass-photo);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+.tt-profile-join-k {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.tt-profile-join-t {
+  margin-top: 4px !important;
+  font: 400 40px/1 var(--tt-serif) !important;
+  letter-spacing: -0.01em !important;
+}
+.tt-profile-join-perks {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  padding: 20px 12px 2px !important;
+}
+.tt-profile-join-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tt-ink);
+}
+.tt-profile-join-perks svg {
+  flex: none;
+  color: var(--tt-ink-2);
+}
+.tt-profile-join .tt-profile-perf {
+  margin: 20px -10px 18px;
+}
+.tt-profile-join-btn {
+  width: calc(100% - 8px);
+  margin: 0 4px;
+}
+.tt-profile-join-note {
+  margin-top: 12px !important;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-profile-join-w.is-compact .tt-profile-join-win {
+  height: 150px;
+}
+.tt-profile-join-w.is-compact .tt-profile-join-t {
+  font-size: 30px !important;
+}
+
+/* ---------- Settings: the account rows ---------- */
+.tt-profile-setting.is-still {
+  cursor: default;
+}
+.tt-profile-setting.is-out b,
+.tt-profile-setting.is-out > svg:first-child {
+  color: var(--tt-coral-text);
+}
+.tt-profile-signout {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.tt-profile-signout .tt-btn-secondary {
+  height: var(--tt-h-cta);
+}
+
+/* Privacy switches */
+.tt-profile-privacy {
+  display: grid;
+  gap: 22px;
+  padding-bottom: 6px;
+}
+.tt-profile-privacy-t {
+  margin-bottom: 10px !important;
+  font-size: 16px;
+  font-weight: 700;
+}
+.tt-profile-privacy-help {
+  margin-top: 9px !important;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-profile-privacy .is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Photo credits */
+.tt-profile-credits {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.tt-profile-credit {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0 4px;
+  border-top: 1px solid #f0f1f4;
+}
+.tt-profile-credit img {
+  flex: none;
+  width: 64px;
+  height: 80px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.tt-profile-credit-tx {
+  min-width: 0;
+  display: block;
+  font-size: 13.5px;
+  color: var(--tt-ink-2);
+}
+.tt-profile-credit-tx b {
+  display: block;
+  font: 400 24px/1.05 var(--tt-serif);
+  color: var(--tt-ink);
+}
+.tt-profile-credit-tx small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.tt-profile-credit-cap {
+  color: var(--tt-mute) !important;
+}
+.tt-profile-credit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.tt-profile-credit-a {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  text-decoration: underline !important;
+  text-decoration-color: #c9ccd3 !important;
+  text-underline-offset: 4px;
+}
+.tt-profile-credit-a.is-plain {
+  text-decoration: none !important;
+  color: var(--tt-ink-2);
+}
+
+/* ---------- Edit profile ---------- */
+.tt-profile-ava-edit {
+  display: grid;
+  justify-items: center;
+  margin-top: 70px;
+}
+.tt-profile-ava-btn {
+  position: relative;
+  display: block !important;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+}
+.tt-profile-ava-btn .tt-mono {
+  width: 120px !important;
+  height: 120px !important;
+  font-size: 54px !important;
+  box-shadow: 0 0 0 4px #fff, 0 22px 34px -18px rgba(18, 19, 23, 0.6) !important;
+}
+.tt-profile-ava-btn img.tt-mono {
+  object-fit: cover;
+  border-radius: 50%;
+}
+.tt-profile-ava-ring {
+  position: absolute;
+  inset: -6px;
+  width: 132px;
+  height: 132px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 4;
+  pointer-events: none;
+}
+.tt-profile-ava-ring circle {
+  stroke: rgba(255, 255, 255, 0.6);
+}
+.tt-profile-ava-ring circle.is-on {
+  stroke: var(--tt-coral);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.2s;
+}
+.tt-profile-ava-cam {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 3px #fff;
+}
+.tt-profile-ava-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.tt-profile-textbtn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-profile-textbtn.is-quiet {
+  color: var(--tt-mute);
+}
+.tt-profile-textbtn:disabled {
+  opacity: 0.6;
+}
+.tt-profile-edit-sec {
+  margin-top: 30px;
+}
+.tt-profile-edit-h {
+  margin-bottom: 4px !important;
+}
+.tt-profile-edit-label {
+  display: block;
+  margin: 16px 0 8px 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-profile-field.is-bad {
+  box-shadow: inset 0 0 0 2px var(--tt-coral);
+}
+.tt-profile-field.is-handle {
+  gap: 2px;
+}
+.tt-profile-at {
+  font: 600 18px var(--tt-sans);
+  color: var(--tt-mute);
+}
+.tt-profile-field.is-handle .tt-profile-input {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important;
+  font-size: 17px !important;
+}
+.tt-profile-field.is-handle.is-taken,
+.tt-profile-field.is-handle.is-bad {
+  box-shadow: inset 0 0 0 2px var(--tt-coral);
+}
+.tt-profile-field.is-handle.is-available {
+  box-shadow: inset 0 0 0 2px var(--tt-green);
+}
+.tt-profile-handle-ok {
+  flex: none;
+  color: var(--tt-green-text);
+}
+.tt-profile-handle-bad {
+  flex: none;
+  color: var(--tt-coral-text);
+}
+.tt-profile-spin {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.2px solid var(--tt-line);
+  border-top-color: var(--tt-ink-2);
+  animation: tt-profile-spin 0.8s linear infinite;
+}
+@keyframes tt-profile-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.tt-profile-edit-hint {
+  margin: 8px 4px 0 !important;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tt-mute);
+}
+.tt-profile-edit-hint.is-available {
+  color: var(--tt-green-text);
+  font-weight: 600;
+}
+.tt-profile-edit-hint.is-taken,
+.tt-profile-edit-hint.is-bad {
+  color: var(--tt-coral-text);
+  font-weight: 600;
+}
+.tt-profile-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tt-profile-idea {
+  height: 44px !important;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important;
+  font-size: 14px !important;
+  padding: 0 14px !important;
+}
+.tt-profile-bio {
+  position: relative;
+  border-radius: 24px;
+  background: var(--tt-surface-2);
+}
+.tt-profile-bio:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-profile-textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  margin: 0;
+  padding: 16px 20px 30px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  resize: none;
+  font: 500 16.5px/1.45 var(--tt-sans);
+  color: var(--tt-ink);
+  outline: none;
+}
+.tt-profile-textarea::placeholder {
+  color: var(--tt-mute);
+}
+.tt-profile-bio-left {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+.tt-profile-bio.is-near .tt-profile-bio-left {
+  color: var(--tt-coral-text);
+}
+.tt-profile-field.is-row {
+  display: flex !important;
+  width: 100%;
+  color: var(--tt-ink-2);
+}
+.tt-profile-field-val {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tt-ink);
+}
+.tt-profile-field.is-row code {
+  font: 600 13px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.12em;
+  color: var(--tt-mute);
+}
+.tt-profile-count {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tt-mute);
+  padding-bottom: 2px;
+}
+.tt-profile-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tt-profile-langs .tt-chip {
+  height: 44px;
+}
+
+/* Cover picker: a rail of city photos */
+.tt-profile-covers {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--tt-gutter)) !important;
+  padding: 6px var(--tt-gutter) 14px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.tt-profile-covers::-webkit-scrollbar {
+  display: none;
+}
+.tt-profile-covers li {
+  flex: none;
+  padding: 0 3px;
+  scroll-snap-align: start;
+  scroll-margin-left: var(--tt-gutter);
+}
+.tt-profile-cover-opt {
+  position: relative;
+  display: block !important;
+  width: 108px;
+  height: 138px;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  background: var(--tt-surface-2);
+  box-shadow: 0 14px 22px -18px rgba(18, 19, 23, 0.8);
+  transition: box-shadow 0.2s;
+}
+.tt-profile-cover-opt img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-profile-cover-opt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(10, 12, 18, 0.66));
+}
+.tt-profile-cover-opt b {
+  position: absolute;
+  z-index: 1;
+  left: 11px;
+  right: 8px;
+  bottom: 9px;
+  font: 400 21px/1 var(--tt-serif);
+}
+.tt-profile-cover-opt.is-on {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--tt-ink), 0 14px 22px -18px rgba(18, 19, 23, 0.8);
+}
+.tt-profile-cover-check {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tt-ink);
+  background: #fff;
+}
+
+/* Save bar: floats above the navbar once something changed */
+.tt-profile-savebar {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px + env(safe-area-inset-bottom));
+  width: calc(100% - 2 * var(--tt-nav-inset));
+  max-width: calc(480px - 2 * var(--tt-nav-inset));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(18, 19, 23, 0.06), 0 22px 40px -22px rgba(18, 19, 23, 0.55);
+}
+.tt-profile-savebar-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-profile-savebar-tx b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+.tt-profile-savebar-tx small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--tt-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-profile-savebar-undo {
+  display: inline-grid !important;
+  place-items: center;
+  height: 48px;
+  padding: 0 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-profile-savebar .tt-btn {
+  height: 48px;
+  padding: 0 22px;
+}
+.tt-profile.is-edit {
+  padding-bottom: 96px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tt-profile-savebar,
+  .tt-profile-join-chip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .tt-profile-savebar {
+    background: #fff;
+  }
+  .tt-profile-join-chip {
+    background: rgba(18, 19, 23, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-profile-cover .tt-melt-bg,
+  .tt-profile-spin {
+    animation: none;
+  }
 }

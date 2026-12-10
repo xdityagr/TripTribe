@@ -15,10 +15,12 @@ import {
 import { shareOrCopy, copyText } from "./money-share.js";
 import { SectionHead, useNotch, useRun } from "./money-ui";
 import { InterestSheet, MemberSheet } from "./people-sheets";
+import { AddPeople } from "./people-add";
 
 // Tab props (all trip tabs): { trip, act, refresh, setTrip, day, setDay }
-// Trip People tab: claim your seat, the travellers, invite links, interests and votes on stops.
-export default function PeopleTab({ trip, act, day = 0, setDay }) {
+// Trip People tab: claim your seat, the travellers, add people by @username, invite links,
+// interests and votes on stops.
+export default function PeopleTab({ trip, act, refresh, day = 0, setDay }) {
   const [editing, setEditing] = useState(null);
   const [picking, setPicking] = useState(null);
   if (!trip) return null;
@@ -29,6 +31,7 @@ export default function PeopleTab({ trip, act, day = 0, setDay }) {
     <div className="tt-people">
       {claim && <ClaimSeat trip={trip} seats={list} act={act} />}
       <Manifest trip={trip} seats={list} onOpen={(s) => setEditing(s.name)} />
+      <AddPeople trip={trip} refresh={refresh} />
       {trip.owner ? <Invite trip={trip} act={act} /> : <InviteNote />}
       <Interests trip={trip} seats={list} onPick={(s) => setPicking(s.name)} />
       <Votes trip={trip} act={act} day={day} setDay={setDay} />

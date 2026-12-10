@@ -6,6 +6,7 @@ import { cityPhoto } from "../../app/photos.js";
 import { firstName, greeting } from "../../app/format.js";
 import { QUICK } from "./ask.js";
 import { tripWhen, weatherLine } from "./pick.js";
+import { Bell } from "../people/Bell";
 
 const MELT_H = 524; // the mockup's 572px header, less the phone status bar it was drawn under
 
@@ -49,6 +50,7 @@ export function HomeHeader({ name, focus, today, weather, here, onLocate, onProf
             <span>{here.status === "asking" ? "Finding you…" : "Use my location"}</span>
           </Pressable>
         )}
+        <Bell />
       </div>
 
       <div className="tt-home-hello">
