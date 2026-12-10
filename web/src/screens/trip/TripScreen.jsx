@@ -20,7 +20,12 @@ const HEADS = { plan: "full", people: "full", journal: "full", money: "compact",
 
 // Trip shell: melt header, glass segmented Plan / Today / Money / People / Journal; renders the tab.
 // Tab props: { trip, act, refresh, setTrip, day, setDay }. The day is kept per trip for the session.
-export default function TripScreen({ id, tab = "plan" }) {
+// Keyed by id, so going from one trip to another starts clean (no frame of the old trip or its day).
+export default function TripScreen(props) {
+  return <TripView key={props.id} {...props} />;
+}
+
+function TripView({ id, tab = "plan" }) {
   const { data, go, notify } = useApp();
   const { trip, setTrip, error, act, refresh } = useTrip(id);
   const [day, setDayState] = useState(() => readDay(id));

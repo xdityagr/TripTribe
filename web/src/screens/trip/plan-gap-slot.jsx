@@ -52,7 +52,7 @@ export function GapSlot({ slot, onAdd, busy, className = "" }) {
       <span className="tt-trip-gap-tx">
         <small><TTIcon name="spark" size={12} />{gapLabel(slot)}</small>
         <b>{p.name} fits here</b>
-        <span className="tt-num">{p.tag} · {duration(p.minutes)} · {p.fee ? `₹${p.fee}` : "free"}{p.gem ? " · hidden gem" : ""}</span>
+        <span className="tt-num">{p.tag} · {duration(p.minutes)} · {p.fee ? `₹${p.fee}` : "free"}</span>
       </span>
       <Pressable className="tt-trip-gap-add" aria-label={`Add ${p.name} here`} disabled={busy} onClick={() => onAdd(slot)}>
         <TTIcon name="plus" size={20} />

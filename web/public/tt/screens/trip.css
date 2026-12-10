@@ -622,6 +622,7 @@
   width: calc(100% - 52px);
   margin-left: 52px;
   padding: 6px 4px 6px 0;
+  border-radius: 18px;
   text-align: left;
 }
 .tt-trip-base-ic {
@@ -684,7 +685,22 @@
   background: #fff;
 }
 .tt-trip-gap.is-plan {
+  gap: 11px;
+  padding: 10px 10px 10px 9px;
   margin: 10px 0 4px 80px;
+}
+.tt-trip-gap.is-plan .tt-trip-gap-ph {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.tt-trip-gap.is-plan .tt-trip-gap-add {
+  width: 40px;
+  height: 40px;
+}
+.tt-trip-gap.is-plan .tt-trip-gap-tx b {
+  font-size: 19px;
+  line-height: 21px;
 }
 .tt-trip-gap-ph {
   width: 52px;
@@ -702,18 +718,20 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.7px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--tt-coral-text);
 }
 .tt-trip-gap-tx b {
-  margin-top: 1px;
+  margin: 2px 0 1px;
   font: 400 22px/23.5px var(--tt-serif);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .tt-trip-gap-tx > span {
   font-size: 13px;
