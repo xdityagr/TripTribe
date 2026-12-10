@@ -1,18 +1,9 @@
-// Travel styles a person can pick on their profile. Saved as data.style = { name, pace, interests }.
-// `city` picks the stamp's photo (through cityPhoto, so real photos swap in later).
-// Mirrors the onboarding list (screens/home/styles.js on the Home builder's branch) so a style
-// picked in onboarding reads the same here; the integrator can make this import that file.
+// Travel styles on the profile. Saved as data.style = { name, pace, interests }. The list itself is
+// onboarding's (screens/home/styles.js), so a style picked there reads the same here; `city` picks
+// the stamp's photo through cityPhoto.
+import { PACE_LABEL, STYLES } from "../home/styles.js";
 
-export const STYLES = [
-  { name: "Heritage hunter", line: "Slow mornings, long lunches and always one more fort.", pace: "Relaxed", interests: ["Heritage", "History", "Food"], city: "Jaipur" },
-  { name: "Food trail", line: "The day is planned around lunch, then walked off in the market.", pace: "Balanced", interests: ["Food", "Shopping"], city: "Panaji" },
-  { name: "Slow wanderer", line: "Late starts, long walks and golden hour by the water.", pace: "Relaxed", interests: ["Nature", "Food"], city: "Kochi" },
-  { name: "Craft collector", line: "Workshops, weavers and a bag that will not quite close.", pace: "Balanced", interests: ["Craft", "Shopping"], city: "Udaipur" },
-  { name: "History buff", line: "Museums at opening time, monuments until closing.", pace: "Packed", interests: ["History", "Heritage"], city: "Delhi" },
-  { name: "See-it-all", line: "Up at dawn, every sight on the list, no regrets.", pace: "Packed", interests: ["Heritage", "Nature", "Food", "Shopping"], city: "Mysuru" },
-];
-
-export const PACE_LABEL = { Relaxed: "Easy pace", Balanced: "Balanced pace", Packed: "Packed days" };
+export { PACE_LABEL, STYLES };
 const PACE_LINE = { Relaxed: "at an easy pace", Balanced: "at a balanced pace", Packed: "with packed days" };
 const INTEREST_CITY = { Heritage: "Jaipur", History: "Delhi", Food: "Kochi", Nature: "Udaipur", Craft: "Mysuru", Shopping: "Jaipur" };
 
