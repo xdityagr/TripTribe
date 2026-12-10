@@ -146,31 +146,57 @@ export function paintsFor(layer, palette = PALETTE) {
   return out;
 }
 
-// ---- The Google base map (gmaps.js): the same palettes as JSON map styles ----
-// Google's map is painted with a list of { featureType, elementType, stylers } rules. The light
-// map takes a warmer land than the MapLibre one; the dark map takes the dark palette as it is.
-// Google's own POI icons and business names are hidden: our pins show places. Transit lines
-// stay, faintly.
+// ---- The Google base map (gmaps.js): our own palettes as JSON map styles ----
+// Google's map is painted with a list of { featureType, elementType, stylers } rules. Both themes
+// carry hue rather than flat greys: warm land, white streets, amber highways (the brand's warm
+// side), green parks and blue water; the dark map is a deep slate with dim amber highways, teal
+// parks and navy water. Google's POI icons, business names and bus stops are hidden (our pins show
+// places), transit icons are muted, and small lane names sit a step fainter than main roads.
 export const GOOGLE_PALETTES = {
   light: {
     ...PALETTE,
-    land: "#f1efe9",
-    building: "#e9e5dc",
-    park: "#d2e6c9",
-    wood: "#dbe8d1",
-    water: "#c3dbea",
+    land: "#f5f2ec",
+    building: "#ece7de",
+    park: "#c9e6bf",
+    wood: "#d4e8c9",
+    water: "#a6d4ec",
+    waterLabel: "#4f86a8",
     road: "#ffffff",
-    casing: "#e3ddd1",
-    motorway: "#ffffff",
-    motorwayCasing: "#dcd3c3",
-    rail: "#dcd7cd",
-    boundary: "#cfc8bb",
-    label: "#8f949c",
-    roadLabel: "#8f949c",
-    labelStrong: "#6b7080", // city and area names, a step darker than the rest
-    halo: "#f1efe9",
+    casing: "#e6dfd3",
+    arterial: "#ffffff",
+    arterialCasing: "#ddd4c4",
+    motorway: "#ffe3c2",
+    motorwayCasing: "#f2bf86",
+    rail: "#d6cfc2",
+    boundary: "#c9c0b1",
+    label: "#7f7a72",
+    roadLabel: "#8c857a",
+    localLabel: "#a8a196",
+    labelStrong: "#3c414c",
+    halo: "#f5f2ec",
   },
-  dark: { ...DARK, label: DARK.labelSoft, labelStrong: DARK.label },
+  dark: {
+    ...DARK,
+    land: "#161a23",
+    building: "#1c212c",
+    park: "#17302a",
+    wood: "#1a3029",
+    water: "#0f2a3f",
+    waterLabel: "#5b8db3",
+    road: "#262c38",
+    casing: "#161a23",
+    arterial: "#2e3543",
+    arterialCasing: "#1b202a",
+    motorway: "#5a4330",
+    motorwayCasing: "#2b2119",
+    rail: "#2a303c",
+    boundary: "#3a4150",
+    label: "#8a93a5",
+    roadLabel: "#8790a2",
+    localLabel: "#7a8496",
+    labelStrong: "#d6dae3",
+    halo: "#161a23",
+  },
 };
 export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
 
@@ -181,6 +207,7 @@ const color = (c) => [{ color: c }];
 const off = [{ visibility: "off" }];
 
 // The style array for a theme ("light" | "dark"), for google.maps.Map's `styles` option.
+// Later rules win over earlier ones, so the general rules come first.
 export function googleStyle(theme = "light") {
   const p = googlePaletteFor(theme);
   return [
@@ -191,9 +218,10 @@ export function googleStyle(theme = "light") {
     rule("landscape.natural", "geometry", color(p.land)),
     rule("landscape.natural.landcover", "geometry", color(p.wood)),
     rule("poi", "geometry", color(p.land)),
-    rule("poi", "labels.icon", off),
+    rule("poi", "labels", off),
     rule("poi.business", null, off),
     rule("poi.park", "geometry", color(p.park)),
+    rule("poi.park", "labels.text", [{ visibility: "on" }]),
     rule("poi.park", "labels.text.fill", color(p.label)),
     rule("water", "geometry", color(p.water)),
     rule("water", "labels.text.fill", color(p.waterLabel)),
@@ -201,10 +229,13 @@ export function googleStyle(theme = "light") {
     rule("road", "geometry.stroke", color(p.casing)),
     rule("road", "labels.icon", off),
     rule("road", "labels.text.fill", color(p.roadLabel)),
+    rule("road.arterial", "geometry.fill", color(p.arterial)),
+    rule("road.arterial", "geometry.stroke", color(p.arterialCasing)),
     rule("road.highway", "geometry.fill", color(p.motorway)),
     rule("road.highway", "geometry.stroke", color(p.motorwayCasing)),
-    rule("road.local", "geometry.stroke", color(p.casing)),
-    rule("transit", "labels.icon", [{ saturation: -60 }, { lightness: theme === "dark" ? -20 : 20 }]),
+    rule("road.local", "labels.text.fill", color(p.localLabel)),
+    rule("transit", "labels.icon", [{ saturation: -100 }, { lightness: theme === "dark" ? -35 : 35 }]),
+    rule("transit.station.bus", null, off),
     rule("transit.line", "geometry", [{ color: p.rail }, { weight: 0.8 }]),
     rule("transit.station", "geometry", color(p.building)),
     rule("administrative", "geometry.stroke", color(p.boundary)),

@@ -200,39 +200,42 @@ test("Google styles are plain JSON rules Google understands", () => {
   }
 });
 
-test("the light Google map: warm land, white roads on soft casings, green parks, blue water, quiet labels", () => {
+test("the light Google map: warm land, white streets, amber highways, green parks, blue water", () => {
   const s = googleStyle("light");
-  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f1efe9" }]);
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f5f2ec" }]);
   assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: "#ffffff" }]);
-  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e3ddd1" }]);
-  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#d2e6c9" }]);
-  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#c3dbea" }]);
-  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#8f949c" }]);
+  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e6dfd3" }]);
+  assert.deepEqual(rule(s, "road.highway", "geometry.fill"), [{ color: "#ffe3c2" }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#c9e6bf" }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#a6d4ec" }]);
+  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#7f7a72" }]);
   assert.equal(googlePaletteFor("light"), GOOGLE_PALETTES.light);
   assert.equal(googlePaletteFor("nope"), GOOGLE_PALETTES.light);
   assert.deepEqual(googleStyle(), s);
 });
 
-test("our pins replace Google's: no POI icons, no business names; transit lines stay, faint", () => {
+test("our pins replace Google's: no POI labels or business names, no bus stops; park names and transit lines stay, faint", () => {
   for (const theme of ["light", "dark"]) {
     const s = googleStyle(theme);
-    assert.deepEqual(rule(s, "poi", "labels.icon"), [{ visibility: "off" }]);
+    assert.deepEqual(rule(s, "poi", "labels"), [{ visibility: "off" }]);
     assert.deepEqual(rule(s, "poi.business", undefined), [{ visibility: "off" }]);
+    assert.deepEqual(rule(s, "transit.station.bus", undefined), [{ visibility: "off" }]);
+    assert.deepEqual(rule(s, "poi.park", "labels.text"), [{ visibility: "on" }]);
     const line = rule(s, "transit.line", "geometry");
     assert.ok(line && !line.some((x) => x.visibility === "off"));
     assert.ok(line.find((x) => x.weight).weight < 1);
   }
 });
 
-test("the dark Google map takes the dark palette: dark land, roads and water, light labels", () => {
-  const s = googleStyle("dark");
-  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: DARK.land }]);
-  assert.deepEqual(rule(s, "water", "geometry"), [{ color: DARK.water }]);
-  assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: DARK.road }]);
+test("the dark Google map: deep slate land, navy water, teal parks, every label readable", () => {
+  const s = googleStyle("dark"), D = GOOGLE_PALETTES.dark;
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#161a23" }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#0f2a3f" }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#17302a" }]);
   for (const r of s) {
     const c = r.stylers.find((x) => x.color)?.color;
     if (!c) continue;
-    if (r.elementType === "labels.text.fill") assert.ok(ratio(c, DARK.land) >= 4.5, `${r.featureType || "all"} label ${c}`);
+    if (r.elementType === "labels.text.fill") assert.ok(ratio(c, D.land) >= 4.5, `${r.featureType || "all"} label ${c}`);
     else assert.ok(lum(c) < 0.1, `${r.featureType || "all"} ${r.elementType} ${c} is too bright for the dark map`);
   }
   assert.equal(GOOGLE_PALETTES.dark.routeCasing, DARK.routeCasing);
