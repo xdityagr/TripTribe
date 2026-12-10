@@ -1,37 +1,37 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { useApp } from "../app/context.js";
 import { addDays, shortDate, todayIso } from "../app/format.js";
-import { cityPhoto } from "../app/photos.js";
 import { Pressable } from "../kit/Pressable";
 import { haversineKm } from "./place/near.js";
 import { readManual } from "./home/here.js";
-import { Attribution, Compass, Locate, Zoom } from "./map/Controls";
-import { DaySheet } from "./map/DaySheet";
+import { MapControls, MapCredit } from "./map/Controls";
+import { usePlaceDetails } from "./map/details.js";
 import { MapFallback } from "./map/Fallback";
 import { LayerChips, LayerNote } from "./map/LayerChips";
 import { MapCanvas, RouteLayer } from "./map/MapCanvas";
+import { MapSheet } from "./map/MapSheet";
 import { OptionsSheet } from "./map/OptionsSheet";
 import { ExploreBody, ExploreHeader, TripBody, TripHeader } from "./map/Panels";
-import { ClusterPin, DropPin, KindPin, PhotoPin, StopPin, YouDot } from "./map/Pins";
+import { GroupPin, SpotPin, StopPin, YouDot } from "./map/Pins";
 import { PlaceCard } from "./map/PlaceCard";
 import { SearchBar } from "./map/SearchBar";
-import { MIN_NEARBY_ZOOM, boundsOf, boxAround, capBox, cluster, inIndia, movedFar, zoomBucket } from "./map/geom.js";
+import { CityThumb } from "./map/Thumb";
+import { MIN_NEARBY_ZOOM, boundsOf, boxAround, capBox, clearOf, cluster, inIndia, movedFar, zoomBucket } from "./map/geom.js";
 import { useDevice, useGeoSearch, useMapSaved, useMapTrip, useNearby } from "./map/hooks.js";
 import { KINDS, PLACE_COLOR } from "./map/kinds.js";
 import { localMatches, mergeResults, spotFromCity, spotFromOsm, spotFromPlace, withDistance } from "./map/results.js";
+import { cameraPad, centreShift } from "./map/sheet.js";
 import { DEVICE_ZOOM, catchUp, cityPoint, nearestCities, openOn, readLocated } from "./map/start.js";
 import { activeTrip, dayFor, dayStops, routeLines } from "./map/trip.js";
 
-// Layout, real px. Panels float above the glass navbar; the search bar and chips sit on top.
-const NAV = 108; // navbar height + its bottom inset + a gap
-const TOP = 172; // search bar, layer chips and the note under them
-const TOP_CARD = 84; // the search bar alone: the chips step aside while a card is open
-const PEEK = 164;
-const CONTROLS = 64; // the compass and locate row riding on a panel
-// How tall a card is before it has been measured (controls included), by what it shows.
-const CARD_GUESS = { place: 520, city: 470, other: 400 };
-const cardKind = (spot) => (spot.place ? "place" : spot.source === "city" ? "city" : "other");
+// Layout, real px. The list sheet runs to the bottom edge under the floating navbar, so it keeps
+// the navbar's height (--tt-nav-h + --tt-nav-bottom) and a gap clear under its content.
+const NAV_SPACE = 72 + 24 + 14;
+const RAIL = 86; // what the list's peek shows under its header: a row of cards
+const CARD_CLEAR = 18; // under the place card (the navbar steps aside while it is open)
+const CARD_HALF = 0.56; // the place card opens at a little over half the screen
+const SIDE = 68; // the control column down the right edge (44 + its margin), kept clear by fits
 
 const viewAround = (p) => ({ zoom: 13, center: { lat: p.lat, lon: p.lon }, box: boxAround(p, 0.12) });
 const inBox = (s, [w, so, e, n], grow = 0) => {
@@ -39,26 +39,42 @@ const inBox = (s, [w, so, e, n], grow = 0) => {
   return s.lon >= w - dx && s.lon <= e + dx && s.lat >= so - dy && s.lat <= n + dy;
 };
 const savedSpot = (s) => ({ ...s, source: "saved", icon: s.icon || "pin", color: KINDS[s.kind]?.color || PLACE_COLOR });
+const cardKind = (spot) => (spot.place ? "place" : spot.source === "city" ? "city" : "other");
 
-function useWindowSize() {
-  const read = () => ({ w: window.innerWidth, h: window.innerHeight });
-  const [size, setSize] = useState(read);
-  useEffect(() => {
-    const on = () => setSize(read());
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
+// The screen's size, where the layer chips end and the safe areas (a phone's notch and home bar),
+// measured from the page so the sheets' rests and the camera agree with the CSS.
+function useLayout(root) {
+  const [lay, setLay] = useState(() => ({ w: window.innerWidth, h: window.innerHeight, chips: 116, top: 0, bottom: 0 }));
+  useLayoutEffect(() => {
+    const read = () => {
+      const el = root.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const chip = el.querySelector(".tt-map-chip");
+      const probe = getComputedStyle(el.querySelector(".tt-map-insets"));
+      const next = {
+        w: Math.round(box.width), h: Math.round(box.height),
+        chips: chip ? Math.round(chip.getBoundingClientRect().bottom - box.top) : 116,
+        top: parseFloat(probe.paddingTop) || 0, bottom: parseFloat(probe.paddingBottom) || 0,
+      };
+      setLay((l) => (Object.keys(next).every((k) => l[k] === next[k]) ? l : next));
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
   }, []);
-  return size;
+  return lay;
 }
 
 // The Map tab: a real map of India. Opens on today's trip, else the city Home shows, else
 // where you are, else your home city, else Delhi. Search anything, turn on a layer of what's
 // around (sights, food, cafés, stays, nature, shopping, transit, essentials), see our Tribe
-// picks as photos, and follow a trip day's numbered stops along its route.
+// picks, and follow a trip day's numbered stops along its route.
 export default function MapScreen() {
   const { data, go, notify } = useApp();
   const today = todayIso();
-  const size = useWindowSize();
+  const root = useRef(null);
+  const lay = useLayout(root);
   const device = useDevice();
   const nearby = useNearby();
   const mapSaved = useMapSaved();
@@ -90,37 +106,40 @@ export default function MapScreen() {
   const [searchNear, setSearchNear] = useState(null);
   const [snap, setSnap] = useState("peek");
   const [options, setOptions] = useState(false);
+  const info = usePlaceDetails(selected);
 
   const centre = view?.center || start;
-  const half = Math.max(PEEK + 120, Math.min(Math.round(size.h * 0.5), size.h - NAV - TOP - CONTROLS));
 
-  // ---- camera ----
-  // The camera aims at the open part of the map: under the search bar, above the sheet or the
-  // card (whose height is measured once it shows). Fits pass this as padding; moves to a point
-  // pass it as an offset, because padding given to a move stays on the map and would then be
-  // added to every later fit's padding.
-  const cardHeights = useRef({ ...CARD_GUESS });
+  // ---- sheets and camera ----
+  // Both sheets reach up to just under the chips. The list keeps the navbar clear; the card
+  // keeps the home bar clear. They report where they rest, and the camera aims at the open
+  // map between the chips and that rest. Fits pass it as padding; moves to a point pass it as
+  // an offset, because padding given to a move stays on the map and would then be added to
+  // every later fit's padding.
+  const sheetTop = lay.chips + 10;
+  const listGeo = { screen: lay.h, top: sheetTop, rest: RAIL, clear: NAV_SPACE + lay.bottom, half: 0.5 };
+  const cardGeo = { screen: lay.h, top: sheetTop, rest: 6, clear: CARD_CLEAR + lay.bottom, half: CARD_HALF };
+  const listRest = useRef(null);
+  const cardRest = useRef({});
   const selectedRef = useRef(null);
   selectedRef.current = selected;
-  const pad = (spot = null) => {
-    const top = spot ? TOP_CARD : TOP;
-    const below = spot ? cardHeights.current[cardKind(spot)] : (snap === "half" ? half : PEEK) + CONTROLS;
-    return { top, bottom: Math.min(size.h - top - 70, NAV + below), left: 28, right: 28 };
-  };
-  const shift = (spot = null) => {
-    const p = pad(spot);
-    return [0, Math.round((p.top - p.bottom) / 2)];
-  };
-  const onCardHeight = (h) => {
+  const cardGuess = (spot) => cardRest.current[cardKind(spot)] ?? Math.round(lay.h * (cardKind(spot) === "other" ? 0.48 : CARD_HALF));
+  const pad = (spot = null) => cameraPad({
+    screen: lay.h,
+    top: spot ? lay.chips + 16 : lay.chips + 56, // room for the note under the chips
+    bottom: spot ? cardGuess(spot) : Math.min(listRest.current ?? 270, lay.h * 0.5),
+    right: SIDE, // the control column
+  });
+  const shift = (spot = null) => centreShift(pad(spot));
+  // The card settled at a new height. If it now covers its own place, bring the place up.
+  const onCardRest = (h) => {
     const spot = selectedRef.current;
     if (!spot) return;
-    const kind = cardKind(spot);
-    const before = cardHeights.current[kind];
-    cardHeights.current[kind] = h;
+    cardRest.current[cardKind(spot)] = h;
     const m = mapRef.current;
-    if (m && Math.abs(h - before) > 24 && !m.isMoving()) {
-      m.easeTo({ center: [spot.lon, spot.lat], offset: shift(spot), duration: 300 });
-    }
+    if (!m || m.isMoving() || h >= lay.h - sheetTop - 1) return;
+    const y = m.project([spot.lon, spot.lat]).y;
+    if (y > lay.h - h - 28 || y < lay.chips + 8) m.easeTo({ center: [spot.lon, spot.lat], offset: shift(spot), duration: 320 });
   };
   const flyTo = (p, zoom, spot = null) => {
     const m = mapRef.current;
@@ -249,6 +268,7 @@ export default function MapScreen() {
   const loadHere = () => view && layer && nearby.load(layer, capBox(view.box));
   const onLayer = (k) => {
     setSelected(null);
+    setSearchOpen(false);
     if (layer === k) {
       setLayer(null);
       return nearby.clear();
@@ -286,14 +306,18 @@ export default function MapScreen() {
     [view, tribe, tribeAll, stopIds],
   );
   const tribeClusters = useMemo(
-    () => cluster(tribeIn.filter((s) => s.id !== selId).sort((a, b) => b.gem - a.gem), zb, 54),
+    () => cluster(tribeIn.filter((s) => s.id !== selId).sort((a, b) => b.gem - a.gem), zb, 48),
     [tribeIn, selId, zb],
   );
   const layerSpots = useMemo(
     () => (layer && nearby.kind === layer ? nearby.results.map((r) => spotFromOsm(r, layer)) : []),
     [layer, nearby.kind, nearby.results],
   );
-  const layerClusters = useMemo(() => cluster(layerSpots.filter((s) => s.id !== selId), zb, 34), [layerSpots, selId, zb]);
+  // A layer's pins give way where a Tribe pick, a trip stop or the picked spot is drawn on top.
+  const layerClusters = useMemo(() => clearOf(
+    cluster(layerSpots.filter((s) => s.id !== selId), zb, 36),
+    [...tribeClusters, ...stops.map((s) => s.spot), ...(selected ? [selected] : [])], zb, 30,
+  ), [layerSpots, selId, zb, tribeClusters, stops]);
   const savedSpots = useMemo(() => {
     if (!savedOn) return [];
     const shown = new Set(layerSpots.map((s) => s.id));
@@ -371,20 +395,9 @@ export default function MapScreen() {
     setMapKey((k) => k + 1);
   };
 
-  const controls = (
-    <div className="tt-map-ctls">
-      <Attribution />
-      <span className="tt-map-ctls-r">
-        <Zoom map={map} />
-        <Compass map={map} />
-        <Locate status={device.status} showing={!!device.pos} onPress={onLocate} />
-      </span>
-    </div>
-  );
-
   const lead = upcoming && (
     <Pressable className="tt-map-rcard is-trip" onClick={() => openTrip(upcoming.id)}>
-      <span className="tt-map-thumb" style={{ width: 52, height: 52, backgroundImage: `url(${cityPhoto(upcoming.city).small || cityPhoto(upcoming.city).src})` }} />
+      <CityThumb name={upcoming.city} size={52} icon="trips" />
       <span className="tt-map-rcard-tx">
         <b>Your {upcoming.city} trip</b>
         <small className="tt-num">{upcoming.date <= today ? "Show today's plan" : `Starts ${shortDate(upcoming.date)} · show the plan`}</small>
@@ -404,7 +417,9 @@ export default function MapScreen() {
   );
 
   return (
-    <section className={"tt-map" + (fail ? " is-fallback" : "")} aria-label="Map">
+    <section ref={root} aria-label="Map"
+      className={"tt-map" + (fail ? " is-fallback" : "") + (selected ? " has-card" : "") + (searchOpen ? " has-search" : "")}>
+      <span className="tt-map-insets" aria-hidden="true" />
       {fail ? (
         <MapFallback reason={fail} title={tripMode ? `Day ${day + 1} in ${summary.city}` : title}
           sub={tripMode ? `${stops.length} ${stops.length === 1 ? "stop" : "stops"}` : sub}
@@ -420,47 +435,63 @@ export default function MapScreen() {
           onGesture={() => (touched.current = true)}>
           <RouteLayer data={tripMode ? route : null} />
           {tribeClusters.map((c) => c.count > 1 ? (
-            <ClusterPin key={c.id} c={c} color="#ff6a3d" photo label="Tribe picks" onPress={() => zoomInto(c)} />
+            <GroupPin key={c.id} c={c} tribe noun="Tribe picks" onPress={() => zoomInto(c)} />
           ) : (
-            <PhotoPin key={c.id} spot={c.members[0]} named={zb >= 14.5} onPress={() => select(c.members[0])} />
+            <SpotPin key={c.id} spot={c.members[0]} named={zb >= 14.5} onPress={() => select(c.members[0])} />
           ))}
           {layerClusters.map((c) => c.count > 1 ? (
-            <ClusterPin key={c.id} c={c} color={KINDS[layer].color} label={KINDS[layer].noun} onPress={() => zoomInto(c)} />
+            <GroupPin key={c.id} c={c} noun={KINDS[layer].noun} onPress={() => zoomInto(c)} />
           ) : (
-            <KindPin key={c.id} spot={c.members[0]} named={zb >= 16 && c.members[0].notable} saved={mapSaved.has(c.id)}
+            <SpotPin key={c.id} spot={c.members[0]} named={zb >= 16 && c.members[0].notable} saved={mapSaved.has(c.id)}
               onPress={() => select(c.members[0])} />
           ))}
-          {savedSpots.map((s) => <KindPin key={"saved" + s.id} spot={s} saved onPress={() => select(s)} />)}
+          {savedSpots.map((s) => <SpotPin key={"saved" + s.id} spot={s} saved onPress={() => select(s)} />)}
           {tripMode && stops.map((s, i) => (
             <StopPin key={s.id} stop={s} on={selId === s.spot.id} next={i === nextIdx} onPress={() => select(s.spot)} />
           ))}
           {device.pos && <YouDot pos={device.pos} />}
-          {selected && !stopIds.has(selId) && (selected.source === "tribe"
-            ? <PhotoPin key={"sel" + selId} spot={selected} on onPress={() => {}} />
-            : <DropPin key={"sel" + selId} spot={selected} on onPress={() => {}} />)}
+          {selected && !stopIds.has(selId) && <SpotPin key={"sel" + selId} spot={selected} on onPress={() => {}} />}
         </MapCanvas>
       )}
 
-      <div className={"tt-map-top" + (selected && !searchOpen ? " has-card" : "")}>
+      <div className="tt-map-top">
         <SearchBar query={query} onQuery={setQuery} open={searchOpen} onOpen={openSearch} results={results}
           loading={searching} error={geo.stale ? "" : geo.error} quick={quick} onPick={pickResult}
           onOptions={() => setOptions(true)} tripCity={tripMode ? summary.city : null} />
-        {!searchOpen && (
-          <div className="tt-map-layers" inert={selected ? "" : undefined}>
-            <LayerChips tribe={tribe} onTribe={() => setTribe((t) => !t)} layer={layer} busy={nearby.status === "loading"}
-              onLayer={onLayer} savedCount={mapSaved.list.length} savedOn={savedOn} onSaved={() => setSavedOn((s) => !s)} />
-            <LayerNote note={note} />
+        <div className="tt-map-layers">
+          <LayerChips tribe={tribe} layer={layer} busy={nearby.status === "loading"} onLayer={onLayer}
+            onTribe={() => {
+              setSearchOpen(false);
+              setTribe((t) => !t);
+            }}
+            savedCount={mapSaved.list.length} savedOn={savedOn} onSaved={() => setSavedOn((s) => !s)} />
+        </div>
+      </div>
+
+      {/* Under the chips, beneath the sheets: a sheet pulled up over them covers them. */}
+      <div className="tt-map-mid" style={{ top: lay.chips + 8 }}>
+        <LayerNote note={searchOpen ? null : note} />
+        {!fail && (
+          <div className="tt-map-side">
+            <MapControls map={map} locating={device.status === "asking"} showing={!!device.pos} onLocate={onLocate} />
+            <MapCredit />
           </div>
         )}
       </div>
 
       <AnimatePresence initial={false}>
         {selected ? (
-          <PlaceCard key="card" spot={selected} from={device.pos} tripCtx={tripCtx} onHeight={onCardHeight}
-            mapSaved={mapSaved} above={fail ? null : controls} searchOpen={searchOpen} onClose={() => setSelected(null)} />
+          <PlaceCard key="card" spot={selected} info={info} from={device.pos} tripCtx={tripCtx} mapSaved={mapSaved}
+            geometry={cardGeo} onRest={onCardRest} searchOpen={searchOpen} onClose={() => setSelected(null)} />
         ) : !fail ? (
-          <DaySheet key="sheet" snap={snap} onSnap={setSnap} peek={PEEK} half={half} grab={header} above={controls}
-            label={tripMode ? "The day's stops" : "Places on the map"}>
+          <MapSheet key="list" className="tt-map-list-sheet" geometry={listGeo} snap={snap} onSnap={setSnap}
+            onRest={(h) => (listRest.current = h)} grab={header} aria-label={tripMode ? "The day's stops" : "Places on the map"}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && snap !== "peek") {
+                e.preventDefault();
+                setSnap("peek");
+              }
+            }}>
             {tripMode ? (
               <TripBody key={day} trip={trip} stops={stops} day={day} nextIdx={nextIdx} selectedId={selId}
                 onStop={(s) => select(s.spot)} onPlan={() => go("trip/" + summary.id)} />
@@ -468,7 +499,7 @@ export default function MapScreen() {
               <ExploreBody spots={listSpots} selectedId={selId} onSpot={(s) => select(s)} lead={lead} empty={empty}
                 cities={cityRail} onCity={goCity} loading={!!layer && nearby.status === "loading"} />
             )}
-          </DaySheet>
+          </MapSheet>
         ) : null}
       </AnimatePresence>
 

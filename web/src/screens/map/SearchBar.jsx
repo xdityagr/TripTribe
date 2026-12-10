@@ -4,29 +4,13 @@ import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { springs } from "../../kit/motion.js";
 import { distanceLabel } from "../place/near.js";
-import { photoSpot } from "../place/spot.js";
-import { spotPhoto } from "./Pins";
+import { SpotThumb } from "./Thumb";
 
 // What a result is and where, without repeating its own name: "Monument · Pandara Park, New Delhi".
 export function spotLine(spot) {
   const where = [spot.area, spot.city !== spot.name ? spot.city : null, spot.source === "city" ? spot.state : null]
     .filter((x, i, all) => x && x !== spot.name && all.indexOf(x) === i);
   return [spot.gem ? "Hidden gem" : spot.label, where.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
-}
-
-export function SpotThumb({ spot, size = 44 }) {
-  const ph = spotPhoto(spot);
-  if (ph) {
-    return (
-      <span className="tt-map-thumb" style={{ width: size, height: size, backgroundImage: `url(${ph.small || ph.src})`,
-        backgroundPosition: spot.place ? photoSpot(spot.place.id) : ph.position }} />
-    );
-  }
-  return (
-    <span className="tt-map-thumb is-icon" style={{ width: size, height: size, "--pin": spot.color }}>
-      <TTIcon name={spot.icon} size={Math.round(size * 0.45)} />
-    </span>
-  );
 }
 
 // The glass search bar and its results. Our own places and cities come first, with photos.

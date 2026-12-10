@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { clock, dayLabel, duration, inr } from "../../app/format.js";
-import { cityPhoto } from "../../app/photos.js";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { distanceLabel } from "../place/near.js";
-import { SpotThumb, spotLine } from "./SearchBar";
+import { spotLine } from "./SearchBar";
+import { CityThumb, KindTile, SpotThumb } from "./Thumb";
 import { legMode } from "./trip.js";
 
 // A spot in the sheet's sideways rail: photo or icon, name, what and how far.
@@ -39,6 +39,18 @@ function useRailFocus(selectedId) {
   return (id) => (el) => (refs.current[id] = el);
 }
 
+// The peek's sideways rail. When the sheet rises, the list under it shows the same places, so
+// a rail with a list under it folds away (see map.css) rather than show each place twice.
+function Rail({ folds, children }) {
+  return (
+    <div className={"tt-map-rail-fold" + (folds ? " is-folding" : "")}>
+      <div>
+        <div className="tt-map-rail">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 const metaFor = (spot) => [spotLine(spot), spot.km !== undefined ? distanceLabel(spot.km) : null].filter(Boolean).join(" · ");
 
 // Explore: what's on the map here, nearest first. Peek shows a rail; half shows the list.
@@ -70,14 +82,14 @@ export function ExploreBody({ spots, selectedId, onSpot, lead, empty, cities, on
   }
   return (
     <>
-      <div className="tt-map-rail">
+      <Rail folds={spots.length > 0}>
         {lead}
         {spots.map((s) => (
           <RailCard key={s.id} spot={s} on={selectedId === s.id} meta={metaFor(s)} onPress={() => onSpot(s)} refFor={refFor(s.id)} />
         ))}
         {!spots.length && cities?.map((c) => (
           <Pressable key={c} className="tt-map-rcard is-city" onClick={() => onCity(c)}>
-            <span className="tt-map-thumb" style={{ width: 52, height: 52, backgroundImage: `url(${cityPhoto(c).small || cityPhoto(c).src})`, backgroundPosition: cityPhoto(c).position }} />
+            <CityThumb name={c} size={52} />
             <span className="tt-map-rcard-tx">
               <b>{c}</b>
               <small>Tribe picks</small>
@@ -85,7 +97,8 @@ export function ExploreBody({ spots, selectedId, onSpot, lead, empty, cities, on
           </Pressable>
         ))}
         {!spots.length && !cities?.length && empty && <p className="tt-map-empty">{empty}</p>}
-      </div>
+      </Rail>
+      {spots.length > 0 && lead && <div className="tt-map-lead">{lead}</div>}
       {spots.length > 0 && (
         <ol className="tt-map-list">
           {spots.map((s) => (
@@ -143,7 +156,7 @@ export function TripBody({ trip, stops, day, nextIdx, selectedId, onStop, onPlan
   if (!trip) return <div className="tt-map-rail is-loading"><span className="tt-map-skel" /><span className="tt-map-skel" /></div>;
   return (
     <>
-      <div className="tt-map-rail">
+      <Rail folds={stops.length > 0}>
         {stops.map((s, i) => {
           const meta = clock(s.arrival) + (i === nextIdx ? " · next" : s.status === "Visited" ? " · done" : s.status === "Skipped" ? " · skipped" : "");
           return (
@@ -153,16 +166,14 @@ export function TripBody({ trip, stops, day, nextIdx, selectedId, onStop, onPlan
         })}
         {!stops.length && (
           <Pressable className="tt-map-rcard is-empty" onClick={onPlan}>
-            <span className="tt-map-thumb is-icon" style={{ width: 52, height: 52, "--pin": "#ff6a3d" }}>
-              <TTIcon name="plus" size={22} />
-            </span>
+            <KindTile color="#ff6a3d" icon="plus" size={52} />
             <span className="tt-map-rcard-tx">
               <b>Add a place to Day {day + 1}</b>
               <small>Tap a Tribe pick on the map, or open the plan</small>
             </span>
           </Pressable>
         )}
-      </div>
+      </Rail>
       {stops.length > 0 && (
         <ol className="tt-map-list is-day">
           {stops.map((s, i) => {
