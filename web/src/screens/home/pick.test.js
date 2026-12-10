@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  gemList, headerFocus, joinDays, moodTiles, nextTrip, pastTrips, readiness, seasonPicks, spreadByCity,
+  gemList, headerFocus, insteadOfHere, joinDays, moodTiles, nextTrip, pastTrips, readiness, seasonPicks, spreadByCity,
   styleStamps, tripInCity, tripKicker, tripWhen, upcomingTrips, weatherLine,
 } from "./pick.js";
 
@@ -125,4 +125,12 @@ test("weather line", () => {
   assert.equal(weatherLine({ temp: 20, code: 61, condition: "Rain", is_day: true }).icon, "rain");
   assert.equal(weatherLine(null), null);
   assert.equal(weatherLine({ temp: null }), null);
+});
+
+test("when we can't show where you are, the note names what Home shows instead", () => {
+  const today = "2026-12-10";
+  const trips = [{ id: "t", city: "Jaipur", date: "2026-12-20", duration: 2 }];
+  assert.equal(insteadOfHere(headerFocus({ here: null, home: "Pune", trips, seasonCity: "Goa", today })), "your next trip");
+  assert.equal(insteadOfHere(headerFocus({ here: null, home: "Pune", trips: [], seasonCity: "Goa", today })), "your home city");
+  assert.equal(insteadOfHere(headerFocus({ here: null, home: null, trips: [], seasonCity: "Goa", today })), "the season's pick");
 });

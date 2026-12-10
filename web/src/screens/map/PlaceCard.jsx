@@ -43,11 +43,30 @@ export function PlaceCard({ spot, from, tripCtx, mapSaved, above, onClose, searc
     return () => ro.disconnect();
   }, []);
 
+  // Escape closes the card, unless a sheet above it is open (or already took the key): that closes first.
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && !searchOpen && onClose();
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented || searchOpen) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      onClose();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose, searchOpen]);
+  // Focus comes into the card when it opens, and goes back to what opened it (a pin, a row) when it
+  // closes. A tapped pin is drawn anew, so if the opener has gone, the place's pin stands in for it.
+  const shown = useRef(spot.id);
+  shown.current = spot.id;
+  useEffect(() => {
+    const opener = document.activeElement;
+    return () => {
+      const now = document.activeElement;
+      if (now && now !== document.body) return;
+      const pin = document.querySelector(`[data-spot="${CSS.escape(String(shown.current))}"]`);
+      const target = opener && opener !== document.body && opener.isConnected ? opener : pin;
+      target?.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
   }, [spot.id]);

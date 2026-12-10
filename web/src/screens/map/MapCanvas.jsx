@@ -28,7 +28,7 @@ function addRoute(map) {
     paint: { "line-color": CORAL, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 16, 5], "line-dasharray": [2, 1.4] } });
 }
 
-// The MapLibre map. Calls onReady(map) once it has drawn, or onFail(reason) when it can't:
+// The MapLibre map. Calls onReady(map, built) once it has drawn (built: the start it opened on), or onFail(reason) when it can't:
 // "webgl" (this browser can't draw maps) or "offline" (the map's code or style didn't arrive).
 //   startRef.current { lat, lon, zoom }: where it opens, read once the code and style are here
 //   beforeStart(): an optional promise to wait for as well (a quick location check)
@@ -68,7 +68,7 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
           if (dead) return;
           addRoute(map);
           setCtx({ map, lib });
-          cb.current.onReady?.(map);
+          cb.current.onReady?.(map, start);
           view();
         });
         map.on("moveend", view);

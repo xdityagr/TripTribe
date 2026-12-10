@@ -17,7 +17,7 @@ export function PhotoPin({ spot, on, named, onPress }) {
   const ph = spotPhoto(spot);
   return (
     <Pin lat={spot.lat} lon={spot.lon} z={on ? 40 : 8}>
-      <button type="button" className={"tt-pin tt-pin-photo" + (on ? " is-on" : "")} aria-pressed={on}
+      <button type="button" className={"tt-pin tt-pin-photo" + (on ? " is-on" : "")} aria-pressed={on} data-spot={spot.id}
         aria-label={`${spot.name}${spot.gem ? ", hidden gem" : ""}, Tribe pick`} onClick={onPress}>
         <span className="tt-pin-ph" style={{ backgroundImage: `url(${small(ph)})`, backgroundPosition: photoSpot(spot.place?.id || spot.id) }} />
         {spot.gem && (
@@ -36,7 +36,7 @@ export function KindPin({ spot, on, named, saved, onPress }) {
   return (
     <Pin lat={spot.lat} lon={spot.lon} z={on ? 40 : spot.notable ? 12 : 10}>
       <button type="button" className={"tt-pin tt-pin-kind" + (on ? " is-on" : "") + (spot.notable ? " is-notable" : "")}
-        style={{ "--pin": spot.color }} aria-pressed={on} aria-label={`${spot.name}, ${spot.label}`} onClick={onPress}>
+        style={{ "--pin": spot.color }} aria-pressed={on} data-spot={spot.id} aria-label={`${spot.name}, ${spot.label}`} onClick={onPress}>
         <span className="tt-pin-disc">
           <TTIcon name={spot.icon} size={on ? 19 : 16} />
         </span>
@@ -85,7 +85,7 @@ export function DropPin({ spot, on, onPress }) {
   return (
     <Pin lat={spot.lat} lon={spot.lon} anchor="bottom" z={on ? 50 : 20}>
       <button type="button" className={"tt-pin tt-pin-drop" + (on ? " is-on" : "")} style={{ "--pin": spot.color }}
-        aria-pressed={on} aria-label={spot.name} onClick={onPress}>
+        aria-pressed={on} data-spot={spot.id} aria-label={spot.name} onClick={onPress}>
         <svg className="tt-pin-drop-shape" width="38" height="48" viewBox="0 0 38 48" aria-hidden="true">
           <path d="M19 46.5C19 46.5 3 30.6 3 19a16 16 0 0 1 32 0c0 11.6-16 27.5-16 27.5Z" />
         </svg>

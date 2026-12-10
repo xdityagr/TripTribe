@@ -47,9 +47,9 @@ export function HomeHeader({ name, avatar, focus, today, weather, here, onLocate
           </strong>
         </Pressable>
         {showLocate && (
-          <Pressable className="tt-home-locate" onClick={onLocate} disabled={here.status === "asking"} aria-live="polite">
-            <TTIcon name="locate" size={16} />
-            <span>{here.status === "asking" ? "Finding you…" : "Use my location"}</span>
+          <Pressable className="tt-home-locate" onClick={onLocate} disabled={here.status === "asking"}
+            aria-label={here.status === "asking" ? "Finding you" : "Use my location"} title="Use my location">
+            <TTIcon name="locate" size={18} />
           </Pressable>
         )}
         <Bell />

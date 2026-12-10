@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../app/api.js";
 import { idPath } from "../../app/ids.js";
+import { getJson } from "./fetch.js";
 import { boxParam } from "./geom.js";
 import { readSaved, toggleSaved, writeSaved } from "./links.js";
 
@@ -46,17 +47,6 @@ export function useDevice() {
   }, [read]);
 
   return { pos, status, locate: () => read(false) };
-}
-
-// GET /api/geo/... without app/api.js, so a newer request can cancel an older one.
-async function getJson(path, signal) {
-  const res = await fetch("/api/" + path, { signal });
-  let body = null;
-  try {
-    body = await res.json();
-  } catch {}
-  if (!res.ok) throw Error(typeof body?.detail === "string" ? body.detail : "The map service is busy. Try again in a moment.");
-  return body;
 }
 
 const searchMemo = new Map();
@@ -124,15 +114,19 @@ export function useNearby() {
 export function useMapTrip(id) {
   const [trip, setTrip] = useState(null);
   const [error, setError] = useState("");
+  // The trip showing now: a slow answer for one you've switched away from must not replace it.
+  const current = useRef(id);
+  current.current = id;
   const refresh = useCallback(async () => {
     if (!id) return null;
     try {
       const t = await api(idPath("trips", id));
+      if (current.current !== id) return null;
       setTrip(t);
       setError("");
       return t;
     } catch (e) {
-      setError(e.message);
+      if (current.current === id) setError(e.message);
       throw e;
     }
   }, [id]);
@@ -144,7 +138,7 @@ export function useMapTrip(id) {
   const act = useCallback(async (op, fields = {}) => {
     try {
       const t = await api(idPath("trips", id, "action"), { op, version: trip?.version, day: 0, ...fields });
-      if (t?.id) setTrip(t);
+      if (t?.id && current.current === id) setTrip(t);
       return t;
     } catch (e) {
       if (e.status === 409) await refresh().catch(() => {});

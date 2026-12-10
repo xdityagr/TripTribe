@@ -48,6 +48,10 @@ export function seasonPicks(cityInfo, catalogue = {}, month, exclude = []) {
 }
 
 // What the melt header shows: where you are, else your next trip, else the season's pick.
+// What Home shows when it can't show where you are, for the note that says so.
+export const insteadOfHere = (focus) =>
+  ({ trip: "your next trip", home: "your home city", season: "the season's pick" })[focus.mode] || "the season's pick";
+
 export function headerFocus({ here, home, trips, seasonCity, today }) {
   if (here) return { mode: "here", city: here };
   const trip = nextTrip(trips, today);

@@ -1179,3 +1179,32 @@
   color: var(--tt-mute);
   font: 500 14.5px/1.4 var(--tt-sans);
 }
+
+/* The locate button is a round icon, like the bell beside it, so the city keeps its room on a
+   phone (the city sheet has "Use my location" in words). It breathes while finding you. */
+.tt .tt-home-locate {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+.tt-home-locate:disabled svg {
+  animation: tt-home-finding 1.1s ease-in-out infinite;
+}
+@keyframes tt-home-finding {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-home-locate:disabled svg {
+    animation: none;
+  }
+}
+.tt-home-loc small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

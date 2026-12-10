@@ -28,17 +28,22 @@ TIMEOUT = 10  # seconds: about how long we wait for Photon
 INDIA = (68.0, 6.0, 98.0, 37.5)  # west, south, east, north
 SEARCH_TTL = 86400
 NEARBY_TTL = 7 * 86400
+EMPTY_TTL = 3600  # "nothing here" may be a hiccup upstream: ask again within the hour
 MAX_SPAN = 0.4  # degrees, either side of a "what's around" box
 MAX_AREA = 0.06  # square degrees: about a city centre
 GRID = 0.02  # boxes snap outwards to this grid, so neighbouring views share one cached answer
 MAX_RADIUS = 15  # km around the middle of the view
 MAX_RESULTS = 50  # Photon's own cap
 MAX_BYTES = 4_000_000
-LIMITS.update(geo_search=(120, 600), geo_nearby=(40, 600))
+# Per person, and one ceiling for everyone together on the questions that reach Photon (cache misses):
+# per-person limits can be dodged by throwing guest cookies away, and Photon is a shared free service.
+LIMITS.update(geo_search=(120, 600), geo_nearby=(40, 600), geo_upstream=(1500, 3600))
+EVERYONE = "*map"
 
 BUSY_SEARCH = "Search is busy right now. Try again in a moment."
 BUSY_NEARBY = "Couldn't load what's around just now. Try again in a moment."
 NONSENSE = "The map service sent an answer we couldn't read. Try again in a moment."
+MAP_BUSY = "The map is busy right now. Try again in a few minutes."
 
 # The OpenStreetMap tags (key:value) Photon looks for, for each kind. Bus stops are left out of
 # transport: there are so many that they crowd the metro and railway stations out of the nearest 50.
@@ -127,7 +132,10 @@ def ask(url, data=None, wait=TIMEOUT + 2):
 
 def upstream(url, parse, busy):
     """Ask Photon and parse its answer, turning every failure into a friendly error: busy (down,
-    slow, 429, 5xx, an error page) is a 503, a refusal or a nonsense answer a 502."""
+    slow, 429, 5xx, an error page) is a 503, a refusal or a nonsense answer a 502. Every question
+    counts against the shared ceiling first."""
+    with store.db() as c:
+        throttle(c, EVERYONE, "geo_upstream", MAP_BUSY, 503)
     try:
         return parse(ask(url))
     except HTTPError as e:
@@ -162,7 +170,7 @@ def search(r: Request, q: str | None = None, lat: str | None = None, lon: str | 
     if bias:
         params += [("lat", f"{bias[0]:.1f}"), ("lon", f"{bias[1]:.1f}"), ("zoom", 12)]
     results = upstream(PHOTON + "?" + urlencode(params), photon_results, BUSY_SEARCH)
-    store.geo_put(key, results, SEARCH_TTL)
+    store.geo_put(key, results, SEARCH_TTL if results else EMPTY_TTL)
     return {"results": results}
 
 
@@ -223,7 +231,7 @@ def nearby(r: Request, bbox: str | None = None, kind: str | None = None):
               ("lang", "en")] + [("osm_tag", tag) for tag in KINDS[kind]]
     results = upstream(PHOTON_AROUND + "?" + urlencode(params), lambda answer: around_results(answer, kind),
                        BUSY_NEARBY)
-    store.geo_put(key, results, NEARBY_TTL)
+    store.geo_put(key, results, NEARBY_TTL if results else EMPTY_TTL)
     return {"kind": kind, "results": results}
 
 

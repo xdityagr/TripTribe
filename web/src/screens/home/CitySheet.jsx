@@ -4,12 +4,14 @@ import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { cityPhoto } from "../../app/photos.js";
 import { homeCityList, searchCities } from "./cities.js";
+import { followsPhone } from "./here.js";
 
 // "Where are you?": pick any city by hand, or go back to the located one.
-export function CitySheet({ open, onClose, current, manual, homeCities, catalogue, home, onChoose, onLocate }) {
+export function CitySheet({ open, onClose, current, manual, located, homeCities, catalogue, home, onChoose, onLocate }) {
   const [query, setQuery] = useState("");
   const all = useMemo(() => homeCityList(homeCities, catalogue), [homeCities, catalogue]);
   const list = searchCities(all, query).slice(0, 60);
+  const following = followsPhone({ manual, located });
   const close = () => {
     setQuery("");
     onClose();
@@ -33,10 +35,10 @@ export function CitySheet({ open, onClose, current, manual, homeCities, catalogu
         </label>
         {!query && (
           <div className="tt-citysheet-quick">
-            <Pressable className={"tt-citysheet-row is-locate" + (!manual ? " is-on" : "")} onClick={() => { onLocate(); close(); }}>
+            <Pressable className={"tt-citysheet-row is-locate" + (following ? " is-on" : "")} onClick={() => { onLocate(); close(); }}>
               <span className="tt-citysheet-ic"><TTIcon name="locate" size={19} /></span>
               <span className="tt-citysheet-txt"><b>Use my location</b><small>Follow where this phone is</small></span>
-              {!manual && <TTIcon name="check" size={18} />}
+              {following && <TTIcon name="check" size={18} />}
             </Pressable>
             {home && home !== current && (
               <Pressable className="tt-citysheet-row" onClick={() => pick(home)}>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../app/api.js";
 import { snapCity } from "./travel.js";
-import { currentHere, readManual, writeManual } from "./here.js";
+import { currentHere, dropsManual, readManual, writeManual } from "./here.js";
 
 const HERE_KEY = "tt.here";
 const HERE_FRESH_MS = 30 * 60 * 1000;
@@ -38,13 +38,13 @@ export function useHere(cities) {
   const locate = useCallback(
     (quiet = false) =>
       new Promise((resolve) => {
-        if (!quiet) choose(null); // asking for my real location drops the hand-picked city
         if (!supported) return resolve({ status: "unsupported", city: null });
         if (!quiet) setState((s) => ({ ...s, status: "asking" }));
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const city = snapCity({ lat: pos.coords.latitude, lon: pos.coords.longitude }, cities, 40);
             const next = city ? { status: "here", city } : { status: "away", city: null };
+            if (!quiet && dropsManual(next.status)) choose(null); // you asked to follow the phone
             writeHere(next);
             setState(next);
             resolve(next);

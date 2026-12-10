@@ -10,7 +10,7 @@ import { FirstTripCard, MoodTiles, NextTripCard, SeasonDeck, SectionHead, Weeken
 import { GemRows, JoinDays, StyleCard } from "./home/Lists";
 import { useCommunity, useHere, useWeather } from "./home/hooks.js";
 import { PREFILL_KEY, chipPrefill, mergePrefill, parseAsk } from "./home/ask.js";
-import { gemList, headerFocus, joinDays, moodTiles, nextTrip, seasonPicks, spreadByCity, styleStamps, tripInCity } from "./home/pick.js";
+import { gemList, headerFocus, insteadOfHere, joinDays, moodTiles, nextTrip, seasonPicks, spreadByCity, styleStamps, tripInCity } from "./home/pick.js";
 import { coordsOf, weekendRail } from "./home/travel.js";
 import { describeStyle } from "./home/styles.js";
 import { cityPhoto } from "../app/photos.js";
@@ -67,7 +67,9 @@ export default function Home() {
 
   const onLocate = async () => {
     const r = await here.locate();
-    if (r.status === "away") notify("You're not near one of our cities yet, so Home shows " + (next ? "your next trip." : "the season's pick."));
+    const instead = insteadOfHere(headerFocus({ here: null, home: homeCity, trips, seasonCity: picks[0], today }));
+    if (r.status === "away") notify(`You're not near one of our cities yet, so Home shows ${instead}.`);
+    else if (r.status === "unsupported") notify("This browser can't share your location.");
     else if (r.status === "denied") notify("Location is blocked for this site. You can allow it in your browser settings.");
     else if (r.status === "error") notify("Couldn't find your location just now. Try again in a moment.");
   };
@@ -148,7 +150,7 @@ export default function Home() {
         firstTrip={trips.length === 0}
       />
 
-      <CitySheet open={picking} onClose={() => setPicking(false)} current={focus.city} manual={here.manual}
+      <CitySheet open={picking} onClose={() => setPicking(false)} current={focus.city} manual={here.manual} located={here.located}
         homeCities={data.home_cities} catalogue={catalogue} home={data.home} onChoose={here.choose} onLocate={onLocate} />
 
       <div className="tt-home-body">

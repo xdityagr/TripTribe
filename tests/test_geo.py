@@ -8,6 +8,7 @@ import io
 import json
 import re
 import socket
+import time
 import unittest
 from unittest import mock
 from urllib.error import HTTPError, URLError
@@ -328,6 +329,32 @@ class NearbyTests(GeoCase):
         results = self.nearby(kind="cafes", bbox=DELHI_BOX).json()["results"]
         self.assertEqual(len(fake.calls), 1)
         self.assertEqual(results[0]["name"], "Indian Coffee House")
+
+    def test_everyone_together_has_a_ceiling_on_questions_sent_to_photon(self):
+        # Per-person limits can be dodged by a client that keeps throwing its guest cookie away. Photon is a
+        # shared free service: past the ceiling we stop asking it, and say so, but cached answers still flow.
+        fake = self.upstream(AROUND)
+        with mock.patch.dict(util.LIMITS, {"geo_upstream": (2, 3600)}):
+            self.assertEqual(self.nearby(client=TestClient(module.app), kind="cafes", bbox=DELHI_BOX).status_code, 200)
+            self.assertEqual(self.search(client=TestClient(module.app), q="India Gate").status_code, 200)
+            r = self.nearby(client=TestClient(module.app), kind="food", bbox=DELHI_BOX)
+            self.assertEqual(r.status_code, 503)
+            self.assertIn("busy", r.json()["detail"])
+            self.assertEqual(self.search(client=TestClient(module.app), q="Hawa Mahal").status_code, 503)
+            self.assertEqual(self.nearby(client=TestClient(module.app), kind="cafes", bbox=DELHI_BOX).status_code, 200)
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_an_empty_answer_is_asked_again_within_the_hour(self):
+        # "Nothing here" may be a hiccup upstream: don't keep it for a week.
+        self.upstream({"type": "FeatureCollection", "features": []})
+        self.nearby(kind="cafes", bbox=DELHI_BOX)
+        self.search(q="Nowhere Gate")
+        with store.db() as c:
+            rows = c.execute("select key, expires from geo_cache").fetchall()
+        self.assertEqual(len(rows), 2)
+        now = int(time.time())
+        for row in rows:
+            self.assertLessEqual(row["expires"] - now, 3600 + 5, row["key"])
 
     def test_each_person_is_throttled(self):
         self.upstream(AROUND)

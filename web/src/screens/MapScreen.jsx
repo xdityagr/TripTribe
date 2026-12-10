@@ -20,7 +20,7 @@ import { MIN_NEARBY_ZOOM, boundsOf, boxAround, capBox, cluster, inIndia, movedFa
 import { useDevice, useGeoSearch, useMapSaved, useMapTrip, useNearby } from "./map/hooks.js";
 import { KINDS, PLACE_COLOR } from "./map/kinds.js";
 import { localMatches, mergeResults, spotFromCity, spotFromOsm, spotFromPlace, withDistance } from "./map/results.js";
-import { DEVICE_ZOOM, cityPoint, nearestCities, openOn, readLocated } from "./map/start.js";
+import { DEVICE_ZOOM, catchUp, cityPoint, nearestCities, openOn, readLocated } from "./map/start.js";
 import { activeTrip, dayFor, dayStops, routeLines } from "./map/trip.js";
 
 // Layout, real px. Panels float above the glass navbar; the search bar and chips sit on top.
@@ -351,8 +351,11 @@ export default function MapScreen() {
   };
 
   // ---- the map's own events ----
-  const onReady = (m) => {
+  const onReady = (m, built) => {
     mapRef.current = m;
+    // The device answered after the map was built but before it loaded: go there now.
+    const next = catchUp(built, startRef.current);
+    if (next) m.jumpTo({ center: [next.lon, next.lat], zoom: next.zoom });
     setMap(m);
   };
   const onFail = (reason) => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DELHI, cityPoint, nearestCities, openOn, readLocated, tripToday } from "./start.js";
+import { DELHI, DEVICE_ZOOM, catchUp, cityPoint, nearestCities, openOn, readLocated, tripToday } from "./start.js";
 
 const cities = {
   Jaipur: ["Rajasthan", "Palaces", 26.9239, 75.8267],
@@ -95,4 +95,13 @@ test("guide cities nearest first, within reach when asked", () => {
   assert.deepEqual(nearestCities({ lat: 27.5, lon: 76.5 }, cities), ["Jaipur", "Delhi"]);
   assert.deepEqual(nearestCities({ lat: 19.07, lon: 72.87 }, cities, 40), []);
   assert.deepEqual(nearestCities(null, cities), []);
+});
+
+test("a location that arrives while the map is being built moves it once it is ready", () => {
+  const built = { lat: 26.9239, lon: 75.8267, zoom: 11 };
+  const wanted = { lat: 28.61, lon: 77.2, zoom: DEVICE_ZOOM };
+  assert.deepEqual(catchUp(built, wanted), wanted);
+  assert.equal(catchUp(built, { ...built }), null, "already there: no move");
+  assert.equal(catchUp(null, wanted), null);
+  assert.equal(catchUp(built, null), null);
 });

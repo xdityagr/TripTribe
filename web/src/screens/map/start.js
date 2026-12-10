@@ -10,6 +10,14 @@ import { inIndia } from "./geom.js";
 
 export const DELHI = { name: "Delhi", lat: 28.6139, lon: 77.209 };
 export const DEVICE_ZOOM = 13.5; // a neighbourhood: streets, with room around them
+
+// The map is built from where it should open, then takes a moment to load. If the device answered
+// in between, the start changed after the map read it: where to go once it is ready, or null.
+export function catchUp(built, wanted) {
+  if (!built || !wanted) return null;
+  const same = Math.abs(built.lat - wanted.lat) < 1e-7 && Math.abs(built.lon - wanted.lon) < 1e-7 && built.zoom === wanted.zoom;
+  return same ? null : wanted;
+}
 const HERE_KEY = "tt.here";
 const HERE_FRESH_MS = 30 * 60 * 1000; // as Home: a located city older than this is asked again
 

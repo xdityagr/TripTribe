@@ -80,3 +80,8 @@ test("every icon the map uses is drawn in the sprite", () => {
   ]);
   for (const id of used) assert.ok(SYMBOLS[id], id);
 });
+
+test("the transport layer promises only what the server looks for: stations, not bus stops", () => {
+  assert.doesNotMatch(KINDS.transit.noun, /stop/);
+  assert.match(KINDS.transit.noun, /station/);
+});

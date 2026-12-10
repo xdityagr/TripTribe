@@ -8,7 +8,7 @@ export const KINDS = {
   stays: { label: "Stays", icon: "bed", color: "#3b5bdb", noun: "places to stay" },
   nature: { label: "Nature", icon: "leaf", color: "#2e9c6a", noun: "parks and nature" },
   shopping: { label: "Shopping", icon: "bag", color: "#d6336c", noun: "shops and markets" },
-  transit: { label: "Transit", icon: "transit", color: "#0b7d8c", noun: "metro, rail and bus stops" },
+  transit: { label: "Transit", icon: "transit", color: "#0b7d8c", noun: "metro, rail and bus stations" },
   essentials: { label: "Essentials", icon: "aid", color: "#e03131", noun: "ATMs, pharmacies and more" },
 };
 export const KIND_ORDER = ["sights", "food", "cafes", "stays", "nature", "shopping", "transit", "essentials"];
