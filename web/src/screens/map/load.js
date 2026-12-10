@@ -1,5 +1,5 @@
 // Loads MapLibre (about 450 KB gzipped, so only when the Map screen opens) and the base style.
-import { STYLE_URL, restyle } from "./style.js";
+import { STYLE_URL, paletteFor, restyle } from "./style.js";
 
 let lib = null;
 export function loadMapLib() {
@@ -14,16 +14,17 @@ export function loadMapLib() {
     }));
 }
 
-let style = null;
-export function loadStyle() {
-  return (style ||= fetch(STYLE_URL)
+// The base style is fetched once and painted per theme ("light" | "dark").
+let raw = null;
+export function loadStyle(theme = "light") {
+  raw ||= fetch(STYLE_URL)
     .then((r) => {
       if (!r.ok) throw Error("style " + r.status);
       return r.json();
     })
-    .then(restyle)
     .catch((e) => {
-      style = null;
+      raw = null;
       throw e;
-    }));
+    });
+  return raw.then((style) => restyle(style, paletteFor(theme)));
 }
