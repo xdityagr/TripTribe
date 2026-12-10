@@ -317,17 +317,21 @@ def check_transitions_scrolled(browser, ctx):
     # where the lens rests inside the bar, so the check measures movement, not the bar's padding
     rest = page.evaluate("() => document.querySelector('.tt-nav-lens').getBoundingClientRect().top"
                          " - document.querySelector('.tt-nav').getBoundingClientRect().top")
+    # The navbar answers the tap at once; the next screen follows a few frames later (it is built in
+    # the background), so the leaving screen is marked and only the entering one is measured.
+    page.evaluate("document.querySelector('.tt-screen').dataset.leaving = '1'")
     page.get_by_role("button", name="Trips").click()
     samples = []
     for _ in range(14):
         samples.append(page.evaluate(
             """() => { const nav = document.querySelector('.tt-nav').getBoundingClientRect();
                        const lens = document.querySelector('.tt-nav-lens')?.getBoundingClientRect();
-                       const s = document.querySelector('.tt-screen:not([inert])')?.getBoundingClientRect();
-                       return [lens ? lens.top - nav.top : 0, s ? s.top : 0, scrollY]; }"""))
+                       const s = document.querySelector('.tt-screen:not([inert]):not([data-leaving])')?.getBoundingClientRect();
+                       return [lens ? lens.top - nav.top : 0, s ? s.top : null, scrollY]; }"""))
         page.wait_for_timeout(30)
     lens_off = max(abs(x[0] - rest) for x in samples)
-    tops = [round(x[1]) for x in samples]
+    tops = [round(x[1]) for x in samples if x[1] is not None]
+    expect(len(tops) >= 10, f"the entering screen showed up late: {len(tops)} of 14 samples")
     expect(lens_off <= 8, f"navbar lens left the bar by {lens_off:.0f}px during the switch")
     expect(max(tops) - min(tops) <= 4, f"entering screen moved vertically during the switch: {tops}")
     return page.errors
