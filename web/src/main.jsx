@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./app/api.js";
 import { setPlacePhotos } from "./app/photos.js";
@@ -113,7 +113,12 @@ function App() {
       });
   }, [route, !!data]);
 
-  const ctx = useMemo(() => ({ data, reload, route, go, back, notify }), [data, reload, route, go, back, notify]);
+  // The navbar follows `route` at once; the screens follow `shown`, which React renders in the
+  // background in small slices, so the navbar's lens slides on free frames instead of stalling while
+  // the next screen is built (it froze for 100ms+ on a phone).
+  const shown = useDeferredValue(route);
+  const plan = useCallback(() => go("plan"), [go]);
+  const ctx = useMemo(() => ({ data, reload, route: shown, go, back, notify }), [data, reload, shown, go, back, notify]);
 
   if (route === "kit")
     return (
@@ -133,7 +138,7 @@ function App() {
       </div>
     );
 
-  const parts = route.split("/");
+  const parts = shown.split("/");
   const root = parts[0];
   // First open: the welcome (sign up or look around), then onboarding. firstrun.js decides.
   const first = firstRunView(data, root);
@@ -166,7 +171,7 @@ function App() {
       content = <Story storyKey={parts[1]} />;
       break;
     case "plan":
-      content = <PlanFlow route={route} />;
+      content = <PlanFlow route={shown} />;
       break;
     case "trip":
       content = <TripScreen id={parts[1]} tab={parts[2] || "plan"} />;
@@ -202,18 +207,32 @@ function App() {
   return (
     <AppContext.Provider value={ctx}>
       <IconSprite />
-      <div className={"tt tt-app" + (showNav ? " has-nav" : "")}>
-        <main className="tt-main">
-          <Screen route={first || screenKey(route)}>
-            <Suspense fallback={<Loading />}>{content}</Suspense>
-          </Screen>
-        </main>
-      </div>
+      <Main showNav={showNav} screen={first || screenKey(shown)} ctx={ctx}>
+        {content}
+      </Main>
       <Toast message={toast?.text} action={toast?.action} onClose={() => setToast(null)} />
-      {showNav && <GlassNav route={route} go={go} onPlan={() => go("plan")} />}
+      {showNav && <Nav route={route} go={go} onPlan={plan} />}
     </AppContext.Provider>
   );
 }
+
+// The screen, redrawn only when what it shows changes (ctx carries the shown route and the data), so
+// a tap on the navbar redraws the navbar alone first.
+const Main = memo(
+  function Main({ showNav, screen, children }) {
+    return (
+      <div className={"tt tt-app" + (showNav ? " has-nav" : "")}>
+        <main className="tt-main">
+          <Screen route={screen}>
+            <Suspense fallback={<Loading />}>{children}</Suspense>
+          </Screen>
+        </main>
+      </div>
+    );
+  },
+  (a, b) => a.showNav === b.showNav && a.screen === b.screen && a.ctx === b.ctx,
+);
+const Nav = memo(GlassNav);
 
 createRoot(document.getElementById("root")).render(
   <MotionRoot>

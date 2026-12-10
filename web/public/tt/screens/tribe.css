@@ -1618,3 +1618,11 @@
 :root[data-theme="dark"] .tt-tribe-mine-empty {
   border-color: var(--tt-line-2);
 }
+
+/* Posts off screen are laid out and painted only as they near it: opening the feed builds what you
+   see, so the navbar's lens slides without stalling. Looks the same; the browser remembers each
+   post's height once drawn. */
+.tt-feed-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}

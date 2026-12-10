@@ -316,7 +316,7 @@ export default function Tribe() {
           ) : (
             <>
               {posts.map((p, i) => (
-                <m.div key={p.id} initial={reduce || i > 5 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                <m.div key={p.id} className="tt-feed-item" initial={reduce || i > 5 ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ ...springs.sheet, delay: stagger(i) }}>
                   <PostItem post={p} on={on} copying={actions.copying === p.id} eager={i === 0} now={now} />
                 </m.div>
