@@ -11,7 +11,8 @@ import mimetypes
 from datetime import date
 from urllib.request import urlopen
 from PIL import Image, ImageOps
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from .catalog import CITIES, PLACES, HOME_CITIES, HOLIDAYS, LONG_WEEKENDS, CITY_INFO
@@ -22,7 +23,7 @@ from .accounts import account_of, auth_config, person, profile as profile_row, s
 from .moderate import check
 from .store import db
 from .trips import fetch, normalize, spent_paise, seat, view, insert_trip
-from .util import ROOT, DATA, fail, clean, number, uid, secrets_hash, now_us
+from .util import ROOT, DATA, fail, clean, number, uid, secrets_hash, now_us, client_ip
 
 app = FastAPI(title="TripTribe",version="0.2")
 store.use(store.configured(DATA))
@@ -32,8 +33,13 @@ INTERESTS=["Food","History","Heritage","Craft","Shopping","Nature"]
 @app.middleware("http")
 async def session(request:Request,call_next):
     if request.url.path.startswith("/api"):
-        user,token,fresh=await run_in_threadpool(accounts.resolve,request.cookies.get(accounts.COOKIE))
+        try:
+            user,token,fresh=await run_in_threadpool(accounts.resolve,request.cookies.get(accounts.COOKIE),client_ip(request))
+        except HTTPException as e:  # too many new guests from one network
+            return JSONResponse({"detail":e.detail},e.status_code,headers={"Cache-Control":"no-store"})
         request.state.user,request.state.token,request.state.set_token=user,token,fresh
+        if accounts.prune_due():  # forget idle empty guests, at most hourly
+            await run_in_threadpool(accounts.run_prune)
     resp=await call_next(request)
     token=getattr(request.state,"set_token",None)
     if token:
@@ -51,12 +57,13 @@ def home(r:Request):
         user=r.state.user
         profile=profile_row(c,user)
         trips=[]
-        for row in c.execute("select t.*,s.id as story from trips t join access a on a.trip=t.id left join stories s on s.trip=t.id where a.user_id=? order by t.created desc,t.id desc",(user,)):
+        for row in c.execute("select t.*,s.id as story,s.visibility as story_visibility from trips t join access a on a.trip=t.id left join stories s on s.trip=t.id where a.user_id=? order by t.created desc,t.id desc",(user,)):
             t=normalize(json.loads(row["body"]),row["owner"])
             summary={k:t[k] for k in ("id","title","city","date","duration","members","budget")}
             summary.update(spent=round(spent_paise(t)/100,2),stops=sum(len(day) for day in t["days"]),
                 planned_days=sum(1 for day in t["days"] if day),photos=len(t["photos"]),notes=len(t["notes"]),
-                story=row["story"],owner=row["owner"]==user,me=seat(t,user))
+                story=row["story"],story_visibility=row["story_visibility"] if row["story"] else None,
+                owner=row["owner"]==user,me=seat(t,user))
             trips.append(summary)
         mine=saved_prefs(c,user)
         unread=c.execute("select count(*) as n from activity where user_id=? and seen=0",(user,)).fetchone()["n"]
@@ -135,6 +142,7 @@ def new_photo(raw):
         if not isinstance(raw,str) or len(raw)>4000000: raise ValueError()
         with Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[1],validate=True))) as im:
             if im.width*im.height>16000000: raise ValueError()
+            im.draft("RGB",(1080,1080))  # a JPEG decodes at a reduced scale, still above 1080 px
             im=ImageOps.exif_transpose(im).convert("RGB")
             im.thumbnail((1080,1080))
             out=io.BytesIO()
@@ -300,10 +308,16 @@ def action(tid:str,p:dict,r:Request):
             if row["owner"]!=r.state.user: fail("Only the organiser can manage links.",403)
             if op=="invite": c.execute("update trips set invite=? where id=?",(uid(),tid))
             else:
+                # Who sees the story: anyone with its link (the journal's default), or listed for the
+                # organiser's tribe or the city's Tribe too. An update that doesn't say keeps the choice.
+                before=c.execute("select visibility from stories where trip=?",(tid,)).fetchone()
                 c.execute("delete from stories where trip=?",(tid,))
                 if op=="share":
+                    audience=p.get("visibility",(before and before["visibility"]) or "link")
+                    if audience not in feed.STORY_AUDIENCES: fail("Choose who sees the story: anyone with the link, your tribe or the city.")
+                    if audience!="link": accounts.require_account(c,r.state.user,"share stories on the Tribe")
                     snapshot=dict(city=t["city"],title=t["title"],visits=[PLACES[s["id"]]["name"] for day in t["days"] for s in day if s["status"]=="Visited"],photos=t["photos"] if p.get("photos") is True else [])
-                    c.execute("insert into stories(id,trip,body,owner,city,created) values(?,?,?,?,?,?)",(uid(),tid,json.dumps(snapshot),r.state.user,t["city"],now_us()))
+                    c.execute("insert into stories(id,trip,body,owner,city,visibility,created) values(?,?,?,?,?,?,?)",(uid(),tid,json.dumps(snapshot),r.state.user,t["city"],audience,now_us()))
         else: fail("Unknown action.")
         t["version"]+=1
         c.execute("update trips set body=? where id=?",(json.dumps(t),tid))

@@ -6,7 +6,9 @@ import { springs } from "../../kit/motion.js";
 import { Glyph } from "./Glyph";
 
 // The ⋯ sheet on a post: report or block for other people's posts, delete for yours.
-// Block and delete ask once more before they happen.
+// Block and delete ask once more before they happen. A report hides the post for you straight away;
+// when three people report it, it's hidden for everyone until a reviewer looks.
+export const REPORTED = "Reported. It's gone from your feed, and if others report it too, a reviewer checks it.";
 export function PostMenu({ post: open, onClose, onAct }) {
   // Keep the last post while the sheet animates away.
   const last = useRef(open);
@@ -33,7 +35,7 @@ export function PostMenu({ post: open, onClose, onAct }) {
     : post.mine
       ? [{ op: "delete", icon: "trash", label: "Delete post", sub: "It goes for everyone, with its likes and comments.", danger: true }]
       : [
-          { op: "report", icon: "flag", label: "Report post", sub: "A reviewer takes a look. It's hidden until then." },
+          { op: "report", icon: "flag", label: "Report post", sub: "It's hidden for you now. If others report it too, a reviewer checks it." },
           { op: "block", icon: "block", label: `Block ${who}`, sub: "You won't see each other's posts.", danger: true },
         ];
   const slide = reduce ? {} : { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: springs.sheet };

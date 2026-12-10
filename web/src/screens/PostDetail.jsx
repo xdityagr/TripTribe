@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useApp } from "../app/context.js";
 import { api } from "../app/api.js";
+import { failure } from "../app/signin.js";
 import { Avatar } from "../app/common.jsx";
 import { cityPhoto } from "../app/photos.js";
 import { IconButton } from "../kit/Button";
@@ -9,7 +10,7 @@ import { Pressable } from "../kit/Pressable";
 import { TTIcon } from "../kit/icons";
 import { springs, stagger } from "../kit/motion.js";
 import { Glyph } from "./tribe/Glyph";
-import { PostMenu } from "./tribe/PostMenu";
+import { PostMenu, REPORTED } from "./tribe/PostMenu";
 import { PostItem, PostSkeleton } from "./feed/PostItem";
 import { UserLink } from "./feed/Social";
 import { usePostActions } from "./feed/actions.js";
@@ -131,11 +132,11 @@ export default function PostDetail({ id }) {
     try {
       await api("community/" + enc(p.id), { op });
       dropCached(p.id);
-      notify(op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${p.author.name}` : "Reported. Thanks for looking out for people.");
+      notify(op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${p.author.name}` : REPORTED);
       back("community");
       return true;
     } catch (e) {
-      notify(e.message);
+      notify(...failure(e, go));
       return false;
     }
   };
@@ -147,7 +148,7 @@ export default function PostDetail({ id }) {
       notify(`Asked ${p.author.name} about ${p.title}`);
     } catch (e) {
       update(p.id, { status: null });
-      notify(e.message);
+      notify(...failure(e, go));
     }
   };
 

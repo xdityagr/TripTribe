@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useReducer, useRef, useState } from "rea
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useApp } from "../app/context.js";
 import { api } from "../app/api.js";
+import { failure } from "../app/signin.js";
 import { todayIso } from "../app/format.js";
 import { cityPhoto } from "../app/photos.js";
 import { Pressable } from "../kit/Pressable";
@@ -10,7 +11,7 @@ import { TTIcon } from "../kit/icons";
 import { springs, stagger } from "../kit/motion.js";
 import { defaultCity } from "./tribe/feed.js";
 import { Composer } from "./tribe/Composer";
-import { PostMenu } from "./tribe/PostMenu";
+import { PostMenu, REPORTED } from "./tribe/PostMenu";
 import { Glyph } from "./tribe/Glyph";
 import { PostItem, PostSkeleton } from "./feed/PostItem";
 import { StoriesRow, YourStorySheet } from "./feed/Stories";
@@ -171,17 +172,17 @@ export default function Tribe() {
   const join = async (post) => {
     update(post.id, { status: "Requested" });
     try {
-      await api("community/" + post.id, { op: "request" });
+      await api("community/" + encodeURIComponent(post.id), { op: "request" });
       notify(`Asked ${post.author.name} about ${post.title}`);
     } catch (e) {
       update(post.id, { status: post.status || null });
-      notify(e.message);
+      notify(...failure(e, go));
     }
   };
 
   const decide = async (post, who, op) => {
     try {
-      await api("community/" + post.id, { op, key: who.key });
+      await api("community/" + encodeURIComponent(post.id), { op, key: who.key });
       const status = op === "Accept" ? "Accepted" : "Declined";
       update(post.id, (p) => ({ applicants: (p.applicants || []).map((a) => (a.key === who.key ? { ...a, status } : a)) }));
       notify(op === "Accept" ? `${who.name} is in` : `Declined ${who.name}`);
@@ -193,8 +194,8 @@ export default function Tribe() {
   // ⋯: delete yours; report or block someone else's. Either way it leaves your feed.
   const act = async (post, op) => {
     try {
-      await api("community/" + post.id, { op });
-      notify(op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${post.author.name}` : "Reported. Thanks for looking out for people.");
+      await api("community/" + encodeURIComponent(post.id), { op });
+      notify(op === "delete" ? "Post deleted" : op === "block" ? `Blocked ${post.author.name}` : REPORTED);
       const gone = op === "block" ? feed.posts.filter((p) => sameAuthor(p, post)) : [post];
       gone.forEach((p) => {
         dispatch({ type: "remove", id: p.id });
@@ -202,7 +203,7 @@ export default function Tribe() {
       });
       return true;
     } catch (e) {
-      notify(e.message);
+      notify(...failure(e, go)); // reporting needs an account
       return false;
     }
   };

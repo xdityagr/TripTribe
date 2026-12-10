@@ -22,7 +22,7 @@ from .util import DATA, fail, uid, now_us, on_vercel, throttle
 
 router = APIRouter()
 MAX_BYTES = 4 * 1024 * 1024
-Image.MAX_IMAGE_PIXELS = 40_000_000  # decompression bombs: refuse anything bigger than ~8000 x 5000
+Image.MAX_IMAGE_PIXELS = 24_000_000  # decompression bombs: refuse anything bigger than a 24 MP camera's ~6000 x 4000
 ROOT = DATA / "media"
 KEY = re.compile(r"[ap]/[A-Za-z0-9_-]{8,64}\.webp")
 TOO_BIG = "Choose a photo under 4 MB."
@@ -32,14 +32,18 @@ LANCZOS = Image.Resampling.LANCZOS
 
 # Images --------------------------------------------------------------------------------------
 
-def decode(raw):
-    """Pixels from an upload, upright, on white where it was transparent."""
+def decode(raw, target=1600):
+    """Pixels from an upload, upright, on white where it was transparent. A JPEG is decoded at the
+    smallest of 1/2, 1/4 or 1/8 scale that still covers `target` px each way, which saves most of the
+    memory a full-size phone photo would take."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             im = Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP"))
             if im.width * im.height > Image.MAX_IMAGE_PIXELS:
                 raise ValueError("too many pixels")
+            if im.format == "JPEG":
+                im.draft("RGB", (target, target))
             im.load()
             im = ImageOps.exif_transpose(im)
         if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):
@@ -174,7 +178,7 @@ def save_avatar(user, raw):
     with db() as c:
         require_account(c, user, "add a profile photo")
         throttle(c, user, "media")
-    square = ImageOps.fit(decode(raw), (256, 256), LANCZOS, centering=(0.5, 0.5))
+    square = ImageOps.fit(decode(raw, target=256), (256, 256), LANCZOS, centering=(0.5, 0.5))
     url = storage().put(f"a/{uid()}.webp", webp(square, 85))
     with db() as c:
         old = c.execute("select avatar from profiles where id=?", (user,)).fetchone()["avatar"]

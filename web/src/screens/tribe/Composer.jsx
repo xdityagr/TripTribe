@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useApp } from "../../app/context.js";
 import { api } from "../../app/api.js";
+import { signInAction } from "../../app/signin.js";
 import { dayLabel, monthName, todayIso } from "../../app/format.js";
 import { cityPhoto, placePhoto } from "../../app/photos.js";
 import { Sheet } from "../../kit/Sheet";
@@ -45,8 +46,8 @@ export function Composer({ open, start, city, onClose, onPosted }) {
   const reduce = useReducedMotion();
   const today = todayIso();
   const signedIn = !!data.account;
-  // Photo and trip posts (and photos on any post) need an account; the server says so too.
-  const needsAccount = (kind) => !signedIn && NEW_KINDS.some((x) => x.kind === kind);
+  // Every post needs an account; the server says so too. Guests see the kinds, then a way to sign in.
+  const needsAccount = () => !signedIn;
   const blank = (s = {}) => ({
     kind: s.kind || null, date: null, place: null, title: "", text: "", capacity: 3, city, visibility: "city", trip: s.trip || null,
   });
@@ -104,13 +105,8 @@ export function Composer({ open, start, city, onClose, onPosted }) {
   };
   const choose = (kind) => {
     if (needsAccount(kind)) {
-      notify(`Make an account to share ${kind === "trip" ? "trips" : "photos"}. It takes a minute.`, {
-        label: "Sign in",
-        onPress: () => {
-          onClose();
-          go("welcome");
-        },
-      });
+      const what = kind === "trip" ? "share trips" : kind === "photo" ? "share photos" : "post on the Tribe";
+      notify(`Make an account to ${what}. It takes a minute.`, signInAction(go, onClose));
       return;
     }
     if (kind !== d.kind) {
@@ -127,7 +123,11 @@ export function Composer({ open, start, city, onClose, onPosted }) {
   const cities = Object.keys(data.cities || {});
   const places = useMemo(() => Object.values(data.places).filter((p) => p.city === d.city), [d.city, data.places]);
   const marks = useMemo(() => Object.fromEntries((data.holidays || []).map((h) => [h.date, "holiday"])), [data.holidays]);
-  const myTrips = useMemo(() => [...(data.trips || [])].sort((a, b) => (a.date < b.date ? 1 : -1)), [data.trips]);
+  // Only the organiser can post a trip to the feed (the server checks too), so joined trips aren't offered.
+  const myTrips = useMemo(
+    () => (data.trips || []).filter((t) => t.owner !== false).sort((a, b) => (a.date < b.date ? 1 : -1)),
+    [data.trips],
+  );
   const picked = myTrips.find((t) => t.id === d.trip);
   const author = { ...readAuthor({ author: data.account ? { ...data.account, name: data.name } : null, host: data.name }) };
 
@@ -142,6 +142,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
       onPosted({ ...d, city: d.kind === "trip" ? picked?.city || d.city : d.city }, reply);
     } catch (e) {
       setError(e.message);
+      if (e.status === 401) notify(e.message, signInAction(go, onClose));
     }
     setBusy(false);
   };
@@ -202,7 +203,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
               <Pressable className={"tt-tribe-compose-kind" + (d.kind === x.kind ? " is-on" : "")} onClick={() => choose(x.kind)}>
                 <TTIcon name={x.icon} size={22} />
                 <b>{x.label}</b>
-                <small>{x.blurb}</small>
+                <small>{signedIn ? x.blurb : "Sign in to post"}</small>
               </Pressable>
             </m.div>
           ))}
@@ -252,7 +253,7 @@ export function Composer({ open, start, city, onClose, onPosted }) {
       <div className="tt-tribe-compose-none">
         <TTIcon name="ticket2" size={28} />
         <b>No trips to share yet</b>
-        <span>Plan one first. Then share it here for travellers to copy.</span>
+        <span>Plan one first. Then share it here for travellers to copy. Trips you joined are the organiser's to share.</span>
       </div>
     );
     footer = (

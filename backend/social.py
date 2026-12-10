@@ -1,8 +1,10 @@
 """People: search, public profiles, the tribe (mutual connections), trip invites, blocks and activity.
 
 Privacy: `discoverable` decides who finds you in search and sees your full profile (everyone, your
-tribe, or nobody but your tribe); `add_to_trips` decides who can invite you to a trip. A block,
-either way round, hides two people from each other everywhere.
+tribe, or nobody but your tribe); at "nobody", people outside your tribe can't ask you to join theirs
+either (you can still ask them). `add_to_trips` decides who can invite you to a trip. A block, either
+way round, hides two people from each other everywhere, and only the person who blocked can undo it.
+A tribe action shows someone's card (name, photo, home) only if search would have shown it to you.
 """
 import json
 from fastapi import APIRouter, Request
@@ -86,6 +88,23 @@ def cards(c, me, rows, rel=None):
                  relation="self" if row["id"] == me else rel.get(row["id"], "none")) for row in rows]
 
 
+def findable(me, row, rel, blocked):
+    """Whether `me` would find this profile in search: yours, or not blocked and discoverable by you."""
+    if row["id"] == me:
+        return True
+    level = privacy_of(row)["discoverable"]
+    return row["id"] not in blocked and (level == "everyone" or (level == "tribe" and rel.get(row["id"]) == "tribe"))
+
+
+def card_if_findable(c, me, row):
+    """The person's card when search would show them to you; otherwise only the username you used
+    and where you stand, so a tribe action never reveals someone's name, photo or home."""
+    rel = links(c, me)
+    if findable(me, row, rel, blocked_ids(c, me)):
+        return cards(c, me, [row], rel)[0]
+    return dict(username=row["username"], relation=rel.get(row["id"], "none"))
+
+
 def can_add(viewer, them, rel):
     """Whether `viewer` may invite `them` to a trip."""
     if not viewer["firebase_uid"] or viewer["id"] == them["id"]:
@@ -125,13 +144,7 @@ def people(r: Request, q: str = ""):
                          "or lower(name) like ? escape '!' or lower(name) like ? escape '!') limit 200",
                          (pattern + "%", pattern + "%", "% " + pattern + "%")).fetchall()
         rel, blocked = links(c, me), blocked_ids(c, me)
-
-        def findable(row):
-            if row["id"] == me:
-                return True
-            level = privacy_of(row)["discoverable"]
-            return row["id"] not in blocked and (level == "everyone" or (level == "tribe" and rel.get(row["id"]) == "tribe"))
-        rows = sorted((row for row in rows if findable(row)), key=lambda row: (
+        rows = sorted((row for row in rows if findable(me, row, rel, blocked)), key=lambda row: (
             row["username"] != term, not row["username"].startswith(term), rel.get(row["id"]) != "tribe",
             row["username"]))
         return cards(c, me, rows[:20], rel)
@@ -193,11 +206,13 @@ def tribe_op(p: dict, r: Request):
     with db() as c:
         me = require_account(c, r.state.user, "build your tribe")["id"]
         if op == "unblock":
-            row = c.execute("select * from profiles where username=?", (handle(p.get("username")),)).fetchone()
-            if not row:
-                fail("No one goes by that username here.", 404)
-            c.execute("delete from blocks where user_id=? and target=?", (me, row["id"]))
-            return dict(cards(c, me, [row])[0], blocked=is_blocked(c, me, row["id"]))
+            # Only your own block can be undone, and the answer for anyone you haven't blocked is the
+            # same as for a username nobody has: unblock never confirms who exists or who blocked you.
+            name = handle(p.get("username"))
+            row = c.execute("select id from profiles where username=?", (name,)).fetchone() if name else None
+            if not row or not c.execute("delete from blocks where user_id=? and target=?", (me, row["id"])).rowcount:
+                fail(f"No one goes by @{name} here." if name else "Enter a username.", 404)
+            return {"ok": True, "blocked": False}
         row = find(c, me, p.get("username"))
         them, name = row["id"], row["username"]
         if them == me:
@@ -207,6 +222,8 @@ def tribe_op(p: dict, r: Request):
             op = "accept"  # they asked first: asking back accepts
         if op == "request":
             if rel == "none":
+                if privacy_of(row)["discoverable"] == "nobody":
+                    fail(f"@{name} isn't taking tribe requests.", 403)  # they can still ask you
                 throttle(c, me, "tribe")
                 c.execute("insert into tribe(a, b, status, created) values(?,?,?,?)", (me, them, "requested", now_us()))
                 unnotify(c, them, "tribe_request", me)
@@ -234,7 +251,7 @@ def tribe_op(p: dict, r: Request):
         elif op == "block":
             block(c, me, them)
             return {"ok": True, "blocked": True}
-        return cards(c, me, [row])[0]
+        return card_if_findable(c, me, row)
 
 
 def block(c, me, them):
