@@ -1,1 +1,319 @@
-/* onboarding screen. Classes are prefixed tt-onboarding-. */
+/* onboarding screen. Classes are prefixed tt-onboarding-. Built from the Home system:
+   photo melt, serif display line, a white sheet of big friendly controls, postage stamps. */
+
+.tt-onboarding {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+.tt-onboarding-page {
+  position: relative;
+}
+
+/* header on the photo */
+.tt-onboarding-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 49px;
+  padding: calc(env(safe-area-inset-top) + 18px) var(--tt-gutter) 0;
+}
+.tt-onboarding-word {
+  font: 400 29px/1 var(--tt-serif);
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+}
+.tt-onboarding-progress {
+  display: flex;
+  gap: 6px;
+}
+.tt-onboarding-progress i {
+  width: 28px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.3s;
+}
+.tt-onboarding-progress i.is-on {
+  background: #fff;
+}
+.tt-onboarding-head {
+  padding: 44px var(--tt-gutter) 0;
+  color: #fff;
+}
+.tt-onboarding-kicker {
+  margin: 0;
+  font-size: var(--tt-t-kicker);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+.tt-onboarding-title {
+  margin: 10px 0 0;
+  max-width: 340px;
+  font: 400 50px/1 var(--tt-serif);
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.28);
+}
+.tt-onboarding-title em {
+  font-style: italic;
+}
+.tt-onboarding-sub {
+  margin: 12px 0 0;
+  max-width: 310px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* the white sheet the controls sit on */
+.tt-onboarding-body {
+  position: relative;
+  z-index: 1;
+  margin-top: 26px;
+  min-height: 420px;
+  padding: 26px var(--tt-gutter) 24px;
+  border-radius: 32px 32px 0 0;
+  background: var(--tt-surface);
+  box-shadow: 0 -18px 40px -26px rgba(18, 19, 23, 0.4);
+}
+
+/* step 1: name */
+.tt-onboarding-label {
+  display: block;
+  font-size: var(--tt-t-kicker);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt .tt-onboarding-input {
+  display: block;
+  width: 100%;
+  height: 68px;
+  margin-top: 12px;
+  padding: 0 22px;
+  border-radius: 24px;
+  background: var(--tt-surface-2);
+  font: 600 24px/1 var(--tt-sans);
+  letter-spacing: -0.01em;
+  color: var(--tt-ink);
+  cursor: text;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt .tt-onboarding-input:focus-visible {
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -20px rgba(18, 19, 23, 0.45);
+}
+.tt-onboarding-input::placeholder {
+  color: var(--tt-mute);
+  font-weight: 500;
+  opacity: 1;
+}
+.tt-onboarding-hint {
+  margin: 12px 2px 0;
+  font-size: 14px;
+  color: var(--tt-mute);
+}
+
+/* step 2: home city */
+.tt-onboarding-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 6px 0 18px;
+  border-radius: 28px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt-onboarding-search:focus-within {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tt-ink);
+}
+.tt-onboarding-search svg {
+  flex: none;
+}
+.tt .tt-onboarding-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16.5px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt .tt-onboarding-search-input:focus-visible {
+  outline: none;
+}
+.tt-onboarding-search-input::placeholder {
+  color: var(--tt-ink-2);
+  opacity: 1;
+}
+.tt-onboarding-cities {
+  margin-top: 8px;
+}
+.tt-onboarding-city {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 70px;
+  padding: 10px 2px;
+  border-bottom: 1px solid #eef0f3;
+  text-align: left;
+}
+.tt-onboarding-city:disabled {
+  cursor: default;
+}
+.tt-onboarding-code {
+  flex: none;
+  width: 58px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-onboarding-code.is-icon {
+  background: none;
+  border: 1.5px dashed #cfd3da;
+}
+.tt-onboarding-city.is-on .tt-onboarding-code {
+  background: var(--tt-ink);
+  color: #fff;
+}
+.tt-onboarding-city-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-onboarding-city-tx b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tt-onboarding-city-tx small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13.5px;
+  color: var(--tt-mute);
+}
+.tt-onboarding-tick {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.tt-onboarding-city.is-on .tt-onboarding-tick {
+  background: var(--tt-coral);
+}
+.tt-onboarding-none {
+  margin: 18px 2px 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+
+/* step 3: travel style, a sheet of postage stamps */
+.tt-onboarding-styles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 14px;
+  padding-top: 6px;
+}
+.tt-onboarding-style {
+  display: block;
+  width: 100%;
+  padding: 8px 4px 4px;
+  border-radius: 24px;
+  text-align: center;
+}
+.tt-onboarding-stampwrap {
+  position: relative;
+  display: block;
+  width: 76%;
+  margin: 0 auto;
+  transition: opacity 0.25s;
+}
+.tt-onboarding-style.is-dim .tt-onboarding-stampwrap {
+  opacity: 0.55;
+}
+.tt-home-stamp.tt-onboarding-stamp {
+  position: relative;
+  filter: drop-shadow(0 12px 14px rgba(18, 19, 23, 0.18));
+}
+.tt-onboarding-stamp .tt-home-stamp-paper {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  padding: 9px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4.4px, #0000 92%, #000) -6.5px -6.5px / 13px 13px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 4.4px, #0000 92%, #000) -6.5px -6.5px / 13px 13px round;
+}
+.tt-onboarding-stamp .tt-home-stamp-img em,
+.tt-onboarding-stamp .tt-home-stamp-img b {
+  font-size: 11px;
+}
+.tt-onboarding-stamp .tt-home-stamp-img em {
+  right: 7px;
+  top: 6px;
+}
+.tt-onboarding-stamp .tt-home-stamp-img b {
+  left: 7px;
+  bottom: 6px;
+}
+.tt-onboarding-check {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-coral);
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff, 0 8px 14px -6px rgba(18, 19, 23, 0.4);
+}
+.tt-onboarding-style-name {
+  display: block;
+  margin-top: 14px;
+  font: 400 25px/27px var(--tt-serif);
+}
+.tt-onboarding-style-line {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--tt-ink-2);
+}
+
+/* the one next step, always in reach */
+.tt-onboarding-cta {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 22px var(--tt-gutter) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 32%);
+}
