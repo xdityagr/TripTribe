@@ -16,3 +16,6 @@ City photos from Wikimedia Commons, resized and converted to WebP. Each is used 
 | Kolkata | Victoria Memorial | Subhrajyoti07 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Victoria_Memorial_situated_in_Kolkata.jpg) |
 | Ahmedabad | Jama Masjid | Bernard Gagnon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jama_Masjid%2C_Ahmedabad_01.jpg) |
 | Lucknow | Rumi Darwaza | Rishabhgpt | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg) |
+| Hyderabad | Charminar | iMahesh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charminar_-_Distant_view_of_the_main_facade_framed_by_bustling_historic_market_streets.jpg) |
+| Pune | Shaniwar Wada | Aakash.gautam | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_entrance_of_Shaniwar_Wada..JPG) |
+| Chandigarh | Sukhna Lake | Navneet Sharma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sukhna_Lake_Chandigarh_Evening.jpg) |

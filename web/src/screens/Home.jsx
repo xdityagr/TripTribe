@@ -25,7 +25,9 @@ export default function Home() {
   const places = data.places || {};
   const trips = data.trips || [];
 
-  const here = useHere(catalogue);
+  // "You're in" snaps to any city we know: the home-city list as well as the trip catalogue.
+  const known = useMemo(() => ({ ...(data.home_cities || {}), ...catalogue }), [data.home_cities, catalogue]);
+  const here = useHere(known);
   const hereCity = here.status === "here" ? here.city : null;
   // The home city from the profile, when we have its photo to show.
   const homeCity = data.home && !cityPhoto(data.home).fallback ? data.home : null;

@@ -1,4 +1,4 @@
-// Real city photos (photo round 1, approved 10 Dec 2026). Generated from the Commons metadata; see web/public/photos/CREDITS.md.
+// Real city photos (photo rounds 1 and 2, approved 10 Dec 2026). Generated from the Commons metadata; see web/public/photos/CREDITS.md.
 export const CITY_PHOTOS = {
   "Jaipur": {
     "src": "/photos/jaipur.webp",
@@ -142,6 +142,42 @@ export const CITY_PHOTOS = {
       "licence": "CC BY-SA 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "source": "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg"
+    }
+  },
+  "Hyderabad": {
+    "src": "/photos/hyderabad.webp",
+    "small": "/photos/hyderabad-800.webp",
+    "caption": "Charminar",
+    "position": "50% 30%",
+    "credit": {
+      "author": "iMahesh",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Charminar_-_Distant_view_of_the_main_facade_framed_by_bustling_historic_market_streets.jpg"
+    }
+  },
+  "Pune": {
+    "src": "/photos/pune.webp",
+    "small": "/photos/pune-800.webp",
+    "caption": "Shaniwar Wada",
+    "position": "50% 45%",
+    "credit": {
+      "author": "Aakash.gautam",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_entrance_of_Shaniwar_Wada..JPG"
+    }
+  },
+  "Chandigarh": {
+    "src": "/photos/chandigarh.webp",
+    "small": "/photos/chandigarh-800.webp",
+    "caption": "Sukhna Lake",
+    "position": "40% 60%",
+    "credit": {
+      "author": "Navneet Sharma",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Sukhna_Lake_Chandigarh_Evening.jpg"
     }
   }
 };
