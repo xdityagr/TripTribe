@@ -93,6 +93,7 @@ export function spreadMarkers(markers, gap = 34, width = () => 0, row = null) {
     const axis = side === "left" || side === "right" ? "y" : "x";
     const group = out.filter((m) => m.side === side).sort((a, b) => a[axis] - b[axis]);
     const need = (a, b) => (axis === "y" ? gap : Math.max(gap, (width(a) + width(b)) / 2 + 8));
+    const was = group.map((mk) => mk.x);
     if (axis === "x" && row && group.length) group[0].x = Math.max(group[0].x, row.left + width(group[0]) / 2);
     for (let i = 1; i < group.length; i++) {
       if (group[i][axis] - group[i - 1][axis] < need(group[i], group[i - 1])) group[i][axis] = group[i - 1][axis] + need(group[i], group[i - 1]);
@@ -101,6 +102,21 @@ export function spreadMarkers(markers, gap = 34, width = () => 0, row = null) {
       const last = group[group.length - 1];
       last.x = Math.min(last.x, row.right - width(last) / 2);
       for (let i = group.length - 2; i >= 0; i--) group[i].x = Math.min(group[i].x, group[i + 1].x - need(group[i], group[i + 1]));
+      // Too many to fit in one row: wrap onto a second line, inwards from the edge.
+      if (group[0].x - width(group[0]) / 2 < row.left) {
+        let cursor = row.left, line = 0;
+        group.forEach((mk, i) => {
+          const w = width(mk);
+          let x = Math.max(was[i], cursor + w / 2);
+          if (x + w / 2 > row.right && cursor > row.left) {
+            line++;
+            x = Math.max(was[i], row.left + w / 2);
+          }
+          mk.x = Math.min(x, row.right - w / 2);
+          mk.y += line * gap * (side === "top" ? 1 : -1);
+          cursor = mk.x + w / 2 + 8;
+        });
+      }
     }
   }
   return out;

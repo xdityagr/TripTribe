@@ -130,6 +130,11 @@ test("spread markers along the top uses their widths", () => {
   // Kept inside a 20..370 row: the second is pulled back and the first moves to make room.
   const row = spreadMarkers([{ side: "top", x: 300, y: 0 }, { side: "top", x: 310, y: 0 }], 30, () => 160, { left: 20, right: 370 });
   assert.deepEqual(row.map((m) => m.x).sort((a, b) => a - b), [122, 290]);
+  // Two 200px pills can't share a 350px row: the second wraps onto a line below.
+  const wrap = spreadMarkers([{ side: "top", x: 100, y: 180 }, { side: "top", x: 300, y: 180 }], 42, () => 200, { left: 20, right: 370 });
+  const [a, b] = [...wrap].sort((p, q) => p.y - q.y);
+  assert.deepEqual([a.x, a.y, b.x, b.y], [120, 180, 270, 222]);
+  assert.ok(wrap.every((m) => m.x - 100 >= 20 && m.x + 100 <= 370));
 });
 
 test("declutter pushes overlapping pins apart and leaves spaced ones alone", () => {

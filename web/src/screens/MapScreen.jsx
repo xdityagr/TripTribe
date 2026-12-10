@@ -200,7 +200,7 @@ function MapView({ city, summary, trip, day = 0, onDay, act, onPick, notice }) {
       : shown.map((p) => ({ place: p, kind: "place" }))),
   ];
   // Screen positions, nudged apart where places sit across the street from each other.
-  const pos = declutter(pins.map((pin) => ({ id: pin.kind + pin.place.id, ...scr(pin.place) })), 42);
+  const pos = declutter(pins.map((pin) => ({ id: pin.kind + pin.place.id, ...scr(pin.place) })), 46, 8);
   const at = (kind, place) => pos[kind + place.id] || scr(place);
 
   const pillW = (m) => 62 + m.place.name.length * 7.6 + (you ? 64 : 0);
