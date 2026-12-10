@@ -8,6 +8,7 @@ import { Glyph } from "../people/Glyph";
 import { PRIVACY_OPTIONS, PROVIDERS, privacyHelp, privacyOf, privacySummary } from "./account.js";
 import { homeCityList, searchCities } from "./cities.js";
 import { PACE_LABEL, styleFromDna } from "./styles.js";
+import { CHOICES, currentTheme, onThemeChange, readChoice, setChoice } from "../../app/theme.js";
 
 const focusSoon = (ref, open) => {
   if (!open) return;
@@ -20,16 +21,18 @@ export function dnaSummary(dna) {
   return [dna.pace && PACE_LABEL[dna.pace], dna.interests?.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
 }
 
-// Settings as a short list; each row opens its own sheet. Accounts see how they signed in,
-// privacy and sign out; guests edit their name and home here.
+// Settings as a short list; each row opens its own sheet, except Appearance, which switches in
+// place. Accounts see how they signed in, privacy and sign out; guests edit their name and home here.
 export function settingsRows(data) {
   const a = data.account;
+  const appearance = { key: "appearance", icon: "moon", label: "Appearance", inline: true };
   const learn = { key: "learn", icon: "spark", label: "How trips learn from you", value: dnaSummary(data.dna) };
   const credits = { key: "credits", icon: "image", label: "Photo credits", value: "Who took the city photos" };
   if (!a)
     return [
       { key: "name", icon: "solo", label: "Name", value: data.name || "Traveller" },
       { key: "home", icon: "home", label: "Home city", value: data.home || "Not set" },
+      appearance,
       learn,
       credits,
     ];
@@ -39,6 +42,7 @@ export function settingsRows(data) {
       value: a.email ? `Signed in with ${how}` : `@${a.username || "you"}`, still: true },
     { key: "privacy", icon: "lock", label: "Privacy", value: privacySummary(privacyOf(a)) },
     { key: "home", icon: "home", label: "Home city", value: data.home || "Not set" },
+    appearance,
     learn,
     credits,
     { key: "signout", icon: "logout", label: "Sign out", value: "This phone goes back to being a guest", tone: "out" },
@@ -52,6 +56,7 @@ export function SettingsList({ data, onOpen }) {
   return (
     <div className="tt-profile-settings">
       {rows.map((r) => {
+        if (r.key === "appearance") return <Appearance key={r.key} icon={r.icon} label={r.label} />;
         const inner = (
           <>
             <Glyph name={r.icon} size={21} />
@@ -75,6 +80,41 @@ export function SettingsList({ data, onOpen }) {
           </Pressable>
         );
       })}
+    </div>
+  );
+}
+
+const APPEARANCE = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+const appearanceHelp = (choice, showing) =>
+  choice === "system" ? `Follows your phone, ${showing} now` : choice === "dark" ? "Always dark" : "Always light";
+
+// Appearance: System (follow the phone), Light or Dark, switched right here. The choice is kept on
+// this device (theme.js); the page cross-fades into the new theme where the browser can.
+export function Appearance({ icon, label }) {
+  const [choice, setValue] = useState(readChoice);
+  const [showing, setShowing] = useState(currentTheme);
+  useEffect(() => onThemeChange(setShowing), []);
+  const pick = (next) => {
+    if (!CHOICES.includes(next) || next === choice) return;
+    setValue(next);
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(() => setChoice(next));
+    else setChoice(next);
+  };
+  return (
+    <div className="tt-profile-setting is-still tt-profile-appearance">
+      <Glyph name={icon} size={21} />
+      <span className="tt-profile-setting-text">
+        <b>{label}</b>
+        <small>{appearanceHelp(choice, showing)}</small>
+      </span>
+      <div className="tt-profile-appearance-seg">
+        <Segmented variant="light" label={label} options={APPEARANCE} value={choice} onChange={pick} />
+      </div>
     </div>
   );
 }
