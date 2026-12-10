@@ -1,0 +1,792 @@
+/* trips screen. Classes are prefixed tt-trips-. Mockup (home.html, Trips tab) x1.3. */
+
+.tt-trips {
+  padding: calc(env(safe-area-inset-top, 0px) + 30px) var(--tt-gutter) 12px;
+}
+.tt-trips h1,
+.tt-trips h2,
+.tt-trips p,
+.tt-trips ul {
+  margin: 0;
+  padding: 0;
+  letter-spacing: normal;
+}
+.tt-trips small {
+  display: block;
+  color: inherit;
+}
+
+/* Title row: "Your trips" + search */
+.tt-trips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+}
+.tt-trips-title {
+  font-family: var(--tt-sans);
+  font-size: 36.5px;
+  line-height: 1.05;
+  font-weight: 300;
+  letter-spacing: -0.02em !important;
+  color: var(--tt-ink);
+}
+.tt-trips-title b {
+  font-weight: 800;
+}
+.tt-trips-find {
+  width: 49px;
+  height: 49px;
+}
+
+/* Section headings (.sec / .sub) */
+.tt-trips-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-top: 23px;
+}
+.tt-trips-sec h2 {
+  font-family: var(--tt-sans);
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em !important;
+  color: var(--tt-ink);
+}
+.tt-trips-sec > span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-trips-sec.is-stacked {
+  display: block;
+}
+.tt-trips-sec.is-stacked p {
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--tt-mute);
+}
+.tt-trips-block {
+  margin-top: 39px;
+}
+
+/* ---------- Boarding pass v2 (.tk2) ---------- */
+.tt-trips-pass-wrap {
+  --pass-win: 153px;
+  --pass-route: 91px;
+  margin-top: 13px;
+  filter: drop-shadow(0 21px 26px rgba(var(--tt-shadow-rgb), 0.13)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
+}
+.tt-trips-pass {
+  /* Notches sit on the perforation: window margin + window + route + half the perforation. */
+  --y: calc(10px + var(--pass-win) + var(--pass-route) + 10px);
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--tt-card);
+  border-radius: 31px;
+  color: var(--tt-ink);
+  font-family: var(--tt-sans);
+  -webkit-mask: radial-gradient(circle 14px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 14px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-trips-pass:focus-visible {
+  outline: none;
+}
+.tt-trips-pass-wrap:has(.tt-trips-pass:focus-visible) {
+  outline: 2.5px solid var(--tt-ink);
+  outline-offset: 4px;
+  border-radius: 33px;
+}
+.tt-trips-pass > span {
+  display: block;
+}
+.tt-trips-pass-win {
+  position: relative;
+  margin: 10px 10px 0;
+  height: var(--pass-win);
+  border-radius: 23px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+}
+.tt-trips-pass-win img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 60%;
+}
+/* A light scrim at the top keeps the glass chip legible on bright photos. */
+.tt-trips-pass-win::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.26), rgba(10, 12, 18, 0) 42%);
+}
+.tt-trips-pass-win > span {
+  z-index: 2;
+}
+.tt-trips-pass.is-tall {
+  --pass-win: 210px;
+}
+.tt-trips-pass-chip {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.3px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-trips-pass-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+.tt-trips-pass-chip.is-live {
+  background: var(--tt-coral);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.tt-trips-pass-chip.is-live i {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+  animation: tt-trips-pulse 1.8s ease-in-out infinite;
+}
+@keyframes tt-trips-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+  }
+}
+.tt-trips-pass-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 16px 14px;
+  font: 400 30px/1.05 var(--tt-serif);
+  color: #fff;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.62));
+}
+
+.tt-trips-pass-route {
+  display: grid !important;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  height: var(--pass-route);
+  padding: 16px 21px 0;
+}
+.tt-trips-pass-end b {
+  display: block;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 34px;
+}
+.tt-trips-pass-end small {
+  margin-top: 1px;
+  font-size: 13.6px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--tt-mute);
+  white-space: nowrap;
+}
+.tt-trips-pass-end.is-to {
+  text-align: right;
+}
+.tt-trips-pass-end.is-tbd b {
+  color: var(--tt-faint);
+}
+
+/* Dashed arc with the plane on top */
+.tt-trips-arc {
+  position: relative;
+  display: block;
+  height: 57px;
+}
+.tt-trips-arc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tt-trips-arc path {
+  fill: none;
+  stroke: var(--tt-faint);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+}
+.tt-trips-arc-from,
+.tt-trips-arc-to {
+  position: absolute;
+  top: 77.3%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.tt-trips-arc-from {
+  left: 3.33%;
+  background: var(--tt-ink);
+}
+.tt-trips-arc-to {
+  left: 96.67%;
+  background: var(--tt-card);
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-trips-arc-plane {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 31px;
+  height: 31px;
+  margin-left: -15.5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+
+/* Perforation between route and stub */
+.tt-trips-pass-perf {
+  position: relative;
+  height: 21px;
+}
+.tt-trips-pass-perf::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  right: 21px;
+  top: 9px;
+  border-top: 1.5px dashed #e0e2e7;
+}
+
+.tt-trips-pass-stub {
+  display: grid !important;
+  grid-template-columns: 1.08fr 1fr 0.92fr;
+  gap: 6px;
+  padding: 8px 21px 0;
+}
+.tt-trips-pass-stub > span {
+  display: block;
+  min-width: 0;
+}
+.tt-trips-pass-stub small {
+  font-size: 11.7px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: var(--tt-mute);
+}
+.tt-trips-pass-stub b {
+  display: block;
+  margin-top: 5px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 23px;
+  white-space: nowrap;
+}
+.tt-trips-pass-stub b.is-long {
+  font-size: 14.5px;
+}
+.tt-trips-pass-faces {
+  margin-top: 4px;
+}
+.tt-trips-pass-faces > * + * {
+  margin-left: -8px;
+}
+.tt-trips-sk {
+  display: block;
+  width: 57px;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 5px;
+  background: var(--tt-fill);
+}
+
+.tt-trips-pass-code {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 21px 18px;
+}
+.tt-trips-pass-code > span {
+  font: 600 11.7px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.14em;
+  color: var(--tt-mute);
+}
+.tt-trips-barcode {
+  display: block;
+  width: 114px;
+  height: 34px;
+  fill: var(--tt-ink);
+}
+.tt-trips-barcode.is-faded {
+  fill: #dfe2e7;
+}
+
+/* ---------- Further trips: slim rows (.mini) ---------- */
+.tt-trips-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  margin-top: 13px;
+  padding: 13px;
+  border-radius: 26px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
+  text-align: left;
+  color: var(--tt-ink);
+}
+.tt-trips-row-pic {
+  flex: none;
+  width: 70px;
+  height: 70px;
+  border-radius: 19.5px;
+  object-fit: cover;
+  max-width: none;
+}
+.tt-trips-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.tt-trips-row-text b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tt-trips-row-text span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14.3px;
+  color: var(--tt-mute);
+}
+.tt-trips-row-chip {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  font-size: 13.6px;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+  background: var(--tt-surface-2);
+}
+.tt-trips-row-chev {
+  flex: none;
+  margin-right: 6px;
+  color: var(--tt-mute);
+}
+
+/* ---------- Memories: oval story bubbles ---------- */
+.tt-trips-mem {
+  list-style: none;
+  display: flex;
+  gap: 18px;
+  margin: 10px calc(-1 * var(--tt-gutter)) 0 !important;
+  padding: 8px var(--tt-gutter) 6px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.tt-trips-mem::-webkit-scrollbar {
+  display: none;
+}
+.tt-trips-mem-item {
+  flex: none;
+  width: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  scroll-snap-align: start;
+  scroll-margin-left: var(--tt-gutter);
+}
+.tt-trips-oval {
+  position: relative;
+  display: block;
+  width: 86px;
+  height: 122px;
+  border-radius: 43px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+  box-shadow: 0 12px 22px -16px rgba(var(--tt-shadow-rgb), 0.6);
+}
+.tt-trips-oval img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.tt-trips-oval-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 39px;
+  height: 39px;
+  margin: -19.5px 0 0 -19.5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  /* Glass look without a live blur: the bubbles sit in a row and the budget is ~3 layers. */
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 4px 14px rgba(10, 12, 18, 0.18);
+}
+.tt-trips-oval.is-add {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  border: 1.5px dashed rgba(var(--tt-ink-rgb), 0.25);
+  color: var(--tt-ink-2);
+}
+.tt-trips-mem-item b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.tt-trips-mem-item b.is-dim {
+  color: var(--tt-mute);
+}
+.tt-trips-mem-item > span {
+  margin-top: -6.5px;
+  font-size: 13px;
+  line-height: 15.6px;
+  color: var(--tt-mute);
+  white-space: nowrap;
+}
+
+/* ---------- Year ribbon (.yr2) ---------- */
+.tt-trips-year {
+  margin-top: 34px;
+  padding: 21px 18px 18px;
+  border-radius: 34px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 23px 44px -31px rgba(var(--tt-shadow-rgb), 0.45);
+}
+.tt-trips-year-h {
+  padding: 0 3px;
+  font: 400 34px/36px var(--tt-serif) !important;
+  letter-spacing: 0 !important;
+  color: var(--tt-ink);
+}
+.tt-trips-months {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin-top: 18px;
+}
+.tt-trips-months::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  top: 72.5px;
+  border-top: 1.5px dashed #e1e3e8;
+}
+.tt-trips-month {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tt-trips-month-slot {
+  height: 60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.tt-trips-month-bub {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 0 2.5px var(--tt-card), 0 8px 16px -5px rgba(var(--tt-shadow-rgb), 0.4);
+}
+.tt-trips-month-bub.is-next {
+  display: grid;
+  place-items: center;
+  background: var(--tt-card);
+  box-shadow: none;
+  border: 1.5px dashed #b9bec8;
+  color: var(--tt-mute);
+}
+.tt-trips-month-bub em {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font: 800 11px/1 var(--tt-sans);
+  font-style: normal;
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 2px var(--tt-card);
+}
+.tt-trips-month-stem {
+  width: 2px;
+  height: 10px;
+  background: #d7dae0;
+  visibility: hidden;
+}
+.tt-trips-month.is-taken .tt-trips-month-stem,
+.tt-trips-month.is-planned .tt-trips-month-stem {
+  visibility: visible;
+}
+.tt-trips-month-dot {
+  position: relative;
+  z-index: 1;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #d7dae0;
+}
+.tt-trips-month.is-taken .tt-trips-month-dot {
+  background: var(--tt-ink);
+}
+.tt-trips-month small {
+  margin-top: 9px;
+  font-size: 12.4px;
+  font-weight: 700;
+  line-height: 16px;
+  color: #b0b5bf;
+}
+.tt-trips-month.is-taken small {
+  color: var(--tt-ink);
+}
+.tt-trips-month.is-now small {
+  padding: 0 5px;
+  border-radius: 8px;
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+}
+.tt-trips-totals {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 16px 3px 0;
+  border-top: 1px solid var(--tt-fill);
+}
+.tt-trips-totals.is-few {
+  justify-content: flex-start;
+  gap: 44px;
+}
+.tt-trips-totals > span b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 26px;
+}
+.tt-trips-totals > span span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+
+/* ---------- Empty state and "nothing planned" ---------- */
+.tt-trips-empty-lead {
+  margin-top: 14px !important;
+  max-width: 330px;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--tt-ink-2);
+}
+.tt-trips-empty-lead b {
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-trips-empty .tt-trips-pass-wrap {
+  margin-top: 22px;
+}
+.tt-trips-empty-cta {
+  margin-top: 22px;
+}
+.tt-trips-ideas {
+  list-style: none;
+  display: flex;
+  gap: 13px;
+  margin: 14px calc(-1 * var(--tt-gutter)) 0 !important;
+  padding: 0 var(--tt-gutter) 10px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.tt-trips-ideas::-webkit-scrollbar {
+  display: none;
+}
+.tt-trips-ideas li {
+  flex: none;
+  scroll-snap-align: start;
+  scroll-margin-left: var(--tt-gutter);
+}
+.tt-trips-idea {
+  position: relative;
+  display: block;
+  width: 146px;
+  height: 190px;
+  border-radius: 26px;
+  overflow: hidden;
+  color: #fff;
+  background: var(--tt-surface-2);
+  box-shadow: 0 16px 26px -20px rgba(var(--tt-shadow-rgb), 0.7);
+}
+.tt-trips-idea img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.tt-trips-idea::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.66));
+}
+.tt-trips-idea b,
+.tt-trips-idea small {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  right: 12px;
+}
+.tt-trips-idea b {
+  bottom: 30px;
+  font: 400 28px/1 var(--tt-serif);
+}
+.tt-trips-idea small {
+  bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.tt-trips-none .tt-trips-empty-cta {
+  margin-top: 18px;
+}
+
+/* ---------- Find a trip sheet ---------- */
+.tt-trips-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 27px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+}
+.tt-trips-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-trips-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16.5px var(--tt-sans) !important;
+  color: var(--tt-ink);
+  cursor: text !important;
+}
+.tt-trips-search-input::placeholder {
+  color: var(--tt-mute);
+}
+.tt-trips-search-input:focus-visible {
+  outline: none !important;
+}
+.tt-trips-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.tt-trips-found {
+  min-height: 160px;
+  padding-bottom: 8px;
+}
+.tt-trips-found-none {
+  margin: 22px 4px 0;
+  font-size: 15.5px;
+  color: var(--tt-ink-2);
+}
+.tt-trips-found-plan {
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tt-trips-pass-chip:not(.is-live) {
+    background: rgba(18, 19, 23, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-trips-pass-chip.is-live i {
+    animation: none;
+  }
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-trips-pass-perf::before {
+  border-top-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-barcode.is-faded {
+  fill: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-trips-months::before {
+  border-top-color: var(--tt-line);
+}
+:root[data-theme="dark"] .tt-trips-month-bub.is-next {
+  border-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-month-stem,
+:root[data-theme="dark"] .tt-trips-month-dot {
+  background: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-trips-month.is-taken .tt-trips-month-dot {
+  background: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-trips-month small {
+  color: var(--tt-faint);
+}
+:root[data-theme="dark"] .tt-trips-month.is-taken small {
+  color: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-trips-month.is-now small {
+  color: var(--tt-on-ink);
+}

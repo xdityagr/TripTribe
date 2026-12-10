@@ -1,0 +1,147 @@
+/* Liquid-glass navbar = .n2 in the Home mockup, x1.3. Its own glass, set here so the other glass
+   surfaces keep theirs. Light: a touch more white, so the icons stay clean over a busy photo. Dark: a
+   neutral smoked glass with a lit rim and a soft top sheen; the lens and + are lighter glass. */
+.tt-nav {
+  --tt-glass-bar: rgba(255, 255, 255, 0.5);
+}
+:root[data-theme="dark"] .tt-nav {
+  --tt-glass-ink: #e6e6ea;
+  --tt-glass-bar: rgba(30, 30, 33, 0.5);
+  --tt-glass-filter: blur(20px) saturate(180%) brightness(0.85);
+  --tt-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 21px 42px -23px rgba(0, 0, 0, 0.75);
+  --tt-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 62%);
+  --tt-glass-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+  --tt-glass-lens-edge: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --tt-glass-add: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  --tt-glass-add-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.tt-nav {
+  position: fixed;
+  z-index: 50;
+  left: var(--tt-nav-inset);
+  right: var(--tt-nav-inset);
+  bottom: var(--tt-nav-bottom);
+  max-width: 440px;
+  height: var(--tt-nav-h);
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  background: var(--tt-glass-bar);
+  backdrop-filter: var(--tt-glass-filter);
+  -webkit-backdrop-filter: var(--tt-glass-filter);
+  box-shadow: var(--tt-glass-edge);
+}
+.tt-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tt-glass-sheen);
+  pointer-events: none;
+}
+.tt-nav-tab {
+  position: relative;
+  z-index: 1;
+  height: 60px;
+  min-width: 54px;
+  padding: 0 15px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--tt-glass-ink);
+  font: 700 15px/1 var(--tt-sans);
+  white-space: nowrap;
+}
+.tt-nav-tab.is-on {
+  color: var(--tt-ink);
+  padding: 0 18px 0 16px;
+}
+.tt-nav-lens {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tt-glass-lens);
+  box-shadow: var(--tt-glass-lens-edge);
+}
+.tt-nav-add {
+  width: 60px;
+  padding: 0;
+  color: var(--tt-coral);
+  background: var(--tt-glass-add);
+  box-shadow: var(--tt-glass-add-edge);
+}
+
+/* Soft-pill fallback: no backdrop-filter support, or the user asked for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-nav {
+    background: var(--tt-glass-solid);
+    box-shadow: var(--tt-glass-solid-edge);
+  }
+  .tt-nav::before {
+    display: none;
+  }
+  .tt-nav-lens,
+  .tt-nav-add {
+    background: var(--tt-glass-solid-lens);
+    box-shadow: var(--tt-glass-solid-lens-edge);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-nav {
+    background: var(--tt-glass-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--tt-glass-solid-edge);
+  }
+  .tt-nav::before {
+    display: none;
+  }
+  .tt-nav-lens,
+  .tt-nav-add {
+    background: var(--tt-glass-solid-lens);
+    box-shadow: var(--tt-glass-solid-lens-edge);
+  }
+}
+
+/* Room for the floating navbar under old screens. */
+.shell.tt-with-nav {
+  padding-bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 16px);
+}
+
+/* Temporary Map screen. */
+.tt-soon {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 120px var(--tt-gutter) 40px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.tt-soon-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+}
+.tt-soon-title {
+  margin: 6px 0 0;
+  font-size: var(--tt-t-display);
+  line-height: 1;
+}
+.tt-soon p {
+  margin: 0;
+  max-width: 260px;
+}

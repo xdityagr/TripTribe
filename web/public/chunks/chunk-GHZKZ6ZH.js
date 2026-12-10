@@ -1,0 +1,1 @@
+var r="tt.plan.prefill";function c(t,n){try{n&&sessionStorage.setItem(r,JSON.stringify({city:n}))}catch{}t("plan")}function f(t,n){let o=Object.keys(t?.cities||{}),e=t?.city_info||{},s=o.filter(i=>Array.isArray(e[i]?.best_months)&&e[i].best_months.includes(n));return s.length?s:o}export{c as a,f as b};

@@ -5,3 +5,12 @@ data/
 *.b64
 *.log
 .superpowers/
+tools/shots/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Vercel link and local secrets (vercel env pull)
+.vercel/
+.env
+.env*.local

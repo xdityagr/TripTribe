@@ -1,0 +1,693 @@
+/* place screen. Classes are prefixed tt-place-. Mockup (trip.png, fourth phone) x1.3. */
+
+.tt-place {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.tt-place > .tt-melt {
+  flex: 1;
+}
+
+/* Top row over the photo: back, share. */
+.tt-place-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--tt-gutter) 0;
+}
+.tt-place-sp {
+  flex: 1;
+}
+
+/* Title block on the photo. */
+.tt-place-head {
+  position: relative;
+  margin-top: 178px;
+  padding: 0 var(--tt-gutter);
+  color: #fff;
+}
+.tt-place-count {
+  position: absolute;
+  right: var(--tt-gutter);
+  top: -4px;
+  height: 29px;
+  padding: 0 12px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-place-kick {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.tt-place-name {
+  margin: 2px 0 0;
+  font-size: 65px;
+  line-height: 66px;
+  letter-spacing: -0.005em;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.22);
+  text-wrap: balance;
+}
+.tt-place-name.is-long {
+  font-size: 54px;
+  line-height: 56px;
+}
+.tt-place-name.is-longer {
+  font-size: 46px;
+  line-height: 49px;
+}
+.tt-place-tagline {
+  margin: 8px 0 0;
+  max-width: 330px;
+  font-family: var(--tt-serif);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 27px;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+  text-wrap: pretty;
+}
+
+.tt-place-body {
+  padding: 0 var(--tt-gutter) 28px;
+}
+
+/* Admission ticket: photo stub, punched notches, dashed perforation. */
+.tt-place-ticket {
+  margin-top: 24px;
+  filter: drop-shadow(0 18px 24px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
+}
+.tt-place-ticket-in {
+  --x: 120px;
+  display: flex;
+  min-height: 130px;
+  background: var(--tt-card);
+  border-radius: 26px;
+  -webkit-mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.tt-place-stub {
+  position: relative;
+  width: 120px;
+  flex: none;
+  border-radius: 26px 0 0 26px;
+  background-size: cover;
+  background-position: 60% 40%;
+}
+.tt-place-stub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.58));
+}
+.tt-place-stub span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 1;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff;
+}
+.tt-place-ticket-bd {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px;
+  border-left: 2px dashed var(--tt-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tt-place-ticket-bd small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tt-mute);
+}
+.tt-place-pr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.tt-place-price {
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 48px;
+  color: var(--tt-ink);
+}
+.tt-place-rupee {
+  font-family: var(--tt-sans);
+  font-weight: 300;
+  font-size: 34px;
+  margin-right: 2px;
+}
+.tt-place-pr em {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--tt-ink-2);
+}
+.tt-place-pr em.is-open {
+  color: var(--tt-green-text);
+}
+.tt-place-pr em i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tt-green);
+  box-shadow: 0 0 0 4px rgba(46, 156, 106, 0.16);
+}
+.tt-place-ticket-bd p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tt-ink-2);
+}
+
+/* Audio guide over a photo. */
+.tt-place-listen {
+  position: relative;
+  margin-top: 18px;
+  height: 150px;
+  border-radius: 28px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: 30% 55%;
+  color: #fff;
+}
+.tt-place-listen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 12, 18, 0.74), rgba(10, 12, 18, 0.22));
+}
+.tt-place-listen-in {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 0 18px;
+}
+.tt-place-play {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-place-play-ic {
+  display: grid;
+  place-items: center;
+}
+.tt-place-listen-tx {
+  min-width: 0;
+}
+.tt-place-listen-tx small {
+  display: block;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+.tt-place-listen-tx b {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 30px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-place-wave {
+  display: flex;
+  align-items: center;
+  gap: 2.6px;
+  height: 22px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.tt-place-wave i {
+  flex: none;
+  width: 2.6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+  transform-origin: center;
+  transition: background-color 0.2s;
+}
+.tt-place-wave i.is-p {
+  background: #fff;
+}
+.tt-place-wave.is-playing i {
+  animation: tt-place-wave 0.9s ease-in-out infinite alternate;
+}
+@keyframes tt-place-wave {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-place-wave.is-playing i {
+    animation: none;
+  }
+}
+
+/* Best time: a glass strip across the opening hours, the quiet hours under a lens. */
+.tt-place-best {
+  position: relative;
+  margin-top: 18px;
+  height: 242px;
+  border-radius: 31px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: 75% 30%;
+  color: #fff;
+}
+.tt-place-best::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.52) 0%, rgba(10, 12, 18, 0.06) 42%, rgba(10, 12, 18, 0.46) 100%);
+}
+.tt-place-best > * {
+  position: relative;
+  z-index: 1;
+}
+.tt-place-best-t {
+  padding: 18px 21px 0;
+}
+.tt-place-best-t small {
+  display: block;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.88;
+}
+.tt-place-best-t b {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 34px;
+}
+.tt-place-est {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+.tt-place-strip {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 13px;
+  height: 91px;
+  border-radius: 23px;
+  display: grid;
+  padding: 10px 8px 8px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-place-strip > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tt-place-strip i {
+  width: 6.5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.tt-place-strip small {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+.tt-place-strip .is-q i {
+  background: #fff;
+}
+.tt-place-strip .is-q small {
+  opacity: 1;
+}
+.tt-place-lens {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  bottom: 5px;
+  width: calc((100% - 16px) * var(--q));
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.tt-place-lens span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+/* Local tip: a Tribe post, or "Good to know". */
+.tt-place-tip {
+  margin: 18px 0 0;
+  padding: 21px;
+  border-radius: 28px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
+}
+.tt-place-qm {
+  height: 26px;
+  font-family: var(--tt-serif);
+  font-size: 57px;
+  line-height: 52px;
+  color: var(--tt-coral);
+}
+.tt-place-tip blockquote,
+.tt-place-tip p {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--tt-serif);
+  font-style: italic;
+  font-size: 23px;
+  line-height: 30px;
+  color: var(--tt-ink);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tt-place-tip figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-place-tip figcaption b {
+  color: var(--tt-ink);
+  font-weight: 700;
+}
+.tt-place-tip-k {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tt-coral-text);
+}
+.tt-place-tip.is-note p {
+  margin-top: 8px;
+}
+.tt-place-tip-src {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+
+/* Section heads. */
+.tt-place-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 39px;
+  min-height: 36px;
+}
+.tt-place-sec h2 {
+  margin: 0;
+  font-family: var(--tt-sans);
+  color: var(--tt-ink);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.tt-place-sec span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+
+.tt-place-inside {
+  display: flex;
+  gap: 10px;
+  margin: 13px calc(-1 * var(--tt-gutter)) 0;
+  padding: 0 var(--tt-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-place-inside img {
+  flex: none;
+  width: 156px;
+  height: 195px;
+  border-radius: 23px;
+  object-fit: cover;
+}
+
+/* Within a short walk. */
+.tt-place-near {
+  display: flex;
+  gap: 13px;
+  margin: 13px calc(-1 * var(--tt-gutter)) 0;
+  padding: 0 var(--tt-gutter) 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--tt-gutter);
+  scrollbar-width: none;
+}
+.tt-place-near::-webkit-scrollbar {
+  display: none;
+}
+.tt-place-nc {
+  position: relative;
+  flex: none;
+  width: 195px;
+  scroll-snap-align: start;
+}
+.tt-place-nc-open {
+  display: block;
+  width: 100%;
+  border-radius: 23px;
+}
+.tt-place-nc-ph {
+  display: block;
+  height: 130px;
+  border-radius: 23px;
+  background-size: 190%;
+  background-position: center;
+}
+.tt-place-nc b {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-place-nc-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-place-plus {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tt-photo-ink); /* a white disc on the photo, the same in both themes */
+}
+.tt-place-plus::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 12px -6px rgba(18, 19, 23, 0.5);
+}
+.tt-place-plus svg {
+  position: relative;
+}
+.tt-place-plus.is-done {
+  color: #1f7a52;
+}
+.tt-place-plus:disabled {
+  cursor: default;
+}
+
+/* Sticky bar: heart and the one next step. */
+.tt-place-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  gap: 13px;
+  padding: 14px var(--tt-gutter) calc(14px + env(safe-area-inset-bottom));
+  background: rgba(var(--tt-surface-rgb), 0.84);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 -0.5px 0 rgba(var(--tt-ink-rgb), 0.1);
+}
+.tt-place-heart {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+}
+.tt-place-heart.is-on {
+  color: var(--tt-coral);
+}
+.tt-place-heart-ic {
+  display: grid;
+  place-items: center;
+}
+.tt-place-go {
+  flex: 1;
+  min-width: 0;
+  height: 62px;
+  border-radius: 31px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 18px;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+  text-align: center;
+  box-shadow: 0 18px 30px -18px rgba(var(--tt-shadow-rgb), 0.7);
+}
+.tt-place-go b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-place-go small {
+  display: block;
+  color: var(--tt-on-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.68;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-place-go:disabled {
+  cursor: default;
+}
+
+/* Unknown place. */
+.tt-place-missing {
+  padding: 0 var(--tt-gutter) 40px;
+}
+.tt-place-top.is-light {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tt-place-missing h1 {
+  margin: 120px 0 8px;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--tt-ink);
+  font-size: var(--tt-t-h1);
+  line-height: 1.05;
+}
+.tt-place-missing p {
+  margin: 0 0 24px;
+}
+.tt-place-missing-btn {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tt-h-btn);
+  padding: 0 22px;
+  border-radius: var(--tt-r-pill);
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+  font-weight: 700;
+}
+
+/* The legacy stylesheet pads the body for its old tab bar; the sticky bar must sit flush.
+   (Goes away with the legacy CSS.) */
+body:has(.tt-place-bar) {
+  padding-bottom: 0;
+}

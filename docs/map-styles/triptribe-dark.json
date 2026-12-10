@@ -1,0 +1,193 @@
+{
+  "variant": "dark",
+  "backgroundColor": "#141415",
+  "styles": [
+    {
+      "id": "natural.land",
+      "geometry": {
+        "fillColor": "#141415"
+      }
+    },
+    {
+      "id": "natural.land.landCover.forest",
+      "geometry": {
+        "fillColor": "#1c2b28"
+      }
+    },
+    {
+      "id": "natural.land.landCover.shrub",
+      "geometry": {
+        "fillColor": "#1c2b28"
+      }
+    },
+    {
+      "id": "infrastructure.urbanArea",
+      "geometry": {
+        "fillColor": "#171718"
+      }
+    },
+    {
+      "id": "infrastructure.building",
+      "geometry": {
+        "fillColor": "#1e1e20",
+        "strokeColor": "#262628"
+      }
+    },
+    {
+      "id": "natural.water",
+      "geometry": {
+        "fillColor": "#131d2b"
+      },
+      "label": {
+        "textFillColor": "#86a7c8",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "pointOfInterest",
+      "geometry": {
+        "fillColor": "#171718"
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "pointOfInterest.recreation.park",
+      "geometry": {
+        "fillColor": "#1f302c"
+      },
+      "label": {
+        "visible": true,
+        "textFillColor": "#93cdb6",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road",
+      "geometry": {
+        "fillColor": "#38383b",
+        "strokeColor": "#1a1a1c"
+      },
+      "label": {
+        "textFillColor": "#9a9aa1",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.local",
+      "label": {
+        "textFillColor": "#808087",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.arterial",
+      "geometry": {
+        "fillColor": "#444448",
+        "strokeColor": "#202022"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.highway",
+      "geometry": {
+        "fillColor": "#4d4d52",
+        "strokeColor": "#28282b"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadShield",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.railwayTrack",
+      "geometry": {
+        "fillColor": "#2c2c30"
+      }
+    },
+    {
+      "id": "infrastructure.transitStation",
+      "label": {
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "infrastructure.transitStation.busStation",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "political.landParcel",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "political.city",
+      "label": {
+        "textFillColor": "#ededf0",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "political.sublocality",
+      "label": {
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "political.neighborhood",
+      "label": {
+        "textFillColor": "#a9a9b0",
+        "textStrokeColor": "#141415"
+      }
+    },
+    {
+      "id": "pointOfInterest.emergency.hospital",
+      "geometry": {
+        "fillColor": "#2a2024"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.school",
+      "geometry": {
+        "fillColor": "#29281f"
+      }
+    },
+    {
+      "id": "pointOfInterest.recreation.sportsComplex",
+      "geometry": {
+        "fillColor": "#1f302c"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.placeOfWorship",
+      "geometry": {
+        "fillColor": "#20232d"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.touristAttraction",
+      "geometry": {
+        "fillColor": "#272332"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.historic",
+      "geometry": {
+        "fillColor": "#272332"
+      }
+    },
+    {
+      "id": "pointOfInterest.retail.shopping",
+      "geometry": {
+        "fillColor": "#1f2827"
+      }
+    }
+  ]
+}

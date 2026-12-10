@@ -1,0 +1,1088 @@
+/* Plan a trip (plan.png / plan.html), mockup px x1.3. Classes are prefixed tt-plan-. */
+
+.tt-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--tt-surface);
+}
+.tt-plan-g {
+  flex: 1;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--tt-gutter) 20px;
+}
+.tt-plan-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 22px var(--tt-gutter) calc(24px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, transparent, var(--tt-surface) 38%);
+}
+.tt-plan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tt-plan-rupee {
+  font-family: var(--tt-sans);
+  font-weight: 500;
+  font-size: 0.7em;
+  margin-right: 0.06em;
+}
+
+/* Progress: close, dotted route, "1 of 5" */
+.tt-plan-prog {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 47px;
+}
+.tt-ibtn.tt-plan-x {
+  width: 47px;
+  height: 47px;
+}
+.tt-plan-route {
+  flex: 1;
+  min-width: 0;
+  height: 21px;
+  overflow: visible;
+}
+.tt-plan-route-dash {
+  fill: none;
+  stroke: #d9dce2;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.tt-plan-route-done {
+  stroke: var(--tt-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.tt-plan-dot-done {
+  fill: var(--tt-ink);
+}
+.tt-plan-dot-todo {
+  fill: var(--tt-surface);
+  stroke: var(--tt-faint);
+  stroke-width: 1.5;
+}
+.tt-plan-dot-ring {
+  fill: var(--tt-surface);
+  stroke: var(--tt-ink);
+  stroke-width: 2;
+}
+.tt-plan-n {
+  flex: none;
+  font-size: 14.3px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+
+/* The ticket that fills in: notched boarding pass with a dashed perforation */
+.tt-plan-tkw {
+  margin-top: 16px;
+  filter: drop-shadow(0 16px 21px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
+}
+.tt-plan-tk {
+  --y: 73px;
+  background: var(--tt-card);
+  border-radius: 26px;
+  -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-plan-tk-rt {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  height: 73px;
+  padding: 0 18px;
+}
+.tt-plan-tk-rt b {
+  display: block;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 29px;
+}
+.tt-plan-tk-rt small {
+  display: block;
+  font-size: 12.4px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-plan-tk-to {
+  text-align: right;
+}
+.tt-plan-tk-to .tt-plan-sk {
+  width: 62px;
+  height: 22px;
+  margin: 4px 0 3px auto;
+  border-radius: 7px;
+}
+.tt-plan-tk-mid {
+  position: relative;
+  height: 29px;
+}
+.tt-plan-tk-mid::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed #d9dce2;
+}
+.tt-plan-tk-mid span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-plan-tk-perf {
+  margin: 0 18px;
+  border-top: 2px dashed var(--tt-line);
+}
+.tt-plan-tk-st {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  column-gap: 10px;
+  margin: 0;
+  padding: 12px 18px 14px;
+}
+.tt-plan-tk-st div {
+  min-width: 0;
+}
+.tt-plan-tk-st dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+  white-space: nowrap;
+}
+.tt-plan-tk-st dd {
+  margin: 0;
+}
+.tt-plan-val {
+  display: block;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tt-plan-tk-st .tt-plan-val {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 19px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-plan-val.is-now {
+  color: var(--tt-coral-text);
+}
+.tt-plan-sk {
+  display: block;
+  width: 52px;
+  height: 10px;
+  margin-top: 9px;
+  border-radius: 5px;
+  background: var(--tt-fill);
+}
+
+/* Question */
+.tt-plan-q {
+  font-family: var(--tt-sans);
+  margin: 26px 0 0;
+  font-size: 32.5px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 300;
+}
+.tt-plan-q:focus {
+  outline: none;
+}
+.tt-plan-q b {
+  font-weight: 800;
+}
+.tt-plan-qs {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-plan-qs b {
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-plan-lab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 21px 0 0;
+  font-size: 16.25px;
+  font-weight: 700;
+}
+.tt-plan-lab em {
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+
+/* Where: search, results and "Good in" photo tiles */
+.tt-plan-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 57px;
+  margin-top: 18px;
+  padding: 0 7px 0 18px;
+  border-radius: 29px;
+  background: var(--tt-surface-2);
+  color: var(--tt-mute);
+  cursor: text;
+}
+.tt-plan-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-plan-search-in {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16.25px var(--tt-sans);
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt-plan-search-in::placeholder {
+  color: var(--tt-mute);
+  opacity: 1;
+}
+:where(.tt) .tt-plan-search-in:focus-visible {
+  outline: none;
+}
+.tt-plan-search .tt-ibtn {
+  color: var(--tt-ink);
+}
+.tt-plan-search .tt-ibtn.is-live {
+  color: var(--tt-coral-text);
+}
+.tt-plan-surprise {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  margin: -10px -8px -10px 0;
+  padding: 0 8px;
+  border-radius: 22px;
+  font: 700 14.3px var(--tt-sans);
+  color: var(--tt-ink);
+}
+.tt-plan-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-top: 13px;
+}
+.tt-plan-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 107px;
+  border-radius: 23px;
+  background: var(--tt-surface-2) center / cover no-repeat;
+  color: #fff;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.tt-plan-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(10, 12, 18, 0.6));
+}
+.tt-plan-tile.is-on {
+  overflow: visible;
+  box-shadow: 0 0 0 2.6px var(--tt-surface), 0 0 0 5.2px var(--tt-ink);
+}
+.tt-plan-tile b {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 11px;
+  font: 400 26px/29px var(--tt-serif);
+}
+.tt-plan-tile small {
+  color: inherit;
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.4px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.tt-plan-ok {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  top: 10px;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--tt-photo-ink);
+}
+.tt-plan-results {
+  display: grid;
+  gap: 2px;
+  margin: 14px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-plan-res {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 20px;
+  color: var(--tt-ink);
+}
+.tt-plan-res:hover {
+  background: var(--tt-surface-2);
+}
+.tt-plan-res-ph {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--tt-surface-2) center / cover no-repeat;
+}
+.tt-plan-res-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-plan-res-tx b {
+  display: block;
+  font-size: 16.25px;
+  font-weight: 700;
+}
+.tt-plan-res-tx small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-plan-res > svg {
+  color: var(--tt-mute);
+}
+.tt-plan-empty {
+  margin: 18px 2px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tt-ink-2);
+}
+
+/* When: kit calendar, holiday note, long-weekend chips */
+.tt-plan-cal {
+  margin-top: 18px;
+}
+.tt-plan-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13.65px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-plan-note i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+}
+.tt-plan-qchips {
+  display: flex;
+  gap: 8px;
+  margin: 16px calc(-1 * var(--tt-gutter)) 0;
+  padding: 4px var(--tt-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-plan-qchips::-webkit-scrollbar {
+  display: none;
+}
+.tt-chip.tt-plan-qchip {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14.3px;
+}
+.tt-plan-qchip em {
+  margin-left: 7px;
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+/* Who: group tiles, count, names, plan together */
+.tt-plan-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-top: 18px;
+}
+.tt-plan-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  height: 78px;
+  padding: 0 16px;
+  border-radius: 23px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+  text-align: left;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.tt-plan-group b {
+  display: block;
+  font-size: 16.25px;
+  font-weight: 700;
+  line-height: 19.5px;
+}
+.tt-plan-group small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-plan-group.is-on {
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 2.6px var(--tt-ink);
+}
+.tt-plan-group .tt-plan-ok {
+  right: 13px;
+  top: 13px;
+  width: 26px;
+  height: 26px;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 13px;
+  padding: 13px 13px 13px 18px;
+  border-radius: 23px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+  text-align: left;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.tt-plan-row b {
+  display: block;
+  font-size: 16.25px;
+  font-weight: 700;
+}
+.tt-plan-row small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-plan-inv {
+  flex: none;
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface);
+  color: var(--tt-ink);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-plan-together.is-on {
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 2.6px var(--tt-ink);
+}
+.tt-plan-together.is-on small {
+  color: var(--tt-ink-2);
+}
+.tt-plan-together.is-on .tt-plan-inv {
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-plan-names {
+  margin-top: 4px;
+}
+.tt-plan-names .tt-plan-lab {
+  margin-top: 18px;
+}
+.tt-plan-namelist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tt-plan-name-slot {
+  display: inline-flex;
+}
+.tt-plan-name-slot:has(.tt-plan-name-err) {
+  margin-bottom: 24px;
+}
+.tt-plan-name {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 7px;
+  border-radius: 22px;
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  font: 600 14.5px var(--tt-sans);
+  color: var(--tt-ink);
+  white-space: nowrap;
+}
+.tt-plan-name .tt-mono {
+  box-shadow: none;
+}
+.tt-plan-name.is-default {
+  box-shadow: none;
+  border: 1.5px dashed var(--tt-faint);
+  color: var(--tt-ink-2);
+}
+.tt-plan-name-add {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+}
+.tt-plan-name em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-plan-name.is-edit {
+  padding: 0 4px 0 16px;
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-plan-name-in {
+  width: 9em;
+  font: 600 16px var(--tt-sans);
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt-plan-name-in::placeholder {
+  color: var(--tt-mute);
+}
+:where(.tt) .tt-plan-name-in:focus-visible {
+  outline: none;
+}
+.tt-ibtn.tt-plan-name-ok {
+  width: 36px;
+  height: 36px;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-plan-name-err {
+  position: absolute;
+  left: 14px;
+  top: calc(100% + 5px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-coral-text);
+}
+
+/* Vibe: interest chips, pace switch */
+.tt-plan-ichips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.tt-chip.tt-plan-ichip {
+  height: 49px;
+  padding: 0 18px 0 14px;
+  gap: 9px;
+  font-size: 15.6px;
+}
+.tt-plan-ichip svg {
+  width: 21px;
+  height: 21px;
+}
+.tt-plan-lab-pace {
+  margin-top: 23px;
+}
+.tt-plan-pace {
+  margin-top: 13px;
+}
+.tt-plan-pace .tt-seg {
+  border-radius: 29px;
+}
+.tt-plan-pace .tt-seg-opt {
+  height: 47px;
+  border-radius: 24px;
+  font-size: 15.6px;
+}
+.tt-plan-pdesc {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 13px 0 0;
+  font-size: 14.3px;
+  line-height: 19.5px;
+  font-weight: 500;
+  color: var(--tt-ink-2);
+}
+.tt-plan-pdesc svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tt-mute);
+}
+
+/* Budget: perforated photo stamps, own amount, the trip receipt */
+.tt-plan-stamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.tt-plan-stamp {
+  position: relative;
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 10px 14px rgba(var(--tt-shadow-rgb), 0.14)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.1));
+}
+.tt-plan-stamp-in {
+  --r: 4px;
+  display: block;
+  padding: 8px;
+  background: var(--tt-surface);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  -webkit-mask: radial-gradient(var(--r), #0000 96%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask: radial-gradient(var(--r), #0000 96%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.tt-plan-stamp.is-on .tt-plan-stamp-in {
+  transform: translateY(-5px) rotate(-2deg);
+}
+.tt-plan-stamp-ph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 132px;
+  padding: 10px 10px 9px;
+  background: var(--tt-surface-2) center / cover no-repeat;
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+  filter: saturate(0.7) brightness(0.96);
+  transition: filter 0.3s;
+}
+.tt-plan-stamp.is-on .tt-plan-stamp-ph {
+  filter: none;
+}
+.tt-plan-stamp-ph::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.45), rgba(10, 12, 18, 0.05) 42%, rgba(10, 12, 18, 0.66));
+}
+.tt-plan-stamp-ph > * {
+  position: relative;
+}
+.tt-plan-stamp-ph small {
+  color: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tt-plan-stamp-ph b {
+  margin-top: auto;
+  font: 400 28px/1 var(--tt-serif);
+  white-space: nowrap;
+}
+.tt-plan-stamp-ph em {
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.tt-plan-stamp .tt-plan-ok {
+  right: -5px;
+  top: -8px;
+  width: 28px;
+  height: 28px;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+  box-shadow: 0 0 0 2.5px var(--tt-surface);
+}
+.tt-plan-stamp-note {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 13.65px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-plan-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 9px;
+  border-radius: 34px;
+  background: var(--tt-surface-2);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.tt-plan-amount.is-on {
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 2.6px var(--tt-ink);
+}
+.tt-plan-amount .tt-ibtn-soft {
+  background: var(--tt-surface);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
+}
+.tt-plan-amount-in {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  cursor: text;
+}
+.tt-plan-amount-fig {
+  display: flex;
+  align-items: baseline;
+  font: 400 30px/1.05 var(--tt-serif);
+}
+.tt-plan-amount-in small {
+  display: block;
+  font-size: 12.4px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-plan-amount-field {
+  field-sizing: content;
+  min-width: 2ch;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt-plan-amount-fig:focus-within {
+  box-shadow: 0 2px 0 var(--tt-ink);
+}
+:where(.tt) .tt-plan-amount-field:focus-visible {
+  outline: none;
+}
+.tt-plan-rcw {
+  margin-top: 20px;
+  filter: drop-shadow(0 12px 16px rgba(var(--tt-shadow-rgb), 0.1)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.07));
+}
+.tt-plan-rc {
+  --s: 16px;
+  padding: 26px 20px 24px;
+  background: var(--tt-card);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
+}
+.tt-plan-rc-ln {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tt-plan-rc-ln + .tt-plan-rc-ln {
+  margin-top: 10px;
+}
+.tt-plan-rc-ln i {
+  flex: 1;
+  border-bottom: 2px dotted #cdd1d8;
+  transform: translateY(-4px);
+}
+.tt-plan-rc-ln span:last-child {
+  color: var(--tt-ink-2);
+}
+.tt-plan-rc-dash {
+  margin: 16px 0 14px;
+  border-top: 2px dashed #e1e3e8;
+}
+.tt-plan-rc-tot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.tt-plan-rc-tot small {
+  font-size: 12.4px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-plan-rc-tot b {
+  font: 400 40px/1 var(--tt-serif);
+}
+
+/* Continue button */
+.tt-btn.tt-plan-cta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.tt-plan-cta em {
+  margin-left: -2px;
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.tt-btn.tt-plan-cta:disabled {
+  opacity: 1;
+  background: var(--tt-surface-2);
+  color: var(--tt-mute);
+  box-shadow: none;
+}
+
+/* Building: photo melt, live checklist, Day 1 skeleton */
+.tt-plan-build {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--tt-surface);
+}
+.tt-plan-build .tt-melt-content {
+  padding: calc(env(safe-area-inset-top, 0px) + 60px) var(--tt-gutter) 40px;
+}
+.tt-plan-bh {
+  text-align: center;
+  color: #fff;
+}
+.tt-plan-bh small {
+  display: block;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+.tt-plan-bh h1 {
+  font-family: var(--tt-sans);
+  margin: 5px 0 0;
+  font-size: 35px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 300;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.18);
+}
+.tt-plan-bh h1 b {
+  display: block;
+  font-weight: 800;
+}
+.tt-plan-steps {
+  margin-top: 34px;
+  padding: 18px;
+  border-radius: 29px;
+  background: rgba(var(--tt-card-rgb), 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.04), 0 21px 39px -26px rgba(var(--tt-shadow-rgb), 0.45);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-plan-steps {
+    background: var(--tt-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+.tt-plan-sp {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 15.6px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.tt-plan-sp + .tt-plan-sp {
+  margin-top: 16px;
+}
+.tt-plan-sp-o {
+  flex: none;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tt-plan-sp.is-done .tt-plan-sp-o {
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-plan-sp.is-run .tt-plan-sp-o {
+  border: 2.5px solid var(--tt-line);
+  border-top-color: var(--tt-ink);
+  animation: tt-plan-spin 0.8s linear infinite;
+}
+.tt-plan-sp.is-todo {
+  color: #9aa0ab;
+}
+.tt-plan-sp.is-todo .tt-plan-sp-o {
+  border: 2px dashed var(--tt-faint);
+}
+.tt-plan-sp em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+@keyframes tt-plan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-plan-sp.is-run .tt-plan-sp-o {
+    animation-duration: 2.4s;
+  }
+}
+.tt-plan-err b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+}
+.tt-plan-err p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--tt-ink-2);
+}
+.tt-plan-err-btns {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tt-plan-err-btns > * {
+  width: 100%;
+}
+.tt-plan-dayc {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06);
+}
+.tt-plan-dl {
+  margin: 0;
+  font-size: 12.4px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-plan-it {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 12px;
+}
+.tt-plan-it > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.tt-plan-th {
+  flex: none;
+  width: 47px;
+  height: 47px;
+  border-radius: 14px;
+  background: var(--tt-fill) center / cover no-repeat;
+}
+.tt-plan-it b {
+  display: block;
+  font-size: 15.6px;
+  font-weight: 700;
+}
+.tt-plan-it small {
+  display: block;
+  font-size: 13px;
+  color: var(--tt-mute);
+}
+.tt-plan-it i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--tt-fill);
+}
+.tt-plan-it i + i {
+  margin-top: 8px;
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-plan-route-dash {
+  stroke: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-plan-tk-mid::before {
+  border-top-color: var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-plan-sp.is-todo {
+  color: var(--tt-mute);
+}
+/* The perforated stamps and the budget receipt stay printed paper, dimmed for the dark page,
+   with their own dark ink (the tokens are re-set inside them). */
+:root[data-theme="dark"] .tt-plan-stamp-in,
+:root[data-theme="dark"] .tt-plan-rc {
+  --tt-ink: #121317;
+  --tt-ink-2: #4d5260;
+  --tt-mute: #737987;
+  background: #e2ded6;
+  color: var(--tt-ink);
+}
+:root[data-theme="dark"] .tt-plan-stamp,
+:root[data-theme="dark"] .tt-plan-rcw {
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+:root[data-theme="dark"] .tt-plan-rc-dash {
+  border-top-color: #c6c1b6;
+}
+:root[data-theme="dark"] .tt-plan-rc-ln i {
+  border-bottom-color: #b8b3a8;
+}

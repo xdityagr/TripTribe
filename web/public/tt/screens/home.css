@@ -1,0 +1,1222 @@
+/* home screen. Classes are prefixed tt-home-. Sizes are the Home mockup (home.html) x1.3. */
+
+.tt-home {
+  position: relative;
+}
+
+/* ---------- melt header ---------- */
+.tt-home-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 47px;
+  padding: calc(env(safe-area-inset-top) + 20px) var(--tt-gutter) 0;
+}
+.tt-home-ava {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-photo-ink);
+  color: #fff;
+  font: italic 400 25px/1 var(--tt-serif);
+  box-shadow: 0 0 0 2.6px rgba(255, 255, 255, 0.75);
+}
+.tt-home-loc {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.22);
+}
+.tt-home-loc small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.84);
+}
+.tt-home-loc strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 21px;
+  white-space: nowrap;
+}
+.tt-home-loc strong svg {
+  flex: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
+}
+.tt-home-loc strong span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-home-locate {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px 0 10px;
+  border-radius: var(--tt-r-pill);
+  font: 600 13.5px/1 var(--tt-sans);
+  color: #fff;
+  white-space: nowrap;
+  background: var(--tt-glass-photo);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-home-locate::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+.tt-home-locate:disabled {
+  opacity: 0.8;
+  cursor: default;
+}
+
+.tt-home-hello {
+  margin-top: 23px;
+  padding: 0 var(--tt-gutter);
+  text-align: center;
+  color: #fff;
+}
+.tt-home-greet {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.tt-home-h1 {
+  margin: 3px 0 0;
+  font-size: 39px;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 300;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.18);
+}
+.tt-home-h1 b {
+  display: block;
+  font-weight: 800;
+}
+.tt-home-cap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 13px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.32);
+}
+.tt-home-cap span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tt-home-cap svg {
+  flex: none;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.25));
+}
+.tt-home-cap i {
+  width: 4px;
+  height: 4px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ask bar */
+.tt-home-ask {
+  display: flex;
+  gap: 10px;
+  margin-top: 21px;
+  padding: 0 var(--tt-gutter);
+}
+.tt-home-field,
+.tt-home-mic {
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 16px 31px -18px rgba(var(--tt-shadow-rgb), 0.45);
+}
+.tt-home-field {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 20px;
+  color: var(--tt-ink-2);
+  cursor: text;
+  transition: box-shadow 0.2s;
+}
+.tt-home-field svg {
+  flex: none;
+}
+.tt-home-field:focus-within {
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -18px rgba(var(--tt-shadow-rgb), 0.45);
+}
+.tt .tt-home-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16.25px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt-home-input::placeholder {
+  color: var(--tt-ink-2);
+  opacity: 1;
+}
+.tt .tt-home-input:focus-visible {
+  outline: none;
+}
+.tt-home-go {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-home-mic {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tt-ink);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-home-mic.is-on {
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+
+.tt-home-quick {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 var(--tt-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-home-quick::-webkit-scrollbar,
+.tt-home-rail::-webkit-scrollbar {
+  display: none;
+}
+.tt-home-quick::after,
+.tt-home-rail::after {
+  content: "";
+  flex: 0 0 calc(var(--tt-gutter) - 8px);
+}
+.tt-home-chip.tt-chip {
+  flex: none;
+  height: 40px;
+  padding: 0 15px 0 12px;
+  font-size: 14.3px;
+}
+.tt-home-chip svg {
+  color: var(--tt-ink-2);
+}
+
+/* ---------- body ---------- */
+/* Above the melt's photo layer, which runs on below the header. */
+.tt-home-body {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 8px;
+}
+.tt-home-lead {
+  padding: 31px var(--tt-gutter) 0;
+}
+.tt-home-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  margin-top: 39px;
+  padding: 0 var(--tt-gutter);
+}
+.tt-home-sec h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+.tt-home-sec p {
+  margin: 3px 0 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--tt-mute);
+}
+.tt-home-seeall {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  margin-right: -4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+
+/* next trip */
+.tt-home-next {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 29px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07), 0 18px 39px -29px rgba(var(--tt-shadow-rgb), 0.55);
+  cursor: pointer;
+}
+.tt-home-next-th {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 21px;
+  background-size: cover;
+  background-position: center;
+}
+.tt-home-next-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-home-next-tx small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tt-coral-text);
+}
+.tt-home-next-tx strong {
+  display: block;
+  margin-top: 1px;
+  font-size: 17.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-home-next-bar {
+  display: block;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--tt-fill);
+  overflow: hidden;
+}
+.tt-home-next-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tt-ink);
+}
+.tt-home-next-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-home-next-chev {
+  flex: none;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+}
+
+/* first run: an admission ticket with a photo stub */
+.tt-home-first {
+  display: block;
+  width: 100%;
+  text-align: left;
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
+}
+.tt-home-first-tk {
+  --x: 118px;
+  display: flex;
+  min-height: 176px;
+  border-radius: 26px;
+  background: var(--tt-card);
+  -webkit-mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 12px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 12px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.tt-home-first-stub {
+  position: relative;
+  flex: none;
+  width: 118px;
+  border-radius: 26px 0 0 26px;
+  background-size: cover;
+  background-position: center;
+}
+.tt-home-first-stub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.6));
+}
+.tt-home-first-stub span {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff;
+}
+.tt-home-first-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 18px 18px 20px;
+  border-left: 2px dashed var(--tt-line);
+}
+.tt-home-first-body small {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tt-coral-text);
+}
+.tt-home-first-body b {
+  margin-top: 4px;
+  font: 400 31px/32px var(--tt-serif);
+}
+.tt-home-first-body > span {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--tt-ink-2);
+}
+.tt-home-first-body .tt-home-first-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* popular this season: a deck of photo cards */
+.tt-home-deck {
+  position: relative;
+  height: 289px;
+  margin-top: 16px;
+}
+.tt-home-deck-back,
+.tt-home-deck-front {
+  position: absolute;
+  left: 21px;
+  right: 21px;
+  border-radius: 36px;
+  background-size: cover;
+  background-position: center;
+}
+.tt-home-deck-back {
+  height: 242px;
+  transform-origin: top center;
+}
+.tt-home-deck-back.b2 {
+  top: 0;
+  transform: scale(0.86);
+  filter: brightness(0.9) saturate(0.85);
+}
+.tt-home-deck-back.b1 {
+  top: 10px;
+  transform: scale(0.93);
+  filter: brightness(0.95) saturate(0.9);
+}
+.tt-home-deck-front {
+  top: 21px;
+  height: 268px;
+  overflow: hidden;
+  background: var(--tt-surface-2);
+  box-shadow: 0 29px 44px -26px rgba(var(--tt-shadow-rgb), 0.6);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.tt-home-deck-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.tt-home-deck-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(10, 12, 18, 0.76) 100%);
+}
+.tt-home-deck-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.tt-home .tt-home-deck-open:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+.tt-home-deck-wx,
+.tt-home-deck-go {
+  position: absolute;
+  z-index: 2;
+  color: #fff;
+  pointer-events: none;
+  background: var(--tt-glass-photo);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+/* Only the weather chip blurs live; the arrow sits on the dark end of the scrim, where a
+   plain frosted ring looks the same and keeps the screen to about three blur layers. */
+.tt-home-deck-wx {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.tt-home-deck-wx {
+  left: 18px;
+  top: 18px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px 0 10px;
+  border-radius: 18px;
+  font-size: 14.3px;
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+.tt-home-deck-go {
+  right: 18px;
+  bottom: 21px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-home-deck-fav {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  top: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--tt-coral);
+}
+.tt-home-deck-info {
+  position: absolute;
+  z-index: 2;
+  left: 21px;
+  right: 94px;
+  bottom: 21px;
+  color: #fff;
+  pointer-events: none;
+}
+.tt-home-native {
+  display: block;
+  font: 400 15.5px/21px "Nirmala UI", "Noto Sans Malayalam", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
+  opacity: 0.85;
+}
+.tt-home-deck-info b {
+  display: block;
+  font: 400 47px/47px var(--tt-serif);
+  letter-spacing: -0.01em;
+}
+.tt-home-deck-info > span:last-child {
+  display: block;
+  margin-top: 4px;
+  font-size: 14.3px;
+  line-height: 19.5px;
+  opacity: 0.92;
+}
+
+/* travel by mood */
+.tt-home-moods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 0 var(--tt-gutter);
+}
+.tt-home-mood {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 146px;
+  border-radius: 26px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  text-align: left;
+}
+.tt-home-mood::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 30%, rgba(10, 12, 18, 0.72));
+}
+/* A frosted ring without a live blur: four of these sit on screen at once. */
+.tt-home-mood-ic {
+  position: absolute;
+  z-index: 1;
+  left: 13px;
+  top: 13px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+}
+.tt-home-mood-lb {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 13px;
+  bottom: 13px;
+}
+.tt-home-mood-lb b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+}
+.tt-home-mood-lb span {
+  font-size: 13.5px;
+  opacity: 0.88;
+}
+
+/* weekend rail */
+.tt-home-rail {
+  display: flex;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 0 var(--tt-gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--tt-gutter);
+  scrollbar-width: none;
+}
+.tt-home-rail > div {
+  flex: none;
+  scroll-snap-align: start;
+}
+.tt-home-wk {
+  display: block;
+  width: 195px;
+  text-align: left;
+}
+.tt-home-wk-pic {
+  display: block;
+  width: 100%;
+  height: 135px;
+  border-radius: 23px;
+  object-fit: cover;
+  background: var(--tt-surface-2);
+}
+.tt-home-wk b {
+  display: block;
+  margin-top: 10px;
+  font: 400 28.5px/31px var(--tt-serif);
+}
+.tt-home-wk span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--tt-ink-2);
+}
+
+/* join a day */
+.tt-home-joins {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 0 var(--tt-gutter);
+}
+.tt-home-join,
+.tt-home-joins-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  border-radius: 26px;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.07);
+}
+.tt-home-joins-empty {
+  margin: 16px var(--tt-gutter) 0;
+}
+.tt-home-date {
+  flex: none;
+  width: 55px;
+  height: 60px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: var(--tt-surface-2);
+}
+.tt-home-date small {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  color: var(--tt-coral-text);
+}
+.tt-home-date b {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 25px;
+}
+.tt-home-date.is-blank {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #d7dae0;
+}
+.tt-home-date.is-blank b {
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-home-join-tx,
+.tt-home-joins-empty-tx {
+  flex: 1;
+  min-width: 0;
+}
+.tt-home-join-tx strong,
+.tt-home-joins-empty-tx b {
+  display: block;
+  font-size: 16.25px;
+  font-weight: 700;
+  line-height: 21px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-home-joins-empty-tx span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--tt-mute);
+}
+.tt-home-join-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  white-space: nowrap;
+  font-size: 13.5px;
+  color: var(--tt-mute);
+}
+.tt-home-join-meta span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-home-btn {
+  position: relative;
+  flex: none;
+  height: 40px;
+  padding: 0 17px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tt-home-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+.tt-home-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tt-home-join-state {
+  flex: none;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-home-join-state.is-in {
+  color: var(--tt-green-text);
+}
+
+/* hidden gems */
+.tt-home-gems {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 0 var(--tt-gutter);
+}
+.tt-home-gem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tt-home-gem-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.tt-home-gem-pic {
+  flex: none;
+  width: 73px;
+  height: 73px;
+  border-radius: 21px;
+  object-fit: cover;
+  background: var(--tt-surface-2);
+}
+.tt-home-gem-open > span {
+  min-width: 0;
+}
+.tt-home-gem-open strong {
+  display: block;
+  font-size: 16.25px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-home-gem-open span span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--tt-mute);
+}
+.tt-home-gem-add {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-home-gem-add.is-on {
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+
+/* your travel style: the stamps card */
+.tt-home-stylewrap {
+  padding: 39px var(--tt-gutter) 0;
+}
+.tt-home-style {
+  display: block;
+  width: 100%;
+  padding: 21px;
+  border-radius: 34px;
+  text-align: left;
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.05), 0 23px 44px -31px rgba(var(--tt-shadow-rgb), 0.45);
+}
+.tt-home-style-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tt-home-style-hd > span:first-child {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--tt-mute);
+}
+.tt-home-style-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14.3px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-home-style-name {
+  display: block;
+  margin-top: 5px;
+  font: 400 39px/42px var(--tt-serif);
+}
+.tt-home-style-line {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--tt-ink-2);
+}
+.tt-home-style-row {
+  position: relative;
+  display: block;
+  height: 125px;
+  margin-top: 13px;
+}
+.tt-home-style-traits {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 14.3px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-home-style-traits i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c3c7cf;
+}
+.tt-home-style-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tt-fill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-home-style-foot .tt-home-style-go {
+  flex: none;
+  font-size: 13.5px;
+}
+.tt-home-style.is-empty .tt-home-style-name {
+  margin-top: 8px;
+}
+
+/* perforated postage stamp (also used by onboarding) */
+.tt-home-stamp {
+  position: absolute;
+  display: block;
+  filter: drop-shadow(0 8px 10px rgba(var(--tt-shadow-rgb), 0.14));
+}
+.tt-home-stamp-paper {
+  display: block;
+  width: 73px;
+  height: 91px;
+  padding: 6.5px;
+  background: #fff;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5.2px -5.2px / 10.4px 10.4px round;
+}
+.tt-home-stamp-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background-size: cover;
+  background-position: center;
+}
+.tt-home-stamp-img em,
+.tt-home-stamp-img b {
+  position: absolute;
+  font-size: 8.5px;
+  font-weight: 800;
+  font-style: normal;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.tt-home-stamp-img em {
+  right: 5px;
+  top: 4px;
+}
+.tt-home-stamp-img b {
+  left: 5px;
+  bottom: 4px;
+  letter-spacing: 0.1em;
+}
+.tt-home-stamp.is-faded .tt-home-stamp-img {
+  filter: grayscale(0.85) brightness(1.06);
+  opacity: 0.7;
+}
+.tt-home-stamp-empty {
+  position: absolute;
+  width: 73px;
+  height: 91px;
+  border-radius: 8px;
+  border: 2px dashed var(--tt-line-2);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  color: var(--tt-mute);
+  text-align: center;
+}
+.tt-home-stamp-empty b {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.tt-home-stamp-empty small {
+  font-size: 11px;
+}
+.tt-home-postmark {
+  position: absolute;
+  color: var(--tt-ink);
+  opacity: 0.5;
+  font-family: var(--tt-sans);
+  pointer-events: none;
+}
+
+/* Glass that cannot blur, or should not: solid dark glass keeps the white text legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-home-locate,
+  .tt-home-deck-wx,
+  .tt-home-deck-go {
+    background: rgba(18, 19, 23, 0.42);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-home-locate,
+  .tt-home-deck-wx,
+  .tt-home-deck-go {
+    background: rgba(18, 19, 23, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* The profile photo in the top-left circle. */
+.tt-home-ava img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.tt-home-ava:has(img) {
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* "You're in Delhi" opens the city sheet. */
+.tt .tt-home-loc {
+  display: block;
+  text-align: left;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 14px;
+  transition: background-color 0.2s;
+}
+.tt .tt-home-loc:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.tt-home-loc .tt-home-loc-more {
+  opacity: 0.8;
+  margin-left: -1px;
+}
+
+/* ---------- city sheet ---------- */
+.tt-citysheet {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+.tt-citysheet-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-radius: 26px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt-citysheet-search:focus-within {
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px var(--tt-ink);
+}
+.tt .tt-citysheet-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.tt-citysheet-search input::placeholder {
+  color: var(--tt-mute);
+}
+.tt .tt-citysheet-clear {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(var(--tt-ink-rgb), 0.08);
+  color: var(--tt-ink-2);
+}
+.tt-citysheet-quick {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-line);
+}
+.tt-citysheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: min(52vh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tt .tt-citysheet-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  text-align: left;
+  color: var(--tt-ink);
+  transition: background-color 0.18s;
+}
+.tt .tt-citysheet-row:hover,
+.tt .tt-citysheet-row.is-on {
+  background: var(--tt-surface-2);
+}
+.tt-citysheet-ic,
+.tt-citysheet-ph {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.tt-citysheet-ic {
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+}
+.tt-citysheet-row.is-locate .tt-citysheet-ic {
+  background: var(--tt-ink);
+  color: var(--tt-on-ink);
+}
+.tt-citysheet-ph {
+  object-fit: cover;
+}
+.tt-citysheet-txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.tt-citysheet-txt b {
+  font: 600 16px/1.25 var(--tt-sans);
+}
+.tt-citysheet-txt small {
+  font: 500 13px/1.3 var(--tt-sans);
+  color: var(--tt-mute);
+}
+.tt-citysheet-row > svg:last-child {
+  flex: none;
+  color: var(--tt-green);
+}
+.tt-citysheet-none {
+  padding: 18px 10px;
+  color: var(--tt-mute);
+  font: 500 14.5px/1.4 var(--tt-sans);
+}
+
+/* The locate button is a round icon, like the bell beside it, so the city keeps its room on a
+   phone (the city sheet has "Use my location" in words). It breathes while finding you. */
+.tt .tt-home-locate {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+.tt-home-locate:disabled svg {
+  animation: tt-home-finding 1.1s ease-in-out infinite;
+}
+@keyframes tt-home-finding {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-home-locate:disabled svg {
+    animation: none;
+  }
+}
+.tt-home-loc small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dark theme: colours with no token of their own. */
+:root[data-theme="dark"] .tt-home-date.is-blank {
+  box-shadow: inset 0 0 0 1.5px var(--tt-line-2);
+}
+:root[data-theme="dark"] .tt-home-style-traits i {
+  background: var(--tt-faint);
+}
+/* The postage stamp stays paper, a little dimmed so it doesn't glare on the dark card. */
+:root[data-theme="dark"] .tt-home-stamp-paper {
+  background: #e9e6df;
+}

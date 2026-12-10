@@ -1,0 +1,100 @@
+/* Bottom sheet and toast. */
+.tt-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.tt-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--tt-scrim);
+}
+.tt-sheet-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--tt-card);
+  border-radius: 32px 32px 0 0;
+  box-shadow: var(--tt-sheet-shadow);
+  padding-bottom: env(safe-area-inset-bottom);
+  outline: none;
+}
+.tt-sheet-grab {
+  padding: 10px var(--tt-gutter) 6px;
+  touch-action: none;
+  cursor: grab;
+}
+.tt-sheet-handle {
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: var(--tt-line-2);
+}
+.tt-sheet-title {
+  margin: 14px 0 0;
+  font-size: var(--tt-t-h3);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.tt-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px var(--tt-gutter) 24px;
+}
+
+.tt-toast {
+  position: fixed;
+  z-index: 70;
+  left: var(--tt-nav-inset);
+  right: var(--tt-nav-inset);
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px);
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 22px;
+  color: #fff;
+  background: var(--tt-toast);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--tt-toast-shadow);
+  font-size: 15px;
+  font-weight: 600;
+}
+.tt-toast-msg {
+  flex: 1;
+  line-height: 1.35;
+}
+.tt-toast-act {
+  padding: 0 12px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--tt-coral);
+  font-weight: 800;
+}
+.tt-toast-x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* The panel takes focus when the sheet opens; the ring would outline its whole top edge. */
+.tt .tt-sheet-panel:focus-visible {
+  outline: none;
+}

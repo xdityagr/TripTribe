@@ -1,0 +1,55 @@
+/* App shell: one phone-width column (desktop shows it centred until the desktop slice). */
+body:has(.tt-app) {
+  margin: 0;
+  padding: 0;
+  background: var(--tt-surface);
+}
+.tt-app {
+  position: relative;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--tt-surface);
+  overflow-x: clip;
+}
+.tt-app.has-nav .tt-main {
+  padding-bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 24px);
+}
+@media (min-width: 600px) {
+  body:has(.tt-app) {
+    background: var(--tt-surface-2);
+  }
+  .tt-app {
+    box-shadow: 0 0 0 1px var(--tt-line), 0 40px 90px -50px rgba(var(--tt-shadow-rgb), 0.35);
+  }
+}
+/* .tt-splash lives in index.html's inline critical CSS, so the boot splash paints at once. */
+.tt-stub {
+  padding: 120px var(--tt-gutter) 40px;
+  text-align: center;
+}
+
+/* Shared pieces from app/common.jsx */
+.tt-mono {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--tt-serif);
+  color: var(--tt-ink);
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--tt-surface);
+}
+.tt-mono-more {
+  background: var(--tt-surface-2);
+  font-family: var(--tt-sans);
+  font-weight: 700;
+}
+.tt-faces {
+  display: inline-flex;
+  align-items: center;
+}
+.tt-faces > * + * {
+  margin-left: -8px;
+}

@@ -4,13 +4,26 @@
   "version": "0.1.0",
   "scripts": {
     "build": "node build.cjs",
-    "start": "python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765"
+    "start": "python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765",
+    "emulators": "firebase emulators:start --only auth --project demo-triptribe",
+    "start:emulator": "python -m backend.dev",
+    "test:web": "node --test \"web/src/**/*.test.js\"",
+    "test:py": "python -m unittest discover -s tests",
+    "test:pg": "python tests/run_pg.py",
+    "map-styles": "node tools/map-styles.mjs"
   },
   "dependencies": {
+    "firebase": "13.5.0",
+    "maplibre-gl": "6.21.0",
+    "motion": "15.0.2",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
-    "esbuild": "0.25.9"
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "esbuild": "0.25.9",
+    "firebase-tools": "15.39.0"
   }
 }

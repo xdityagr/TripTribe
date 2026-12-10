@@ -1,0 +1,193 @@
+{
+  "variant": "light",
+  "backgroundColor": "#fcfaf7",
+  "styles": [
+    {
+      "id": "natural.land",
+      "geometry": {
+        "fillColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "natural.land.landCover.forest",
+      "geometry": {
+        "fillColor": "#e2f4dc"
+      }
+    },
+    {
+      "id": "natural.land.landCover.shrub",
+      "geometry": {
+        "fillColor": "#e2f4dc"
+      }
+    },
+    {
+      "id": "infrastructure.urbanArea",
+      "geometry": {
+        "fillColor": "#fdf5ef"
+      }
+    },
+    {
+      "id": "infrastructure.building",
+      "geometry": {
+        "fillColor": "#fdefe7",
+        "strokeColor": "#f6e3d9"
+      }
+    },
+    {
+      "id": "natural.water",
+      "geometry": {
+        "fillColor": "#b5e2f6"
+      },
+      "label": {
+        "textFillColor": "#4b93b9",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "pointOfInterest",
+      "geometry": {
+        "fillColor": "#fdf5ef"
+      },
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "pointOfInterest.recreation.park",
+      "geometry": {
+        "fillColor": "#d6f0d1"
+      },
+      "label": {
+        "visible": true,
+        "textFillColor": "#5b9a63",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road",
+      "geometry": {
+        "fillColor": "#ffffff",
+        "strokeColor": "#f2e8e0"
+      },
+      "label": {
+        "textFillColor": "#a69a92",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.local",
+      "label": {
+        "textFillColor": "#bcb1a9",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.arterial",
+      "geometry": {
+        "fillColor": "#ffffff",
+        "strokeColor": "#ecdfd4"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.road.highway",
+      "geometry": {
+        "fillColor": "#ffffff",
+        "strokeColor": "#e6d6cb"
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadShield",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "infrastructure.railwayTrack",
+      "geometry": {
+        "fillColor": "#eee5de"
+      }
+    },
+    {
+      "id": "infrastructure.transitStation",
+      "label": {
+        "textFillColor": "#9b8f87",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "infrastructure.transitStation.busStation",
+      "label": {
+        "visible": false
+      }
+    },
+    {
+      "id": "political.landParcel",
+      "geometry": {
+        "visible": false
+      }
+    },
+    {
+      "id": "political.city",
+      "label": {
+        "textFillColor": "#5b514b",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "political.sublocality",
+      "label": {
+        "textFillColor": "#9b8f87",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "political.neighborhood",
+      "label": {
+        "textFillColor": "#9b8f87",
+        "textStrokeColor": "#fcfaf7"
+      }
+    },
+    {
+      "id": "pointOfInterest.emergency.hospital",
+      "geometry": {
+        "fillColor": "#fde6e9"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.school",
+      "geometry": {
+        "fillColor": "#fdf4d8"
+      }
+    },
+    {
+      "id": "pointOfInterest.recreation.sportsComplex",
+      "geometry": {
+        "fillColor": "#dcf1d6"
+      }
+    },
+    {
+      "id": "pointOfInterest.other.placeOfWorship",
+      "geometry": {
+        "fillColor": "#ebecfc"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.touristAttraction",
+      "geometry": {
+        "fillColor": "#f2eafc"
+      }
+    },
+    {
+      "id": "pointOfInterest.entertainment.historic",
+      "geometry": {
+        "fillColor": "#f2eafc"
+      }
+    },
+    {
+      "id": "pointOfInterest.retail.shopping",
+      "geometry": {
+        "fillColor": "#fdebe2"
+      }
+    }
+  ]
+}

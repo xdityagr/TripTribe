@@ -1,0 +1,20 @@
+/* Screen transitions: the stage clips sideways slides without becoming a scroll box. */
+.tt-stage {
+  position: relative;
+  overflow-x: clip;
+}
+.tt-screen {
+  position: relative;
+  /* Opaque so the screen sliding over another hides it. */
+  background: var(--tt-surface);
+  min-height: 100vh;
+}
+.tt-edge-swipe {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  touch-action: none;
+}

@@ -1,0 +1,514 @@
+/* journal screen. Classes are prefixed tt-journal-. Postcards, stamps, a photo roll, a story ticket. */
+
+.tt-journal {
+  position: relative;
+  z-index: 1; /* above the shell's melt photo when that overflows behind the tab */
+  padding: 22px var(--tt-gutter) 24px;
+}
+.tt-journal p {
+  margin: 0;
+}
+.tt-journal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tt-journal-days {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--tt-gutter)) 14px;
+  padding: 0 var(--tt-gutter) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-journal-days::-webkit-scrollbar {
+  display: none;
+}
+.tt-journal-days .tt-chip {
+  flex: none;
+}
+
+/* ---- The postcard composer ---- */
+.tt-journal-card {
+  padding: 20px 21px 16px;
+  border-radius: var(--tt-r-card);
+  background: var(--tt-card);
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-journal-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tt-journal-card-q {
+  margin-top: 4px !important;
+  font: 400 27px/1.12 var(--tt-serif);
+}
+.tt-journal-pstamp {
+  flex: none;
+  margin: -4px -4px 0 0;
+  filter: drop-shadow(0 4px 6px rgba(var(--tt-shadow-rgb), 0.18));
+  transform: rotate(4deg);
+}
+.tt-journal-pstamp > span {
+  display: block;
+  width: 64px;
+  height: 80px;
+  padding: 5px;
+  background: #fff;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3px, #0000 92%, #000) -4px -4px / 8px 8px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3px, #0000 92%, #000) -4px -4px / 8px 8px round;
+}
+.tt-journal-pstamp i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background-size: 300% auto;
+  color: #fff;
+  font-style: normal;
+}
+.tt-journal-pstamp i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.32);
+}
+.tt-journal-pstamp b,
+.tt-journal-pstamp em {
+  position: relative;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.tt-journal-pstamp b {
+  font: 400 30px/1 var(--tt-serif);
+}
+.tt-journal-pstamp em {
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.tt-journal-write {
+  display: block;
+  margin-top: 12px;
+}
+/* Ruled like a postcard; the writing is the serif italic. */
+.tt-journal-text {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  margin: 0;
+  padding: 0 2px 2px;
+  border: 0;
+  resize: vertical;
+  font: italic 400 22px/34px var(--tt-serif);
+  color: var(--tt-ink);
+  background: repeating-linear-gradient(180deg, transparent 0 33px, #e8eaee 33px 34px);
+  background-attachment: local;
+}
+.tt-journal-text::placeholder {
+  color: #b3b8c1;
+}
+.tt-journal-text:focus {
+  outline: none;
+}
+.tt-journal-text:focus-visible {
+  outline: 2px solid var(--tt-ink);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+.tt-journal-card-acts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--tt-fill);
+}
+.tt-journal-addpic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--tt-r-pill);
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-journal-card-acts .tt-btn {
+  height: 46px;
+  padding: 0 18px;
+}
+
+/* ---- The photo roll ---- */
+.tt-journal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tt-journal-pick,
+.tt-journal-ph,
+.tt-journal-ghost {
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+.tt-journal-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border: 2px dashed var(--tt-line-2);
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tt-ink-2);
+}
+.tt-journal-ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  box-shadow: 0 10px 18px -14px rgba(var(--tt-shadow-rgb), 0.55);
+}
+.tt-journal-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tt-journal-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(10, 12, 18, 0.5));
+}
+.tt-journal-ph span {
+  position: absolute;
+  z-index: 1;
+  left: 9px;
+  bottom: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.tt-journal-ghost {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 2px dashed #e6e8ec;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--tt-mute);
+}
+
+/* ---- Notes, day by day ---- */
+.tt-journal-empty {
+  position: relative;
+  padding: 18px 20px 18px 52px;
+  border-radius: var(--tt-r-tile);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  font: italic 400 21px/1.3 var(--tt-serif);
+  color: var(--tt-ink-2);
+}
+.tt-journal-empty-q,
+.tt-journal-note-q {
+  position: absolute;
+  left: 17px;
+  top: 10px;
+  font: 400 46px/1 var(--tt-serif);
+  color: var(--tt-coral);
+}
+.tt-journal-day + .tt-journal-day {
+  margin-top: 20px;
+}
+.tt-journal-day-hd {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+.tt-journal-day-n {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-journal-day-hd b {
+  font: 400 24px/1.1 var(--tt-serif);
+}
+.tt-journal-day-hd small {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-journal-note {
+  position: relative;
+  margin: 0 0 10px;
+  border: 0;
+  padding: 16px 18px 16px 48px;
+  border-radius: var(--tt-r-tile);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 1px rgba(var(--tt-ink-rgb), 0.06), 0 14px 26px -22px rgba(var(--tt-shadow-rgb), 0.5);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font: italic 400 20px/1.35 var(--tt-serif);
+  color: var(--tt-ink);
+}
+
+/* ---- The story: a postcard ticket with a photo stub ---- */
+.tt-journal-story-tk {
+  filter: drop-shadow(0 14px 18px rgba(var(--tt-shadow-rgb), 0.12)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.08));
+}
+.tt-journal-story {
+  --x: 112px;
+  display: flex;
+  min-height: 150px;
+  border-radius: 26px;
+  background: var(--tt-card);
+  -webkit-mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.tt-journal-story-ph {
+  position: relative;
+  flex: none;
+  width: 112px;
+  border-radius: 26px 0 0 26px;
+  background-size: cover;
+  background-position: 30% 40%;
+}
+.tt-journal-story-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(10, 12, 18, 0.6));
+}
+.tt-journal-story-ph span {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 8px;
+  bottom: 10px;
+  font: italic 400 22px/1.05 var(--tt-serif);
+  color: #fff;
+}
+.tt-journal-story-bd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 18px;
+  border-left: 2px dashed var(--tt-line);
+}
+.tt-journal-story-t {
+  margin-top: 3px !important;
+  font: 400 26px/1.1 var(--tt-serif);
+}
+.tt-journal-story-p {
+  margin-top: 6px !important;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-journal-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 5px 5px 5px 16px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-journal-link span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-ink-2);
+}
+.tt-journal-open {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+}
+.tt-journal-story-opts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 16px;
+}
+.tt-journal-help {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-journal-help-block {
+  display: block;
+  margin-top: 12px !important;
+}
+.tt-journal-acts {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tt-journal-acts .tt-btn-primary {
+  flex: 1;
+}
+.tt-journal-acts-2 {
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.tt-journal-textbtn {
+  min-height: 44px;
+  padding: 12px 4px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-coral-text);
+}
+.tt-journal-textbtn.is-quiet {
+  color: var(--tt-mute);
+}
+
+/* ---- Export ---- */
+.tt-journal-ex {
+  padding: 2px 18px;
+  border-radius: 24px;
+  background: var(--tt-card);
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-journal-ex-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 74px;
+  color: var(--tt-ink);
+}
+.tt-journal-ex-row + .tt-journal-ex-row {
+  border-top: 2px dashed var(--tt-fill);
+}
+.tt-journal-ex-row > svg {
+  flex: none;
+  color: var(--tt-ink-2);
+}
+.tt-journal-ex-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tt-journal-ex-tx b {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.tt-journal-ex-tx small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-journal-ex-ext {
+  flex: none;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font: 600 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-mute);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+
+/* ---- How did the pace feel? ---- */
+.tt-journal-pace {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tt-journal-pace-b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 108px;
+  padding: 14px 8px 12px;
+  border-radius: var(--tt-r-tile);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-journal-pace-b.is-on {
+  color: var(--tt-on-ink);
+  background: var(--tt-ink);
+  box-shadow: none;
+}
+
+/* ---- Photo viewer sheet ---- */
+.tt-journal-view {
+  margin: 4px 0 0;
+}
+.tt-journal-view img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 20px;
+  background: var(--tt-surface-2);
+}
+.tt-journal-view figcaption {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+
+/* Dark theme: colours with no token of their own. */
+/* The postage stamp keeps a paper margin, dimmed for the dark page. */
+:root[data-theme="dark"] .tt-journal-pstamp > span {
+  background: #e2ded6;
+}
+:root[data-theme="dark"] .tt-journal-text {
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, var(--tt-line) 33px 34px);
+}
+:root[data-theme="dark"] .tt-journal-text::placeholder {
+  color: #6c6862;
+}
+:root[data-theme="dark"] .tt-journal-ghost {
+  border-color: var(--tt-line);
+}

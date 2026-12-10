@@ -1,0 +1,628 @@
+/* Welcome (first open and sign-in). Classes are prefixed tt-welcome-.
+   Full-bleed real city photos drifting under a scrim, a serif line, then a white sheet
+   for email, the "check your inbox" envelope, phone and "signing you in". */
+
+.tt-welcome {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #17181c;
+  color: #fff;
+}
+
+/* the photos */
+.tt-welcome-photos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #17181c;
+}
+.tt-welcome-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+  animation: tt-welcome-in 1.6s cubic-bezier(0.4, 0, 0.2, 1) both, tt-welcome-drift-a 10s linear both;
+}
+.tt-welcome-photo.is-b {
+  animation-name: tt-welcome-in, tt-welcome-drift-b;
+}
+.tt-welcome-photo.is-first {
+  animation-name: none, tt-welcome-drift-a;
+}
+@keyframes tt-welcome-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tt-welcome-drift-a {
+  from {
+    transform: scale(1.16) translate3d(2%, 0.6%, 0);
+  }
+  to {
+    transform: scale(1.05) translate3d(-1.5%, 0, 0);
+  }
+}
+@keyframes tt-welcome-drift-b {
+  from {
+    transform: scale(1.05) translate3d(-1.5%, 0.8%, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(2%, -0.6%, 0);
+  }
+}
+.tt-welcome-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 10, 16, 0.52) 0, rgba(8, 10, 16, 0.14) 150px, rgba(8, 10, 16, 0) 250px),
+    linear-gradient(180deg, rgba(8, 10, 16, 0) 30%, rgba(8, 10, 16, 0.3) 48%, rgba(8, 10, 16, 0.74) 70%, rgba(8, 10, 16, 0.9) 100%);
+  transition: opacity 0.5s;
+}
+
+/* top: the mark and name, the page dots */
+.tt-welcome-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 49px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) var(--tt-gutter) 0;
+}
+.tt-welcome-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 28px/1 var(--tt-serif);
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+}
+.tt-welcome-mark {
+  display: grid;
+  flex: none;
+  overflow: hidden;
+  background: linear-gradient(160deg, #ff8752 0%, #fa743d 48%, #f2602c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+}
+.tt-welcome-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.tt-welcome-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+.tt-welcome-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: width 0.6s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.6s;
+}
+.tt-welcome-dots i.is-on {
+  width: 22px;
+  background: #fff;
+}
+
+/* the bottom: headline and the ways in, or the sheet */
+.tt-welcome-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.tt-welcome-intro {
+  padding: 0 var(--tt-gutter) calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+.tt-welcome-caption-row {
+  position: relative;
+  height: 34px;
+}
+.tt-welcome-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px 0 11px;
+  border-radius: var(--tt-r-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+}
+.tt-welcome-caption b {
+  font-weight: 800;
+}
+.tt-welcome-caption span {
+  opacity: 0.88;
+}
+.tt-welcome-caption span::before {
+  content: "·";
+  margin-right: 7px;
+  opacity: 0.7;
+}
+.tt-welcome-title {
+  max-width: 350px;
+  margin-top: 16px;
+  font: 400 57px/0.96 var(--tt-serif);
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.32);
+  text-wrap: balance;
+}
+.tt-welcome-title em {
+  font-style: italic;
+}
+.tt-welcome-sub {
+  max-width: 340px;
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+}
+.tt-welcome-ways {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+}
+.tt-welcome-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  height: 58px;
+  border-radius: var(--tt-r-pill);
+  font: 700 16.5px/1 var(--tt-sans);
+  white-space: nowrap;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.tt-welcome-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tt-welcome-btn.is-google {
+  background: #fff;
+  color: var(--tt-photo-ink);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), 0 18px 32px -18px rgba(0, 0, 0, 0.7);
+}
+.tt-welcome-btn.is-glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.tt-welcome-btn:focus-visible,
+.tt-welcome-quiet:focus-visible {
+  outline-color: #fff;
+}
+.tt-welcome-quiet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  font: 700 15.5px/1 var(--tt-sans);
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.tt-welcome-credit {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the white sheet */
+.tt-welcome-sheet {
+  position: relative;
+  margin-top: 120px;
+  padding: 28px var(--tt-gutter) calc(env(safe-area-inset-bottom, 0px) + 20px);
+  border-radius: 32px 32px 0 0;
+  background: var(--tt-card);
+  color: var(--tt-ink);
+  box-shadow: 0 -24px 50px -30px rgba(0, 0, 0, 0.7);
+}
+.tt-welcome-slot {
+  position: relative;
+}
+.tt-welcome-panel {
+  display: block;
+}
+.tt-welcome-kicker {
+  font-size: var(--tt-t-kicker);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+}
+.tt-welcome-q {
+  margin-top: 8px;
+  font: 300 32.5px/1.12 var(--tt-sans);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.tt-welcome-ask .tt-welcome-kicker + .tt-welcome-q {
+  margin-top: 8px;
+}
+.tt-welcome-ask > .tt-welcome-q:first-child {
+  margin-top: 0;
+}
+.tt-welcome-q b {
+  font-weight: 800;
+}
+.tt-welcome-qs {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+.tt-welcome-qs b {
+  font-weight: 700;
+  color: var(--tt-ink);
+  word-break: break-all;
+}
+.tt-welcome-qs.is-tight {
+  margin-top: 6px;
+}
+
+/* fields */
+.tt-welcome-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  margin-top: 22px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+  cursor: text;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt-welcome-field svg {
+  flex: none;
+}
+.tt-welcome-field:focus-within {
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px var(--tt-ink), 0 16px 31px -20px rgba(var(--tt-shadow-rgb), 0.45);
+}
+.tt-welcome-field.is-bad {
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px var(--tt-coral);
+}
+.tt .tt-welcome-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 600 18px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  cursor: text;
+}
+.tt .tt-welcome-input:focus-visible {
+  outline: none;
+}
+.tt-welcome-input::placeholder {
+  color: var(--tt-mute);
+  font-weight: 500;
+  opacity: 1;
+}
+.tt-welcome-prefix {
+  flex: none;
+  padding-right: 12px;
+  border-right: 1.5px solid var(--tt-line);
+  font: 700 18px/1 var(--tt-sans);
+  color: var(--tt-ink);
+}
+.tt-welcome-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--tt-coral-text);
+}
+.tt-welcome-err svg {
+  flex: none;
+  margin-top: 1px;
+}
+.tt-welcome-fix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--tt-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.tt-welcome-fix svg {
+  margin-top: 0;
+}
+.tt-btn.tt-welcome-cta {
+  margin-top: 20px;
+}
+.tt-welcome-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.tt-btn.tt-welcome-half {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+}
+.tt-welcome-row.is-quiet {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.tt-welcome-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font: 700 14.5px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.tt-welcome-link:disabled {
+  color: var(--tt-mute);
+  text-decoration: none;
+  cursor: default;
+}
+.tt-welcome-hint {
+  margin-top: 14px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--tt-mute);
+}
+.tt-welcome-captcha:empty {
+  display: none;
+}
+
+/* check your inbox: an airmail envelope with the photo on screen as its stamp */
+.tt-welcome-env {
+  width: min(100%, 318px);
+  margin: 2px auto 26px;
+  filter: drop-shadow(0 18px 22px rgba(var(--tt-shadow-rgb), 0.16)) drop-shadow(0 1px 1px rgba(var(--tt-shadow-rgb), 0.1));
+}
+.tt-welcome-env-paper {
+  position: relative;
+  height: 178px;
+  padding: 7px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(135deg, var(--tt-coral) 0 12px, #fff 12px 18px, #23324f 18px 30px, #fff 30px 36px);
+}
+.tt-welcome-env-paper::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 6px;
+  background: #fffdf8;
+}
+.tt-welcome-env-air {
+  position: absolute;
+  z-index: 1;
+  left: 24px;
+  top: 24px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+}
+.tt-home-stamp.tt-welcome-env-stamp {
+  z-index: 1;
+  right: 22px;
+  top: 19px;
+  transform: rotate(4deg);
+}
+.tt-welcome-env-stamp .tt-home-stamp-paper {
+  width: 62px;
+  height: 78px;
+  padding: 6px;
+}
+.tt-welcome-env-pm {
+  position: absolute;
+  z-index: 2;
+  right: 46px;
+  top: 52px;
+  width: 109px;
+  height: 52px;
+}
+.tt-welcome-env-pm .tt-home-postmark {
+  left: 0;
+  top: 0;
+  opacity: 0.55;
+}
+.tt-welcome-env-to {
+  position: absolute;
+  z-index: 1;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+}
+.tt-welcome-env-to span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-welcome-env-to b {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  font: 400 24px/1.15 var(--tt-serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tt-ink);
+}
+.tt-welcome-env-to i {
+  display: block;
+  width: 72%;
+  margin-top: 9px;
+  border-top: 1.5px dashed #d8dbe1;
+}
+.tt-welcome-env-to i + i {
+  width: 48%;
+}
+
+/* signing you in */
+.tt-welcome-panel.is-finishing {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px 0 18px;
+  text-align: center;
+}
+.tt-welcome-finish-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  color: var(--tt-coral);
+}
+.tt-welcome-finish-mark svg:last-child {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  color: var(--tt-ink);
+}
+.tt-welcome-finish-text {
+  font: 300 26px/1.15 var(--tt-sans);
+  letter-spacing: -0.02em;
+}
+.tt-welcome-finish-text + .tt-welcome-hint {
+  margin-top: 4px;
+}
+.tt-welcome-spin {
+  animation: tt-welcome-spin 0.9s linear infinite;
+}
+@keyframes tt-welcome-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* six-digit code */
+.tt-welcome-otp {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 22px;
+}
+.tt .tt-welcome-otp-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.tt-welcome-otp-box {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--tt-surface-2);
+  font: 700 24px/1 var(--tt-sans);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt-welcome-otp-box.is-on {
+  background: var(--tt-card);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-welcome-otp-input:focus ~ .tt-welcome-otp-box.is-at {
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px var(--tt-ink);
+}
+
+/* Less motion: photos stay still and change by crossfade only. */
+@media (prefers-reduced-motion: reduce) {
+  .tt-welcome-photo,
+  .tt-welcome-photo.is-b {
+    animation-name: tt-welcome-in, none;
+  }
+  .tt-welcome-photo.is-first {
+    animation: none;
+  }
+  .tt-welcome-dots i,
+  .tt-welcome-spin {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Glass that cannot blur, or should not: solid dark glass keeps the white text legible. */
+@media (prefers-reduced-transparency: reduce) {
+  .tt-welcome-caption,
+  .tt-welcome-btn.is-glass {
+    background: rgba(18, 19, 23, 0.72);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-welcome-caption,
+  .tt-welcome-btn.is-glass {
+    background: rgba(18, 19, 23, 0.72);
+  }
+}
+
+/* Dark theme: the airmail envelope stays paper (a little dimmed) with the light theme's ink. */
+:root[data-theme="dark"] .tt-welcome-env {
+  --tt-ink: #121317;
+  --tt-mute: #8f95a1;
+  --tt-coral-text: #e2552a;
+}
+:root[data-theme="dark"] .tt-welcome-env-paper {
+  background: repeating-linear-gradient(135deg, var(--tt-coral) 0 12px, #e9e6df 12px 18px, #23324f 18px 30px, #e9e6df 30px 36px);
+}
+:root[data-theme="dark"] .tt-welcome-env-paper::before {
+  background: #ece9e1;
+}

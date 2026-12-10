@@ -1,7 +1,6 @@
 """Offline MVP regression tests. Each test uses an isolated SQLite database."""
 import unittest
-import tempfile
-from pathlib import Path
+from tt_support import isolate
 from fastapi.testclient import TestClient
 from backend import app as module
 from backend.catalog import CITIES, PLACES
@@ -9,16 +8,7 @@ from backend.engine import leg, origin
 
 class TripTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        original=module.DATA
-        # Copy schema only, so tests never read or change travellers' trips.
-        with module.db() as c:
-            schema=c.execute("select sql from sqlite_master where type='table'").fetchall()
-        module.DATA=Path(self.tmp.name)
-        self.addCleanup(setattr,module,"DATA",original)
-        with module.db() as c:
-            for row in schema: c.execute(row[0])
+        isolate(self)  # an empty database, so tests never read or change travellers' trips
         self.a=TestClient(module.app)
         self.b=TestClient(module.app)
     def trip(self,city="Kochi"):
@@ -78,6 +68,9 @@ class TripTests(unittest.TestCase):
         self.assertEqual(self.a.get("/api/home").json()["dna"]["pace"],"Relaxed")
         self.assertEqual(self.a.post("/api/assistant",json={"text":"make it less tiring"}).json()["intent"],"Lighter day")
     def test_social_capacity_and_private_safety_reports(self):
+        # Posting and asking to join need an account.
+        self.a.post("/api/auth/dev",json=dict(name="Asha",username="asha"))
+        self.b.post("/api/auth/dev",json=dict(name="Bea",username="bea"))
         p=dict(city="Panaji",title="Riverside walk",text="Meet at the promenade",date="2026-12-09",capacity=1)
         self.a.post("/api/community",json=dict(p,kind="Safety report"))
         self.assertFalse(self.b.get("/api/community/Panaji").json())
