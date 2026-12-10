@@ -1,0 +1,1 @@
+import{a as s}from"./chunk-XKFIQHGR.js";import{b as e}from"./chunk-Y6SLVHK3.js";var t=e(s());function r({storyKey:o}){return t.default.createElement("section",{className:"tt-stub"},t.default.createElement("h1",{className:"tt-serif"},"Story"),t.default.createElement("p",{className:"tt-mute"},"Being rebuilt."))}export{r as default};

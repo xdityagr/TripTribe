@@ -1,16 +1,26 @@
-// Every photo the screens use comes through here, so swapping in the real photos
-// (photo rounds 1 and 2) is a change to this file only.
+// Every photo the screens use comes through here, so adding photos (round 2: places)
+// is a change to photo-data.js only.
 // Rule (spec section 13): a fallback photo never gets a landmark caption.
-const CITY = {}; // city -> { src, caption } once real photos land in /photos/
-const PLACE = {}; // place id -> { src, caption }
+import { CITY_PHOTOS } from "./photo-data.js";
 
+const PLACE = {}; // place id -> photo, once round 2 lands
+const FALLBACK_CITY = "Udaipur";
+
+const byName = Object.fromEntries(Object.entries(CITY_PHOTOS).map(([k, v]) => [k.toLowerCase(), v]));
+
+// A city's own photo, or (for a city without one yet) a neutral stand-in, uncaptioned.
 export function cityPhoto(city) {
-  if (CITY[city]) return CITY[city];
-  return { src: "/" + String(city || "udaipur").toLowerCase() + ".webp", caption: null, fallback: true };
+  const own = byName[String(city || "").toLowerCase()];
+  if (own) return { ...own, fallback: false };
+  return { ...CITY_PHOTOS[FALLBACK_CITY], caption: null, fallback: true };
 }
 // A place photo, or its city's photo uncaptioned.
 export function placePhoto(place) {
   if (!place) return cityPhoto();
   if (PLACE[place.id]) return PLACE[place.id];
   return { ...cityPhoto(place.city), caption: null, fallback: true };
+}
+// Every photo in use with its credit, for the credits sheet.
+export function photoCredits() {
+  return Object.entries(CITY_PHOTOS).map(([city, p]) => ({ city, caption: p.caption, ...p.credit }));
 }

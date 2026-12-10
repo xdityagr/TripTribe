@@ -1,0 +1,1 @@
+import{a as i}from"./chunk-XKFIQHGR.js";import{b as e}from"./chunk-Y6SLVHK3.js";var t=e(i());function s({city:u}){return t.default.createElement("section",{className:"tt-stub"},t.default.createElement("h1",{className:"tt-serif"},"CityGuide"),t.default.createElement("p",{className:"tt-mute"},"Being rebuilt."))}export{s as default};

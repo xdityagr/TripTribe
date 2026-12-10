@@ -62,13 +62,37 @@ class WebAssetTests(unittest.TestCase):
             self.assertEqual(r.status_code, 200, path)
             self.assertIn("no-cache", r.headers.get("cache-control", ""), path)
 
-    def test_bundle_stays_within_the_phone_budget(self):
+    def first_load(self):
+        """app.js plus every chunk it imports statically, followed through chunk to chunk."""
+        import re
+        public = ROOT / "web" / "public"
+        pattern = re.compile(rb'(?:import|from)\s*["\'](\./(?:chunks/)?[^"\']+\.js)["\']')
+        seen, queue = {}, [public / "app.js"]
+        while queue:
+            path = queue.pop().resolve()
+            if path in seen:
+                continue
+            seen[path] = path.read_bytes()
+            for ref in pattern.findall(seen[path]):
+                queue.append(path.parent / ref.decode())
+        return seen
+
+    def test_first_load_stays_within_the_phone_budget(self):
         # Before the overhaul: 66,124 bytes gzipped. Motion with LazyMotion + domMax,
-        # AnimatePresence and drag measures ~59 KB on its own, so ~136 KB is the floor
-        # with the kit. Resolving Motion's CommonJS build instead gave ~169 KB.
+        # AnimatePresence and drag measures ~59 KB on its own. Screens other than Home
+        # are separate chunks that load when the browser is idle, so only the shell and
+        # Home count here.
         import gzip
-        app = (ROOT / "web" / "public" / "app.js").read_bytes()
-        self.assertLess(len(gzip.compress(app)), 140_000)
+        files = self.first_load()
+        self.assertGreater(len(files), 1)  # the split build, not one bundle
+        self.assertLess(sum(len(gzip.compress(b)) for b in files.values()), 140_000)
+
+    def test_lazy_screens_are_not_in_the_first_load(self):
+        names = {p.name for p in self.first_load()}
+        for screen in ("PlanFlow", "TripScreen", "Trips", "Place", "MapScreen"):
+            self.assertFalse(any(n.startswith(screen + "-") for n in names), screen)
+        index = (ROOT / "web" / "public" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<script type="module" src="/app.js"></script>', index)
 
 
 if __name__ == "__main__":

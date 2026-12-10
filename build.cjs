@@ -58,14 +58,23 @@ const sideEffectsOf = (() => {
     return undefined;
   };
 })();
+// Screens load as separate chunks: the first visit downloads the shell and Home, and
+// main.jsx fetches the rest when the browser is idle. Old chunks are cleared first.
+const out = path.join(root, "web/public");
+fs.rmSync(path.join(out, "chunks"), { recursive: true, force: true });
 esbuild
   .build({
-    stdin: { contents: 'import "./web/src/main.jsx"', resolveDir: root },
+    absWorkingDir: root,
+    entryPoints: ["./web/src/main.jsx"],
     bundle: true,
+    splitting: true,
+    format: "esm",
+    outdir: out,
+    entryNames: "app",
+    chunkNames: "chunks/[name]-[hash]",
     minify: true,
     legalComments: "eof",
     define: { "process.env.NODE_ENV": '"production"' },
-    write: false,
     plugins: [
       {
         name: "workspace-files",
@@ -91,12 +100,6 @@ esbuild
       },
     ],
   })
-  .then((result) =>
-    fs.writeFileSync(
-      path.join(root, "web/public/app.js"),
-      result.outputFiles[0].contents,
-    ),
-  )
   .catch(() => {
     process.exitCode = 1;
   });

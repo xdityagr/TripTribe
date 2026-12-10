@@ -1,24 +1,29 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./app/api.js";
 import { AppContext } from "./app/context.js";
+import { lazyScreen } from "./app/lazy.js";
 import { IconSprite } from "./kit/icons";
 import { MotionRoot } from "./kit/MotionRoot";
-import { KitPage } from "./kit/KitPage";
 import { Toast } from "./kit/Toast";
 import { GlassNav } from "./kit/GlassNav";
 import { Screen } from "./kit/Screen";
 import Home from "./screens/Home";
-import Onboarding from "./screens/Onboarding";
-import Profile from "./screens/Profile";
-import Trips from "./screens/Trips";
-import Story from "./screens/Story";
-import PlanFlow from "./screens/PlanFlow";
-import TripScreen from "./screens/trip/TripScreen";
-import Place from "./screens/Place";
-import CityGuide from "./screens/CityGuide";
-import MapScreen from "./screens/MapScreen";
-import Tribe from "./screens/Tribe";
+
+// Home ships in the first download; every other screen is its own chunk.
+const KitPage = lazyScreen(() => import("./kit/KitPage").then((m) => ({ default: m.KitPage })));
+const Onboarding = lazyScreen(() => import("./screens/Onboarding"));
+const Profile = lazyScreen(() => import("./screens/Profile"));
+const Trips = lazyScreen(() => import("./screens/Trips"));
+const Story = lazyScreen(() => import("./screens/Story"));
+const PlanFlow = lazyScreen(() => import("./screens/PlanFlow"));
+const TripScreen = lazyScreen(() => import("./screens/trip/TripScreen"));
+const Place = lazyScreen(() => import("./screens/Place"));
+const CityGuide = lazyScreen(() => import("./screens/CityGuide"));
+const MapScreen = lazyScreen(() => import("./screens/MapScreen"));
+const Tribe = lazyScreen(() => import("./screens/Tribe"));
+const SCREENS = [Onboarding, TripScreen, PlanFlow, Trips, Place, CityGuide, Profile, MapScreen, Tribe, Story];
+const Loading = () => <div className="tt-screen" aria-busy="true" />;
 
 const NO_NAV = ["plan", "onboarding", "place", "story", "join"];
 const readHash = () => decodeURIComponent(location.hash.slice(1)) || "home";
@@ -57,6 +62,14 @@ function App() {
   );
   const notify = useCallback((text, action) => setToast(text ? { text, action } : null), []);
 
+  // Fetch the other screens once the first one is up, so later taps never wait.
+  useEffect(() => {
+    if (!data) return;
+    if (!data.home) Onboarding.preload().catch(() => {});
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 800));
+    idle(() => SCREENS.forEach((s) => s.preload().catch(() => {})));
+  }, [!!data]);
+
   useEffect(() => {
     reload().catch((e) => setFailed(e.message));
     const onHash = () => setRoute(readHash());
@@ -84,7 +97,9 @@ function App() {
     return (
       <>
         <IconSprite />
-        <KitPage />
+        <Suspense fallback={null}>
+          <KitPage />
+        </Suspense>
       </>
     );
 
@@ -154,7 +169,9 @@ function App() {
       <IconSprite />
       <div className={"tt tt-app" + (showNav ? " has-nav" : "")}>
         <main className="tt-main">
-          <Screen route={needsOnboarding ? "onboarding" : screenKey(route)}>{content}</Screen>
+          <Screen route={needsOnboarding ? "onboarding" : screenKey(route)}>
+            <Suspense fallback={<Loading />}>{content}</Suspense>
+          </Screen>
         </main>
       </div>
       <Toast message={toast?.text} action={toast?.action} onClose={() => setToast(null)} />
