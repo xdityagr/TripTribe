@@ -1,14 +1,19 @@
 """The Tribe feed: community posts (day outs, gems, stories, buddies, rides, safety notes), photo
 and trip posts, likes, comments, shared trip stories and copying a trip.
 
-A post is visible to you unless a block stands between you and its author, it is waiting for
-review (only its author sees it then), or it is for the author's tribe and you aren't in it.
+A post is visible to you unless a block stands between you and its author, you reported it, it is
+waiting for review (only its author sees it then), or it is for the author's tribe and you aren't in it.
+Posting, asking to join a day and reporting need an account. A report hides the post from the person
+who made it at once; reports from three different accounts send it for review, hidden from everyone.
+
+A shared trip story is seen by anyone with its link, and listed in the story bubbles of the owner's
+tribe ("tribe") or of everyone browsing its city ("city") when its organiser chooses.
 """
 import json
 from datetime import date
 from fastapi import APIRouter, Request
 from . import media
-from .accounts import COVER_CITIES, person, privacy_of, profile, require_account
+from .accounts import COVER_CITIES, person, profile, require_account
 from .catalog import CITIES, PLACES
 from .engine import MODES
 from .moderate import check
@@ -20,20 +25,29 @@ from .util import fail, clean, marks, now_us, number, optional_text, secrets_has
 router = APIRouter()
 KINDS = ["Buddy", "Join a day", "Carpool", "Hidden gem", "Travel story", "Safety report"]
 VISIBILITY = ("city", "tribe")
+STORY_AUDIENCES = ("link", "tribe", "city")
+REVIEW_AFTER = 3  # reports from this many accounts hide a post from everyone until it is reviewed
 
 
-def visible(row, me, tribe, blocked):
+def viewer(c, me):
+    """What decides which posts `me` sees: (their tribe, people blocked either way, posts they reported)."""
+    reported = {row["post"] for row in c.execute("select post from reports where user_id=?", (me,))}
+    return tribe_ids(c, me), blocked_ids(c, me), reported
+
+
+def visible(row, me, seen):
+    tribe, blocked, reported = seen
     owner = row["owner"]
     if owner == me:
         return True
-    if owner in blocked or json.loads(row["body"]).get("review", "visible") != "visible":
+    if owner in blocked or row["id"] in reported or json.loads(row["body"]).get("review", "visible") != "visible":
         return False
     return (row["visibility"] or "city") != "tribe" or owner in tribe
 
 
 def visible_post(c, me, pid, lock=False):
     row = c.execute("select * from posts where id=?" + (c.lock if lock else ""), (pid,)).fetchone()
-    if not row or not visible(row, me, tribe_ids(c, me), blocked_ids(c, me)):
+    if not row or not visible(row, me, viewer(c, me)):
         fail("This post isn't available.", 404)
     return row
 
@@ -55,6 +69,7 @@ def present(c, me, rows):
     for row in rows:
         item = json.loads(row["body"])
         requests = item.pop("requests", {})
+        item.pop("cleared", None)
         mine = row["owner"] == me
         author = authors.get(row["owner"])
         item.update(id=row["id"], mine=mine, status=requests.get(secrets_hash(me), {}).get("status"),
@@ -69,19 +84,19 @@ def present(c, me, rows):
 
 def posts_by(c, me, owner):
     """Someone's posts that `me` can see, newest first."""
-    tribe, blocked = tribe_ids(c, me), blocked_ids(c, me)
+    seen = viewer(c, me)
     rows = c.execute("select * from posts where owner=? order by created desc, id desc limit 200", (owner,)).fetchall()
-    return present(c, me, [row for row in rows if visible(row, me, tribe, blocked)])
+    return present(c, me, [row for row in rows if visible(row, me, seen)])
 
 
 def delete_post(c, pid):
-    """Remove a post with its likes, comments, photos and the activity about them."""
+    """Remove a post with its likes, comments, reports, photos and the activity about them."""
     files = c.execute("select url, thumb from media where post=?", (pid,)).fetchall()
     comment_ids = [row["id"] for row in c.execute("select id from comments where post=?", (pid,))]
     if comment_ids:
         c.execute(f"delete from activity where kind=? and ref in ({marks(len(comment_ids))})", ["comment", *comment_ids])
     c.execute("delete from activity where ref=? and kind in (?,?,?)", (pid, "like", "join_request", "join_accept"))
-    for table in ("comments", "likes", "media"):
+    for table in ("comments", "likes", "media", "reports"):
         c.execute(f"delete from {table} where post=?", (pid,))
     c.execute("delete from posts where id=?", (pid,))
     media.remove_files([u for row in files for u in (row["url"], row["thumb"])])
@@ -93,9 +108,9 @@ def delete_post(c, pid):
 def community(city: str, r: Request):
     me = r.state.user
     with db() as c:
-        tribe, blocked = tribe_ids(c, me), blocked_ids(c, me)
+        seen = viewer(c, me)
         rows = c.execute("select * from posts where city=? order by created desc, id desc limit 300", (city,)).fetchall()
-        return present(c, me, [row for row in rows if visible(row, me, tribe, blocked)])
+        return present(c, me, [row for row in rows if visible(row, me, seen)])
 
 
 @router.post("/api/community")
@@ -111,9 +126,7 @@ def new_post(p: dict, r: Request):
     refs = p.get("photos") or []
     user = r.state.user
     with db() as c:
-        me = profile(c, user)
-        if kind == "photo" or refs or visibility == "tribe":
-            require_account(c, user, "share photos and tribe posts")
+        me = require_account(c, user, "post on the Tribe")
         if kind == "photo":
             if not refs:
                 fail("Add at least one photo.")
@@ -164,13 +177,24 @@ def interact(key: str, p: dict, r: Request):
         if op == "delete" and owner == user:
             delete_post(c, key)
             return {"ok": True}
-        if not visible(row, user, tribe_ids(c, user), blocked_ids(c, user)):
+        if not visible(row, user, viewer(c, user)):
             fail("Post unavailable.", 404)
         if op == "block" and user != owner:
             block(c, user, owner)
         elif op == "report":
+            require_account(c, user, "report posts")
+            if owner == user:
+                return {"ok": True}  # reporting your own post does nothing; delete it instead
+            throttle(c, user, "report")
+            c.execute("insert into reports(post, user_id, created) values(?,?,?) on conflict do nothing",
+                      (key, user, now_us()))
+            reports = c.execute("select count(*) as n from reports where post=? and created>?",
+                                (key, item.get("cleared", 0))).fetchone()["n"]
+            if reports < REVIEW_AFTER or item["review"] != "visible":
+                return {"ok": True}
             item["review"] = "pending"
         elif op == "request" and owner != user and item["review"] == "visible":
+            require_account(c, user, "ask to join")
             k = secrets_hash(user)
             if k in item["requests"]:
                 fail("Request already recorded.")
@@ -204,7 +228,8 @@ def feed(r: Request, city: str = "", scope: str = "city", cursor: str = ""):
     """Pages of 20 visible posts, newest first: one city's, or your tribe's (and yours) from anywhere."""
     me = r.state.user
     with db() as c:
-        tribe, blocked = tribe_ids(c, me), blocked_ids(c, me)
+        seen = viewer(c, me)
+        tribe = seen[0]
         if scope == "tribe":
             require_account(c, me, "see your tribe's posts")
             owners = sorted(tribe | {me})
@@ -231,7 +256,7 @@ def feed(r: Request, city: str = "", scope: str = "city", cursor: str = ""):
             done = len(batch) < 60
             for row in batch:
                 after = (row["created"], row["id"])
-                if visible(row, me, tribe, blocked):
+                if visible(row, me, seen):
                     picked.append(row)
                     if len(picked) == PAGE:
                         break
@@ -318,7 +343,7 @@ def comment_op(cid: str, p: dict, r: Request):
     with db() as c:
         com = c.execute("select * from comments where id=?", (cid,)).fetchone()
         post = com and c.execute("select * from posts where id=?", (com["post"],)).fetchone()
-        if not post or (com["owner"] != me and not visible(post, me, tribe_ids(c, me), blocked_ids(c, me))):
+        if not post or (com["owner"] != me and not visible(post, me, viewer(c, me))):
             fail("This comment isn't available.", 404)
         if me not in (com["owner"], post["owner"]):
             fail("You can delete your own comments, and any comment on your posts.", 403)
@@ -332,11 +357,13 @@ def comment_op(cid: str, p: dict, r: Request):
 @router.post("/api/trips/{tid}/share")
 def share_trip(tid: str, p: dict, r: Request):
     """A trip post: the plan's shape (city, days, stops, pace, interests), never its people or money.
-    With photos: true, up to six journal photos come too."""
+    With photos: true, up to six journal photos come too. Only the organiser can post their trip."""
     with db() as c:
         author = require_account(c, r.state.user, "share trips")
         me = author["id"]
-        _, t = fetch(c, tid, me)
+        row, t = fetch(c, tid, me)
+        if row["owner"] != me:
+            fail("Only the trip's organiser can share it to the Tribe.", 403)
         text = optional_text(p.get("text"), 1000, "text")
         visibility = p.get("visibility", "city")
         if visibility not in VISIBILITY:
@@ -394,8 +421,9 @@ def copy_trip(pid: str, p: dict, r: Request):
 
 @router.get("/api/stories")
 def stories(r: Request, scope: str = "", city: str = ""):
-    """Shared trip stories for the bubbles: yours first, then your tribe's, then the city's.
-    City stories come only from guests and from accounts anyone can discover."""
+    """Shared trip stories for the bubbles: yours first (whoever they are for), then those your tribe
+    shared with their tribe or their city, then those shared with this city. Link-only stories are
+    never listed for anyone else."""
     if scope not in ("", "city", "tribe"):
         fail("Choose the city or your tribe.")
     if city and city not in CITIES:
@@ -412,14 +440,11 @@ def stories(r: Request, scope: str = "", city: str = ""):
         newest = " order by created desc, id desc"
         take(c.execute("select * from stories where owner=?" + newest, (me,)).fetchall(), "mine")
         if scope in ("", "tribe") and tribe:
-            take(c.execute(f"select * from stories where owner in ({marks(len(tribe))})" + newest + " limit 30",
-                           sorted(tribe)).fetchall(), "tribe")
+            take(c.execute(f"select * from stories where owner in ({marks(len(tribe))}) and visibility in (?,?)"
+                           + newest + " limit 30", [*sorted(tribe), "tribe", "city"]).fetchall(), "tribe")
         if scope in ("", "city") and city:
-            rows = c.execute("select * from stories where city=?" + newest + " limit 60", (city,)).fetchall()
-            owners = profiles_of(c, [row["owner"] for row in rows])
-            take([row for row in rows if row["owner"] in owners and (
-                not owners[row["owner"]]["firebase_uid"] or privacy_of(owners[row["owner"]])["discoverable"] == "everyone")],
-                "city")
+            take(c.execute("select * from stories where city=? and visibility=?" + newest + " limit 60",
+                           (city, "city")).fetchall(), "city")
         people = profiles_of(c, [row["owner"] for row, _ in picked.values()])
         out = []
         for row, kind in picked.values():
@@ -427,5 +452,6 @@ def stories(r: Request, scope: str = "", city: str = ""):
             owner = people.get(row["owner"])
             out.append(dict(key=row["id"], city=body["city"], title=body["title"], author=person(owner) if owner else None,
                             mine=kind == "mine", tribe=row["owner"] in tribe, at=row["created"] // 1000,
-                            visits=len(body.get("visits", [])), photos=len(body.get("photos", []))))
+                            visits=len(body.get("visits", [])), photos=len(body.get("photos", [])),
+                            visibility=row["visibility"] or "link"))
         return out

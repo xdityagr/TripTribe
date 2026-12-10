@@ -82,7 +82,7 @@ class SearchTests(Base):
         self.user("open.nobody", privacy=dict(discoverable="nobody"))
         self.assertEqual(self.search(me, "open"), ["open.one"])
         self.connect("aanya", "open.tribe")
-        self.connect("aanya", "open.nobody")
+        self.connect("open.nobody", "aanya")  # at "nobody" they make the first move
         self.assertEqual(self.search(me, "open"), ["open.tribe", "open.one"])  # tribe first
         self.assertEqual(self.search(self.people["open.nobody"], "open.nob"), ["open.nobody"])  # you find yourself
         self.tribe(self.people["open.one"], "aanya", "block")
@@ -120,7 +120,7 @@ class ProfileTests(Base):
         p = me.get("/api/users/quiet").json()
         self.assertEqual((p["private"], p["bio"], p["counts"], p["posts"], p["can_add"], p["name"]),
                          (True, "", None, [], False, "Quiet"))
-        self.connect("aanya", "quiet")  # you can still ask someone who showed you their code
+        self.connect("quiet", "aanya")  # at "nobody", they ask you
         p = me.get("/api/users/quiet").json()
         self.assertEqual((p["private"], p["bio"], p["can_add"]), (False, "Hidden", True))
         self.assertEqual(me.get("/api/users/nobody.here").status_code, 404)
@@ -209,8 +209,7 @@ class TribeTests(Base):
         self.assertEqual(a.post(f"/api/trips/{t['id']}/add", json=dict(username="bea")).status_code, 404)
         self.assertEqual(a.post("/api/tribe", json=dict(username="bea", op="request")).status_code, 404)
         self.assertEqual(a.get("/api/trips/" + t["id"]).json()["invites"], [])
-        out = self.tribe(b, "aanya", "unblock")
-        self.assertEqual((out["relation"], out["blocked"]), ("none", False))
+        self.assertEqual(self.tribe(b, "aanya", "unblock"), {"ok": True, "blocked": False})
         self.assertEqual(self.search(a, "bea"), ["bea"])
 
 

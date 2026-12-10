@@ -11,6 +11,7 @@ import { Screen } from "./kit/Screen";
 import Home from "./screens/Home";
 import Splash from "./screens/Splash";
 import { firstRunView, onBoot } from "./app/firstrun.js";
+import { idPath, routeFromHash } from "./app/ids.js";
 
 // Home ships in the first download; every other screen is its own chunk.
 const KitPage = lazyScreen(() => import("./kit/KitPage").then((m) => ({ default: m.KitPage })));
@@ -34,7 +35,9 @@ const SCREENS = [Onboarding, TripScreen, PlanFlow, Trips, Place, CityGuide, Prof
 const Loading = () => <div className="tt-screen" aria-busy="true" />;
 
 const NO_NAV = ["plan", "onboarding", "place", "story", "join", "welcome", "user", "people", "activity", "post"];
-const readHash = () => decodeURIComponent(location.hash.slice(1)) || "home";
+// A link whose id isn't one the server makes opens Home instead (see app/ids.js).
+const readHash = () => routeFromHash(location.hash).route;
+const BAD_LINK = "That link isn't right. Check it and try again.";
 
 // The key Screen animates on: trip tabs switch inside one screen, so they share a key.
 const screenKey = (route) => {
@@ -83,7 +86,12 @@ function App() {
   useEffect(() => {
     onBoot({ reload, go, notify });
     reload().catch((e) => setFailed(e.message));
-    const onHash = () => setRoute(readHash());
+    if (routeFromHash(location.hash).refused) notify(BAD_LINK);
+    const onHash = () => {
+      const { route: next, refused } = routeFromHash(location.hash);
+      if (refused) notify(BAD_LINK);
+      setRoute(next);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [reload]);
@@ -91,7 +99,8 @@ function App() {
   // Invite links: join the trip, then offer to claim a seat on the People tab.
   useEffect(() => {
     if (!data || !route.startsWith("join/")) return;
-    api(route, {})
+    Promise.resolve()
+      .then(() => api(idPath("join", route.split("/")[1]), {}))
       .then(async (r) => {
         await reload();
         go(`trip/${r.id}/people`);

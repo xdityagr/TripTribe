@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readStory, storyBubbles, markSeen, storyTrips, latestShared } from "./stories.js";
+import {
+  readStory, storyBubbles, markSeen, storyTrips, latestShared, STORY_AUDIENCE, storyAudienceLine, sharedWith, sharedNotice,
+} from "./stories.js";
 
 test("readStory takes key or id, the author, a cover", () => {
   const s = readStory({ key: "k1", city: "Udaipur", title: "Lakes", author: { username: "meera", name: "Meera" }, cover: { url: "/c.webp", thumb: "/t.webp" } });
@@ -35,4 +37,29 @@ test("storyTrips: newest first, shared, yours to share, or the organiser's", () 
   assert.equal(latestShared(trips).id, "2");
   assert.equal(latestShared([{ id: "1", date: "2026-01-01" }]), null);
   assert.deepEqual(storyTrips(), []);
+});
+
+test("storyTrips: who a shared story is for; stories from before are link-only", () => {
+  const trips = [
+    { id: "1", date: "2026-10-01", owner: true },
+    { id: "2", date: "2026-12-01", owner: true, story: "s2", story_visibility: "city" },
+    { id: "3", date: "2026-11-01", owner: true, story: "s3" },
+  ];
+  assert.deepEqual(storyTrips(trips).map((t) => [t.id, t.audience]), [["2", "city"], ["3", "link"], ["1", null]]);
+});
+
+test("Your story is shared with your tribe unless you choose the city", () => {
+  assert.deepEqual(STORY_AUDIENCE.map((o) => o.value), ["tribe", "city"]);
+  assert.match(storyAudienceLine("tribe"), /^Your tribe sees it in Stories\./);
+  assert.match(storyAudienceLine("city"), /everyone looking at the trip's city on Tribe/);
+  for (const v of ["tribe", "city"]) assert.match(storyAudienceLine(v), /link can watch it too/);
+});
+
+test("a shared story says who it is for", () => {
+  assert.equal(sharedWith("tribe", "Kochi"), "Your tribe");
+  assert.equal(sharedWith("city", "Kochi"), "Kochi and your tribe");
+  assert.equal(sharedWith("link", "Kochi"), "Only by link");
+  assert.equal(sharedWith(null, "Kochi"), "Only by link");
+  assert.equal(sharedNotice("tribe", "Kochi"), "Your Kochi story is up for your tribe to watch.");
+  assert.equal(sharedNotice("city", "Kochi"), "Your Kochi story is up for your tribe and everyone looking at Kochi.");
 });

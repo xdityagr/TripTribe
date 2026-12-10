@@ -42,6 +42,8 @@ export function settingsRows(data) {
     learn,
     credits,
     { key: "signout", icon: "logout", label: "Sign out", value: "This phone goes back to being a guest", tone: "out" },
+    { key: "everywhere", icon: "logout", label: "Sign out of all devices", value: "Every phone and browser signed in as you",
+      tone: "out" },
   ];
 }
 
@@ -115,16 +117,20 @@ export function PrivacySheet({ open, onClose, data, onSave, busy }) {
   );
 }
 
-// Signing out: what happens, then one button.
-export function SignOutSheet({ open, onClose, onConfirm, busy, email }) {
+// Signing out, here or on every device: what happens, then one button.
+export function SignOutSheet({ open, onClose, onConfirm, busy, email, everywhere = false }) {
+  const kept = `Your trips, tribe and posts stay safe in your account${email ? ` (${email})` : ""}.`;
   return (
-    <Sheet open={open} onClose={onClose} title="Sign out?">
+    <Sheet open={open} onClose={onClose} title={everywhere ? "Sign out of all devices?" : "Sign out?"}>
       <p className="tt-profile-sheet-lead">
-        Your trips, tribe and posts stay safe in your account{email ? ` (${email})` : ""}. Sign back in any time to pick
-        up where you left off.
+        {everywhere
+          ? `Every phone and browser signed in as you is signed out, this one too. Use it if you lost a phone or signed in somewhere public. ${kept}`
+          : `${kept} Sign back in any time to pick up where you left off.`}
       </p>
       <div className="tt-profile-signout">
-        <Button variant="cta" disabled={busy} onClick={onConfirm}>{busy ? "Signing out…" : "Sign out"}</Button>
+        <Button variant="cta" disabled={busy} onClick={onConfirm}>
+          {busy ? "Signing out…" : everywhere ? "Sign out everywhere" : "Sign out"}
+        </Button>
         <Button variant="secondary" onClick={onClose}>Stay signed in</Button>
       </div>
     </Sheet>

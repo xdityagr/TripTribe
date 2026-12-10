@@ -1,0 +1,24 @@
+# Left out of the upload to Vercel. The build still has package.json, package-lock.json, build.cjs
+# and web/ (vercel.json runs npm run build and serves web/public); the function has api/, backend/
+# and requirements.txt (api/index.py imports backend).
+
+# Local data, secrets and tooling
+data/
+.env
+.env*.local
+.claude/
+.superpowers/
+node_modules/
+**/__pycache__/
+
+# Tests, docs and dev tools
+tests/
+docs/
+tools/
+
+# Large media and planning files in the repo root (root only: web/ keeps its own images)
+/*.mp4
+/*.jpeg
+/*.pdf
+/AGENT_HANDOFF.md
+/TripTribe_Build_Plan.md

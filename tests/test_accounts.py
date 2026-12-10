@@ -195,13 +195,16 @@ class MergeTests(Base):
         shared = act(self.b, shared, "vote", place=place)
         act(self.b, guest, "learn", feedback="Too rushed")
         post = dict(city="Kochi", kind="Join a day", title="Walk", text="Join us", date="2026-12-20", capacity=3)
-        self.assertEqual(self.b.post("/api/community", json=post).status_code, 200)
         c = client()
         signin(c, "carol")
-        pid = c.get("/api/community/Kochi").json()[0]["id"]
         c.post("/api/community", json=dict(post, title="Carol's walk"))
         carol_post = next(p for p in self.b.get("/api/community/Kochi").json() if p["title"] == "Carol's walk")
-        self.b.post("/api/community/" + carol_post["id"], json={"op": "request"})
+        # Guests can no longer post or ask to join, but guests from before that rule still hold both.
+        as_before = lambda c, user, doing="": accounts.profile(c, user)  # noqa: E731
+        with mock.patch("backend.feed.require_account", as_before):
+            self.assertEqual(self.b.post("/api/community", json=post).status_code, 200)
+            self.b.post("/api/community/" + carol_post["id"], json={"op": "request"})
+        pid = next(p for p in c.get("/api/community/Kochi").json() if p["title"] == "Walk")["id"]
         guest_id = self.rows("select user_id from sessions where token=?",
                              accounts.token_key(self.b.cookies["tt_session"]))[0]["user_id"]
         old_cookie = self.b.cookies["tt_session"]

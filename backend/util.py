@@ -63,18 +63,32 @@ def marks(n):
 
 
 # Per-user limits: (actions, seconds). Kept in the database so every server instance shares them.
+# "guest" counts new guests per network, not per user: phone networks in India put many people
+# behind one address (CGNAT), so it stays generous.
 LIMITS = {"post": (10, 3600), "comment": (20, 600), "media": (60, 3600), "tribe": (50, 86400),
-          "invite": (50, 86400), "like": (300, 3600)}
+          "invite": (50, 86400), "like": (300, 3600), "report": (20, 86400), "guest": (120, 3600)}
+TOO_FAST = "You're going a little fast. Please wait a few minutes and try again."
 
 
-def throttle(c, user, kind):
+def throttle(c, user, kind, message=TOO_FAST):
     """Count one `kind` action for `user`, refusing it when they are over the limit."""
     count, window = LIMITS[kind]
     now = now_us()
     c.execute("delete from rate where user_id=? and kind=? and created<?", (user, kind, now - window * 1_000_000))
     if c.execute("select count(*) as n from rate where user_id=? and kind=?", (user, kind)).fetchone()["n"] >= count:
-        fail("You're going a little fast. Please wait a few minutes and try again.", 429)
+        fail(message, 429)
     c.execute("insert into rate(user_id, kind, created) values(?,?,?)", (user, kind, now))
+
+
+def client_ip(request):
+    """The visitor's network address. On Vercel the edge says who called (x-vercel-forwarded-for, else the
+    first x-forwarded-for entry); anywhere else those headers could be anyone's, so use the socket."""
+    if on_vercel():
+        for name in ("x-vercel-forwarded-for", "x-forwarded-for"):
+            first = (request.headers.get(name) or "").split(",")[0].strip()
+            if first:
+                return first[:64]
+    return request.client.host if request.client else "unknown"
 
 
 def on_vercel():

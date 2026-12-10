@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from .util import now_us
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Table -> column definitions. Table constraints (PRIMARY KEY(...)) come last.
 TABLES = {
@@ -58,6 +58,19 @@ INDEXES = [
     "CREATE INDEX IF NOT EXISTS activity_user ON activity(user_id, created)",
     "CREATE INDEX IF NOT EXISTS rate_user ON rate(user_id, kind, created)",
 ]
+
+# Schema 2, the safety fixes: who reported which post (three accounts send it for review), who sees
+# a shared story (link, tribe or city; stories from before stay link-only), and when a session was
+# last used (account sessions end after 180 days without use; idle empty guests are pruned).
+TABLES["reports"] = ["post TEXT", "user_id TEXT", "created BIGINT", "PRIMARY KEY(post, user_id)"]
+TABLES["sessions"].append("seen BIGINT")
+TABLES["stories"].append("visibility TEXT")
+INDEXES.append("CREATE INDEX IF NOT EXISTS reports_user ON reports(user_id)")
+
+
+def backfill_safety(c):
+    c.execute("update stories set visibility=? where visibility is null", ("link",))
+
 # Columns the first release named `user`, a reserved word in Postgres.
 RENAMED = ("access", "blocks", "prefs")
 
@@ -267,6 +280,7 @@ def backfill(c):
                          "where s.city is null").fetchall():
         c.execute("update stories set owner=?, city=? where id=?",
                   (row["owner"], json.loads(row["body"]).get("city"), row["id"]))
+    backfill_safety(c)
 
 
 def wipe(store=None):
