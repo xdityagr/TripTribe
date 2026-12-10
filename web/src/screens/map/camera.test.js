@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  CORAL, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, project, routeLook,
-  routeWidths, toGoogleZoom, toUnit, fromUnit, unproject, visibleBounds,
-} from "./camera.js";
+import { CORAL, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, fromUnit, liftFor, padOf, project, routeFlow, routeLook, routeWidths, toGoogleZoom, toUnit, unproject, visibleBounds } from "./camera.js";
 import { cameraPad, centreShift, fitPad } from "./sheet.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
@@ -162,4 +159,21 @@ test("Google's logo rises above the sheet, but never under the search bar and ch
 test("a fit leaves room for a whole photo pin and its name at every edge, and never closes the view", () => {
   assert.deepEqual(fitPad({ top: 132, bottom: 300, left: 28, right: 68 }, 844), { top: 162, bottom: 346, left: 54, right: 94 });
   assert.deepEqual(fitPad({ top: 132, bottom: 640, left: 28, right: 68 }, 844), { top: 162, bottom: 602, left: 54, right: 94 });
+});
+
+test("the route flows: ride dashes and walk dots move along it, about 18 px a second, and wrap", () => {
+  const look = routeLook(14, "#ffffff");
+  const off = (icon) => parseFloat(icon.offset);
+  const rep = parseFloat(look.ride.icons[0].repeat);
+  assert.equal(off(routeFlow(look, 0).ride.icons[0]), 0);
+  const second = routeFlow(look, 1000);
+  assert.ok(Math.abs(off(second.ride.icons[0]) - (18 % rep)) < 0.01, second.ride.icons[0].offset);
+  assert.ok(off(routeFlow(look, 60000).ride.icons[0]) < rep);
+  // walked legs stay solid coral, with soft light dots moving along them
+  assert.equal(second.walk.icons.length, 1);
+  const dot = second.walk.icons[0];
+  assert.ok(dot.icon.fillOpacity > 0 && dot.icon.fillColor === "#ffffff");
+  assert.ok(off(dot) > 0 && off(dot) < parseFloat(dot.repeat));
+  // the flow changes only the icons: colours and widths stay the look's
+  assert.equal(second.ride.icons[0].icon.strokeColor, look.ride.icons[0].icon.strokeColor);
 });

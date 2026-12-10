@@ -54,8 +54,9 @@ class FakeMap {
   }
   getCenter() { return new LatLng(this.center.lat, this.center.lng); }
   getZoom() { return this.zoom; }
-  moveCamera({ center, zoom }) {
+  moveCamera({ center, zoom, tilt }) {
     this.moves++;
+    if (tilt != null) this.tilt = tilt;
     if (center) this.center = center;
     if (zoom != null) {
       const changed = zoom !== this.zoom;
@@ -319,4 +320,52 @@ test("a tap on the map says where, with the browser's event; removing lets every
   assert.equal(container.listeners.wheel.size, 0);
   gm.trigger("click", { latLng: new LatLng(1, 2), domEvent });
   assert.equal(taps.length, 1);
+});
+
+const ROUTE_DATA = { type: "FeatureCollection", features: [
+  { type: "Feature", properties: { walk: false }, geometry: { type: "LineString", coordinates: [[77.2, 28.6], [77.21, 28.61]] } },
+  { type: "Feature", properties: { walk: true }, geometry: { type: "LineString", coordinates: [[77.21, 28.61], [77.22, 28.6]] } },
+] };
+
+test("the route flows on its own clock while it is shown, and stays still for reduced motion", () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = (fn) => (frames.push(fn), frames.length);
+  globalThis.cancelAnimationFrame = () => {};
+  try {
+    const { map } = open();
+    map.setRoute(ROUTE_DATA);
+    assert.equal(map.flowing(), true);
+    const ride = lines.filter((l) => l.map && l.ttRole === "ride").at(-1);
+    const walk = lines.filter((l) => l.map && l.ttRole === "walk").at(-1);
+    frames.at(-1)(performance.now() + 1000);
+    assert.notEqual(ride.opts.icons[0].offset, "0");
+    assert.equal(walk.opts.icons.length, 1);
+    map.setRoute({ type: "FeatureCollection", features: [] });
+    assert.equal(map.flowing(), false);
+    globalThis.matchMedia = (q) => ({ matches: q.includes("reduce") });
+    const still = open().map;
+    still.setRoute(ROUTE_DATA);
+    assert.equal(still.flowing(), false);
+  } finally {
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+    delete globalThis.matchMedia;
+  }
+});
+
+test("on Google's vector map a move can tilt (pitch) and level again; the flat map stays flat", () => {
+  const { map, gm } = open({ mapId: "4f1c2b9e8d7a6c5b" });
+  gm.getRenderingType = () => "VECTOR";
+  assert.equal(map.canTilt(), true);
+  map.easeTo({ center: [77.21, 28.61], pitch: 35, duration: 0 });
+  assert.equal(gm.tilt, 35);
+  assert.equal(map.getPitch(), 35);
+  map.easeTo({ pitch: 0, duration: 0 });
+  assert.equal(map.getPitch(), 0);
+  const flat = open();
+  flat.gm.getRenderingType = () => "RASTER";
+  assert.equal(flat.map.canTilt(), false);
+  flat.map.easeTo({ pitch: 35, duration: 0 });
+  assert.equal(flat.map.getPitch(), 0);
+  assert.equal(flat.gm.tilt, undefined);
 });

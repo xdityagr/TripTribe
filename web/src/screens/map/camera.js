@@ -183,6 +183,28 @@ export function routeLook(zoom, halo) {
   };
 }
 
+// The route, flowing: `ms` into the flow, the ride legs' dashes and soft light dots on the walked
+// legs move along the route (the way you'll go) at FLOW px a second, wrapping at their repeat.
+// Only the icons change: setOptions(routeFlow(look, ms)[role]) on each line.
+const FLOW = 18; // px a second: calm
+const DOT = "M -1,0 a 1,1 0 1,0 2,0 a 1,1 0 1,0 -2,0";
+export function routeFlow(look, ms) {
+  const moved = (Math.max(0, ms) / 1000) * FLOW;
+  const ride = look.ride.icons[0];
+  const rideRepeat = parseFloat(ride.repeat) || 1;
+  const w = look.walk.strokeWeight;
+  const dotRepeat = Math.round(7 * w);
+  return {
+    ride: { icons: [{ ...ride, offset: `${(moved % rideRepeat).toFixed(2)}px` }] },
+    walk: {
+      icons: [{
+        icon: { path: DOT, fillColor: "#ffffff", fillOpacity: 0.85, strokeOpacity: 0, scale: Math.max(1, w * 0.32) },
+        offset: `${((moved % dotRepeat) || 0.01).toFixed(2)}px`, repeat: `${dotRepeat}px`,
+      }],
+    },
+  };
+}
+
 // How far up (px) Google's logo and credits move to clear a sheet `bottom` px tall, on a map
 // `height` px tall whose top `top` px are under the search bar and chips: above the sheet, but
 // never under those (they keep `room` px for themselves).

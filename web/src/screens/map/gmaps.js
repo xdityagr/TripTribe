@@ -2,22 +2,24 @@
 // it the same way. Loaded only when the server has Places on (load.js loadGoogle).
 //
 // What it answers, in MapLibre's words and MapLibre's zoom numbers (camera.js):
-//   getZoom getCenter getBounds project unproject getBearing (0) getPitch (0) isMoving loaded
+//   getZoom getCenter getBounds project unproject getBearing (0) getPitch isMoving loaded
 //   jumpTo easeTo flyTo fitBounds panTo zoomTo zoomIn zoomOut (center, zoom, offset, padding,
-//   duration, speed, curve, maxZoom, linear, essential; a move stops for a person's gesture)
+//   duration, speed, curve, maxZoom, linear, essential, pitch; a move stops for a person's gesture)
 //   getPadding setPadding resetNorth stop resize remove getContainer getCanvas
 //   on off once: load move movestart moveend zoom zoomstart dragstart drag dragend click
 //     (rotate and rotatestart never fire: the map doesn't turn, so the compass never shows)
 //   getSource("tt-route").setData(geojson): the trip route as polylines
 // and, for Google alone:
 //   setTheme("light" | "dark"): repaints the map's styles and the route's casing
+//   canTilt(): whether moves may tilt (pitch): only Google's vector map (a Map ID) can
+//   flowing(): whether the route is flowing (it flows while shown, unless motion is reduced)
 //   setInsets({ top, bottom }): px the screen's own chrome covers at the top (search, chips) and
 //     the bottom (the sheet at its rest). Google's logo and credits are lifted above `bottom`,
 //     unaltered, never higher than just under `top`.
 // Pins are lib.Marker as MapLibre has it ({ element, anchor }, setLngLat, addTo, remove), all
 // drawn by one OverlayView with the same anchors.
 import {
-  anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, project, routeLook,
+  anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, project, routeFlow, routeLook,
   toGoogleZoom, unproject, visibleBounds,
 } from "./camera.js";
 import { googlePaletteFor, googleStyle } from "./style.js";
@@ -134,6 +136,9 @@ export function googleEngine(g) {
       this._lastEnd = "";
       this._route = [];
       this._routeWidth = "";
+      this._look = null;
+      this._flow = null;
+      this._tilt = 0;
       // With a Map ID Google draws its vector map, styled in Cloud Console; its colour scheme is
       // fixed when the map is made, so a change of theme makes a new map (MapCanvas does that).
       const mapId = opts.mapId || null;
@@ -257,8 +262,18 @@ export function googleEngine(g) {
     _clampZoom(z) {
       return Math.max(this._minZoom, Math.min(this._maxZoom, z));
     }
-    _set({ centre, zoom }) {
-      this._gm.moveCamera({ center: { lat: centre.lat, lng: centre.lon }, zoom: toGoogleZoom(this._clampZoom(zoom)) });
+    _set({ centre, zoom }, tilt) {
+      const cam = { center: { lat: centre.lat, lng: centre.lon }, zoom: toGoogleZoom(this._clampZoom(zoom)) };
+      if (Number.isFinite(tilt)) {
+        cam.tilt = tilt;
+        this._tilt = tilt;
+      }
+      this._gm.moveCamera(cam);
+    }
+    // The tilt a move ends on (o.pitch, in degrees, kept between 0 and 45), or null to keep it.
+    _pitchFor(o) {
+      if (!Number.isFinite(o.pitch) || !this.canTilt()) return null;
+      return Math.max(0, Math.min(45, o.pitch));
     }
     // Where a move ends: { centre, zoom }. Padding given to a move stays on the map, as MapLibre
     // keeps it; an offset is for this move alone.
@@ -276,8 +291,11 @@ export function googleEngine(g) {
     _run(path, duration, o = {}) {
       this.stop();
       this._fire("movestart");
+      const pitch = this._pitchFor(o);
+      const from = this._tilt;
+      const tiltAt = (k) => (pitch === null ? undefined : from + (pitch - from) * k);
       if (!(duration > 0) || (reducedMotion() && !o.essential)) {
-        this._set(path.at(1));
+        this._set(path.at(1), tiltAt(1));
         this._moveEnd();
         return this;
       }
@@ -287,7 +305,8 @@ export function googleEngine(g) {
       const tick = (now) => {
         if (this._anim !== run) return;
         const t = Math.min(1, (now - t0) / duration);
-        this._set(path.at(t >= 1 ? 1 : easing(t)));
+        const k = t >= 1 ? 1 : easing(t);
+        this._set(path.at(k), tiltAt(k));
         if (t < 1) run.raf = requestAnimationFrame(tick);
         else {
           this._anim = null;
@@ -380,7 +399,10 @@ export function googleEngine(g) {
       return 0;
     }
     getPitch() {
-      return 0;
+      return this._tilt;
+    }
+    canTilt() {
+      return this.fixedTheme && this._gm.getRenderingType?.() === "VECTOR";
     }
     resetNorth() {
       return this;
@@ -425,6 +447,7 @@ export function googleEngine(g) {
         }
       }
       this._styleRoute(true);
+      this._flowRoute();
       return this;
     }
     _styleRoute(force = false) {
@@ -433,7 +456,34 @@ export function googleEngine(g) {
       const key = `${look.casing.strokeColor}|${look.casing.strokeWeight}|${look.walk.strokeWeight}`;
       if (!force && key === this._routeWidth) return;
       this._routeWidth = key;
+      this._look = look;
       for (const line of this._route) line.setOptions(look[line.ttRole]);
+    }
+    // The route flows (routeFlow) while it is shown: its own clock, about 30 frames a second,
+    // paused while the page is hidden. Never for reduced motion, nor without frames to draw on.
+    _flowRoute() {
+      const want = this._route.length > 0 && !reducedMotion() && typeof globalThis.requestAnimationFrame === "function";
+      if (!want) {
+        if (this._flow) globalThis.cancelAnimationFrame?.(this._flow.raf);
+        this._flow = null;
+        return;
+      }
+      if (this._flow) return;
+      const flow = { raf: 0, t0: performance.now(), last: 0 };
+      const tick = (now) => {
+        if (this._flow !== flow) return;
+        if (now - flow.last >= 33 && !globalThis.document?.hidden && this._look) {
+          flow.last = now;
+          const moving = routeFlow(this._look, now - flow.t0);
+          for (const line of this._route) if (line.ttRole !== "casing") line.setOptions(moving[line.ttRole]);
+        }
+        flow.raf = requestAnimationFrame(tick);
+      };
+      this._flow = flow;
+      flow.raf = requestAnimationFrame(tick);
+    }
+    flowing() {
+      return !!this._flow;
     }
 
     // ---- theme and the screen's chrome ----
