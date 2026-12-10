@@ -28,7 +28,7 @@ import { CodeSheet, shareProfile } from "./people/CodeSheet";
 import { PostGrid } from "./people/PostGrid";
 import { useLoad } from "./people/hooks.js";
 
-const SHEETS = ["name", "home", "learn", "style", "credits", "privacy", "signout", "code"];
+const SHEETS = ["name", "home", "learn", "style", "credits", "privacy", "signout", "everywhere", "code"];
 const ease = [0.32, 0.72, 0, 1];
 
 // Profile: your cover and traveller card (photo, @username, bio, languages, trips, tribe and
@@ -83,13 +83,14 @@ function ProfileMain({ section }) {
       setBusy(false);
     }
   };
-  const signOut = async () => {
+  // everywhere: every session of the account ends, on other phones and browsers too.
+  const signOut = async (everywhere = false) => {
     setBusy(true);
     try {
-      await api("auth/signout", {});
+      await api("auth/signout", everywhere ? { everywhere: true } : {});
       await reload();
       setSheet(null);
-      notify("Signed out. See you soon.");
+      notify(everywhere ? "Signed out on every device. See you soon." : "Signed out. See you soon.");
       go("home");
     } catch (e) {
       notify(e.message);
@@ -227,7 +228,9 @@ function ProfileMain({ section }) {
           <PrivacySheet open={sheet === "privacy"} onClose={() => setSheet(null)} data={data} busy={busy}
             onSave={(privacy) => save({ privacy }, "Privacy saved", { close: false })} />
           <SignOutSheet open={sheet === "signout"} onClose={() => setSheet(null)} busy={busy} email={account.email}
-            onConfirm={signOut} />
+            onConfirm={() => signOut()} />
+          <SignOutSheet open={sheet === "everywhere"} onClose={() => setSheet(null)} busy={busy} email={account.email}
+            everywhere onConfirm={() => signOut(true)} />
           <CodeSheet open={sheet === "code"} onClose={() => setSheet(null)} person={person} />
         </>
       )}

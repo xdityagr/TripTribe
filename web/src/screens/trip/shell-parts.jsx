@@ -157,7 +157,7 @@ export function MoreSheet({ open, onClose, trip, go }) {
     onClose();
     go(`trip/${trip.id}/${tab}`);
   };
-  // The Tribe opens its composer with this trip attached.
+  // The Tribe opens its composer with this trip attached. Only the organiser can post a trip there.
   const toTribe = () => {
     onClose();
     try {
@@ -165,13 +165,16 @@ export function MoreSheet({ open, onClose, trip, go }) {
     } catch {}
     go("community");
   };
+  const first = trip.owner ? 1 : 0; // where the rows after "Share to Tribe" start, for their stagger
   return (
     <Sheet open={open} onClose={onClose} title={`Your ${trip.city} trip`}>
       <div className="tt-trip-rows">
-        <SheetRow i={0} icon="tribe" title="Share to Tribe" sub="Post the plan for travellers to see and copy" onClick={toTribe} />
-        <SheetRow i={1} icon="share" title="Share story" sub="Turn the trip into a story to send" onClick={to("journal")} />
-        <SheetRow i={2} icon="scroll" title="Export" sub="Keep the itinerary offline" onClick={to("journal")} />
-        <SheetRow i={3} icon="link" title="Invite" sub="Plan together with a link" onClick={to("people")} />
+        {trip.owner && (
+          <SheetRow i={0} icon="tribe" title="Share to Tribe" sub="Post the plan for travellers to see and copy" onClick={toTribe} />
+        )}
+        <SheetRow i={first} icon="share" title="Share story" sub="Turn the trip into a story to send" onClick={to("journal")} />
+        <SheetRow i={first + 1} icon="scroll" title="Export" sub="Keep the itinerary offline" onClick={to("journal")} />
+        <SheetRow i={first + 2} icon="link" title="Invite" sub="Plan together with a link" onClick={to("people")} />
       </div>
     </Sheet>
   );

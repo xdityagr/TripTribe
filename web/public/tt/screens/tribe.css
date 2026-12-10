@@ -1573,3 +1573,10 @@
 .tt-tribe-mine-empty-ic {
   color: var(--tt-ink);
 }
+/* Who sees the story, under the lead; a guest gets a sign-in card in its place. */
+.tt-tribe-mine-aud {
+  margin-top: 16px;
+}
+.tt-tribe-mine-guest {
+  margin-bottom: 0;
+}

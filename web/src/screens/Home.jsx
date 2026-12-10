@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useApp } from "../app/context.js";
 import { api } from "../app/api.js";
+import { failure } from "../app/signin.js";
 import { todayIso } from "../app/format.js";
 import { useSaved } from "../app/saved.js";
 import { HomeHeader } from "./home/Header";
@@ -74,11 +75,11 @@ export default function Home() {
   const onJoin = async (post) => {
     setJoining(post.id);
     try {
-      await api("community/" + post.id, { op: "request" });
+      await api("community/" + encodeURIComponent(post.id), { op: "request" });
       community.setPosts((list) => list.map((p) => (p.id === post.id ? { ...p, status: "Requested" } : p)));
       notify(`Asked ${post.host || "the host"} if you can join. You'll hear back in Tribe.`, { label: "Tribe", onPress: () => go("community") });
     } catch (e) {
-      notify(e.message);
+      notify(...failure(e, go)); // a guest gets a Sign in button
     } finally {
       setJoining(null);
     }
