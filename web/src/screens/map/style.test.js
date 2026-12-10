@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ATTRIBUTION, DARK, ENGLISH, HIDDEN_IDS, PALETTE, PALETTES, STYLE_URL, paintsFor, paletteFor, restyle } from "./style.js";
+import {
+  ATTRIBUTION, DARK, ENGLISH, GOOGLE_PALETTES, HIDDEN_IDS, PALETTE, PALETTES, STYLE_URL, googlePaletteFor, googleStyle,
+  paintsFor, paletteFor, restyle,
+} from "./style.js";
 
 const nameField = ["case", ["has", "name:nonlatin"], ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]],
   ["coalesce", ["get", "name_en"], ["get", "name"]]];
@@ -167,4 +170,70 @@ test("runways and airport areas are no brighter than a road, on either map", () 
       for (const [, colour] of paintsFor(asLayer(layer), palette)) assert.ok(lum(colour) <= lum(palette.road), `${id} ${colour}`);
     }
   }
+});
+
+// ---- Google's base map ----
+const FEATURES = /^(all|administrative(\.(country|province|locality|neighborhood|land_parcel))?|landscape(\.(man_made|natural(\.(landcover|terrain))?))?|poi(\.(attraction|business|government|medical|park|place_of_worship|school|sports_complex))?|road(\.(highway(\.controlled_access)?|arterial|local))?|transit(\.(line|station(\.(airport|bus|rail))?))?|water)$/;
+const ELEMENTS = /^(all|geometry(\.(fill|stroke))?|labels(\.(icon|text(\.(fill|stroke))?))?)$/;
+const STYLERS = new Set(["color", "visibility", "weight", "saturation", "lightness", "hue", "gamma", "invert_lightness"]);
+const rule = (style, featureType, elementType) =>
+  style.find((r) => r.featureType === featureType && r.elementType === elementType)?.stylers;
+
+test("Google styles are plain JSON rules Google understands", () => {
+  for (const theme of ["light", "dark"]) {
+    const style = googleStyle(theme);
+    assert.ok(Array.isArray(style) && style.length > 10);
+    assert.deepEqual(JSON.parse(JSON.stringify(style)), style);
+    for (const r of style) {
+      assert.deepEqual(Object.keys(r).filter((k) => !["featureType", "elementType", "stylers"].includes(k)), []);
+      if (r.featureType) assert.match(r.featureType, FEATURES);
+      if (r.elementType) assert.match(r.elementType, ELEMENTS);
+      assert.ok(Array.isArray(r.stylers) && r.stylers.length > 0);
+      for (const s of r.stylers) {
+        assert.equal(Object.keys(s).length, 1, JSON.stringify(s));
+        const [k, v] = Object.entries(s)[0];
+        assert.ok(STYLERS.has(k), k);
+        if (k === "color") assert.match(v, /^#[0-9a-f]{6}$/);
+        if (k === "visibility") assert.ok(["on", "off", "simplified"].includes(v));
+      }
+    }
+  }
+});
+
+test("the light Google map: warm land, white roads on soft casings, green parks, blue water, quiet labels", () => {
+  const s = googleStyle("light");
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f1efe9" }]);
+  assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: "#ffffff" }]);
+  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e3ddd1" }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#d2e6c9" }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#c3dbea" }]);
+  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#8f949c" }]);
+  assert.equal(googlePaletteFor("light"), GOOGLE_PALETTES.light);
+  assert.equal(googlePaletteFor("nope"), GOOGLE_PALETTES.light);
+  assert.deepEqual(googleStyle(), s);
+});
+
+test("our pins replace Google's: no POI icons, no business names; transit lines stay, faint", () => {
+  for (const theme of ["light", "dark"]) {
+    const s = googleStyle(theme);
+    assert.deepEqual(rule(s, "poi", "labels.icon"), [{ visibility: "off" }]);
+    assert.deepEqual(rule(s, "poi.business", undefined), [{ visibility: "off" }]);
+    const line = rule(s, "transit.line", "geometry");
+    assert.ok(line && !line.some((x) => x.visibility === "off"));
+    assert.ok(line.find((x) => x.weight).weight < 1);
+  }
+});
+
+test("the dark Google map takes the dark palette: dark land, roads and water, light labels", () => {
+  const s = googleStyle("dark");
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: DARK.land }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: DARK.water }]);
+  assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: DARK.road }]);
+  for (const r of s) {
+    const c = r.stylers.find((x) => x.color)?.color;
+    if (!c) continue;
+    if (r.elementType === "labels.text.fill") assert.ok(ratio(c, DARK.land) >= 4.5, `${r.featureType || "all"} label ${c}`);
+    else assert.ok(lum(c) < 0.1, `${r.featureType || "all"} ${r.elementType} ${c} is too bright for the dark map`);
+  }
+  assert.equal(GOOGLE_PALETTES.dark.routeCasing, DARK.routeCasing);
 });
