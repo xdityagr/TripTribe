@@ -3,6 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <script>
+      /* Phones: the app is laid out about 18% wider than the screen and shown to fit, so the map and
+         every screen get the room (web/src/app/fit.test.js). Never wider than the app's 480px column;
+         tablets, landscape phones and desktop keep the plain viewport. An iPhone gets the scale as its
+         most, so tapping a search box doesn't zoom the page (pinching still zooms). */
+      (function () {
+        var PLAIN = "width=device-width,initial-scale=1,viewport-fit=cover";
+        var meta = document.querySelector('meta[name="viewport"]');
+        var ios = /iPhone|iPod/.test(navigator.userAgent);
+        var touch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        function ttViewport(dw) {
+          if (!touch || !(dw > 0) || dw >= 600) return PLAIN;
+          var w = Math.min(480, Math.round(dw / 0.85));
+          var s = Math.round((dw / w) * 1000) / 1000;
+          return "width=" + w + ",initial-scale=" + s + (ios ? ",maximum-scale=" + s : "") + ",viewport-fit=cover";
+        }
+        function fit() {
+          meta.setAttribute("content", ttViewport(document.documentElement.clientWidth));
+        }
+        fit();
+        window.addEventListener("orientationchange", function () {
+          meta.setAttribute("content", PLAIN); // measure the turned screen at its plain width, then fit
+          requestAnimationFrame(fit);
+        });
+      })();
+    </script>
     <meta name="theme-color" content="#ffffff" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

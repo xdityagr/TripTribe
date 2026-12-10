@@ -42,6 +42,7 @@ body:has(.tt-map) {
   width: 0;
   height: 0;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  margin-bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom)); /* the navbar's room, for the map's layout */
   visibility: hidden;
   pointer-events: none;
 }
@@ -1081,12 +1082,25 @@ body:has(.tt-map) {
   flex-direction: column;
   overflow: hidden;
   border-radius: 30px 30px 0 0;
-  background: rgba(var(--tt-card-rgb), 0.97);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--tt-map-edge), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06),
+  /* the search bar's liquid glass: the map shows through, blurred */
+  background: var(--tt-map-glass);
+  backdrop-filter: var(--tt-map-glass-filter);
+  -webkit-backdrop-filter: var(--tt-map-glass-filter);
+  box-shadow: inset 0 1px 0 var(--tt-map-rim), 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06),
     0 -18px 44px -24px rgba(var(--tt-shadow-rgb), 0.42);
   outline: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-map-sheet {
+    background: rgba(var(--tt-card-rgb), 0.97);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-map-sheet {
+    background: rgba(var(--tt-card-rgb), 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 .tt-map-sheet-grab {
   flex: none;
@@ -2638,7 +2652,7 @@ body:has(.tt-map) .tt-nav {
 }
 body:has(.tt-map.has-card) .tt-nav,
 body:has(.tt-map.has-search) .tt-nav {
-  translate: 0 calc(100% + var(--tt-nav-bottom) + 24px + env(safe-area-inset-bottom));
+  translate: 0 calc(100% + var(--tt-nav-bottom) + 24px);
   visibility: hidden; /* and out of the tab order and the accessibility tree */
   transition: translate 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.34s;
 }

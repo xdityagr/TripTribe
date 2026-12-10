@@ -553,7 +553,7 @@
   position: fixed;
   z-index: 45;
   right: max(var(--tt-gutter), calc(50vw - 240px + var(--tt-gutter)));
-  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 20px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 20px);
   display: flex;
   align-items: center;
   gap: 9px;

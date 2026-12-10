@@ -56,7 +56,7 @@
   z-index: 70;
   left: var(--tt-nav-inset);
   right: var(--tt-nav-inset);
-  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px);
   max-width: 440px;
   margin: 0 auto;
   display: flex;

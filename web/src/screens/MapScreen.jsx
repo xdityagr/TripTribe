@@ -26,8 +26,8 @@ import { DEVICE_ZOOM, catchUp, cityPoint, nearestCities, openOn, readLocated } f
 import { activeTrip, dayFor, dayStops, routeLines } from "./map/trip.js";
 
 // Layout, real px. The list sheet runs to the bottom edge under the floating navbar, so it keeps
-// the navbar's height (--tt-nav-h + --tt-nav-bottom) and a gap clear under its content.
-const NAV_SPACE = 72 + 24 + 14;
+// the navbar's room (--tt-nav-h + --tt-nav-bottom, measured) and a gap clear under its content.
+const NAV_GAP = 14;
 const RAIL = 86; // what a trip's peek shows under its header: a row of stops
 const POSTERS = 252; // what the picks' peek shows: the carousel of photo cards
 const CARDS = 206; // what a layer's peek shows: its first photo card
@@ -52,7 +52,7 @@ const PLACE_TILT = 30; // degrees: enough for the buildings to stand up, not so 
 // The screen's size, where the layer chips end and the safe areas (a phone's notch and home bar),
 // measured from the page so the sheets' rests and the camera agree with the CSS.
 function useLayout(root) {
-  const [lay, setLay] = useState(() => ({ w: window.innerWidth, h: window.innerHeight, chips: 116, top: 0, bottom: 0 }));
+  const [lay, setLay] = useState(() => ({ w: window.innerWidth, h: window.innerHeight, chips: 116, top: 0, bottom: 0, nav: 82 }));
   useLayoutEffect(() => {
     const read = () => {
       const el = root.current;
@@ -64,6 +64,7 @@ function useLayout(root) {
         w: Math.round(box.width), h: Math.round(box.height),
         chips: chip ? Math.round(chip.getBoundingClientRect().bottom - box.top) : 116,
         top: parseFloat(probe.paddingTop) || 0, bottom: parseFloat(probe.paddingBottom) || 0,
+        nav: parseFloat(probe.marginBottom) || 82,
       };
       setLay((l) => (Object.keys(next).every((k) => l[k] === next[k]) ? l : next));
     };
@@ -140,7 +141,7 @@ export default function MapScreen() {
   // to a move stays on the map and would then be added to every later fit's padding.
   const sheetTop = lay.chips + 32; // at its top rest the list keeps Google's logo in sight under the chips
   const cardTop = CARD_GAP + lay.top;
-  const listClear = NAV_SPACE + lay.bottom;
+  const listClear = lay.nav + NAV_GAP;
   const listHead = summary ? 0 : kind ? 150 : 104; // about what the header (and its pills) takes
   const listRest = summary ? RAIL : Math.max(RAIL, Math.min(kind ? CARDS : POSTERS, Math.round(lay.h * PEEK_MAX) - listClear - listHead));
   const listGeo = { screen: lay.h, top: sheetTop, rest: listRest, clear: listClear, half: 0.6 };

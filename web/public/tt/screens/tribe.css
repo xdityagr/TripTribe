@@ -3,7 +3,7 @@
 
 .tt-tribe {
   padding: calc(env(safe-area-inset-top) + 22px) var(--tt-gutter)
-    calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 40px + env(safe-area-inset-bottom));
+    calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 40px);
 }
 /* Cards also render in the composer's preview, which sits in a sheet outside .tt-tribe. */
 .tt-tribe h2,

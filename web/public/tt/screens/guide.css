@@ -71,7 +71,7 @@
 }
 
 .tt-guide-body {
-  padding: 0 var(--tt-gutter) calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 40px + env(safe-area-inset-bottom));
+  padding: 0 var(--tt-gutter) calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 40px);
 }
 
 /* When to go: a ticket with the year ribbon, then the day cost and the usual ride. */

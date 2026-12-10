@@ -152,7 +152,9 @@
 
   --tt-nav-h: 72px;
   --tt-nav-inset: 20px;
-  --tt-nav-bottom: 24px;
+  /* the navbar's distance from the screen's bottom edge, the home indicator's room included: just
+     clear of it on an iPhone, 10px where there is none. Full screen, as an app. */
+  --tt-nav-bottom: max(10px, calc(env(safe-area-inset-bottom) - 4px));
 
   --tt-glass-bar: rgba(255, 255, 255, 0.34);
   --tt-glass-filter: blur(16px) saturate(200%) brightness(1.06);

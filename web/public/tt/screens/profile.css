@@ -1561,7 +1561,7 @@ button.tt-profile-pass-stat:focus-visible,
   z-index: 30;
   left: 0;
   right: 0;
-  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 12px);
   width: calc(100% - 2 * var(--tt-nav-inset));
   max-width: calc(480px - 2 * var(--tt-nav-inset));
   margin: 0 auto;

@@ -14,7 +14,7 @@ body:has(.tt-app) {
   overflow-x: clip;
 }
 .tt-app.has-nav .tt-main {
-  padding-bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 24px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 24px);
 }
 @media (min-width: 600px) {
   body:has(.tt-app) {
