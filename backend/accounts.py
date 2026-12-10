@@ -9,6 +9,8 @@ import os
 import re
 import secrets
 import time
+from functools import lru_cache
+from pathlib import Path
 from urllib.request import urlopen
 import jwt
 from cryptography.x509 import load_pem_x509_certificate
@@ -138,6 +140,53 @@ def emulator_host():
     return host if host and not production() else None
 
 
+# The web app's Firebase settings. backend/firebase_web.json holds the project's public web config,
+# so a local server signs in for real with no setup. FIREBASE_* environment variables win over it;
+# naming another project drops the committed values entirely. The emulator never uses them: it runs
+# its own demo project (the one in .firebaserc).
+WEB_CONFIG = Path(__file__).with_name("firebase_web.json")
+EMULATOR_PROJECT = "demo-triptribe"
+FIREBASE_ENV = dict(apiKey="FIREBASE_API_KEY", authDomain="FIREBASE_AUTH_DOMAIN", projectId="FIREBASE_PROJECT_ID",
+                    appId="FIREBASE_APP_ID")
+
+
+@lru_cache(maxsize=1)
+def committed_web_config():
+    try:
+        data = json.loads(WEB_CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: data[k] for k in FIREBASE_ENV if isinstance(data.get(k), str) and data[k].strip()}
+
+
+def web_settings():
+    env = {k: os.environ[name].strip() for k, name in FIREBASE_ENV.items() if os.getenv(name, "").strip()}
+    if emulator_host():
+        base = dict(projectId=EMULATOR_PROJECT, apiKey="demo-api-key")
+    else:
+        base = dict(committed_web_config())
+        if env.get("projectId", base.get("projectId")) != base.get("projectId"):
+            base = {}
+    settings = dict(base, **env)
+    if settings.get("projectId"):
+        settings.setdefault("authDomain", settings["projectId"] + ".firebaseapp.com")
+    return settings
+
+
+def firebase_project():
+    """The project ID tokens must be issued for, or None when sign-in isn't set up."""
+    return web_settings().get("projectId")
+
+
+def firebase_config():
+    """What the browser's Firebase SDK needs: {apiKey, authDomain, projectId, appId}, or None."""
+    settings = web_settings()
+    if not settings.get("projectId") or not settings.get("apiKey"):
+        return None
+    return dict(apiKey=settings["apiKey"], authDomain=settings["authDomain"], projectId=settings["projectId"],
+                appId=settings.get("appId"))
+
+
 def dev_auth():
     """Test sign-in without Firebase. Never on Vercel, whatever the environment says."""
     return os.getenv("TT_DEV_AUTH") == "1" and not on_vercel()
@@ -145,7 +194,7 @@ def dev_auth():
 
 def verify_id_token(token):
     """The claims of a Firebase ID token: RS256 against Google's certificates, or unsigned from the emulator."""
-    project = os.getenv("FIREBASE_PROJECT_ID")
+    project = firebase_project()
     if not project:
         fail("Sign-in isn't set up on this server yet.", 503)
     if not isinstance(token, str) or not 20 < len(token) < 8192:
@@ -183,11 +232,7 @@ def verify_id_token(token):
 
 
 def auth_config():
-    project, key = os.getenv("FIREBASE_PROJECT_ID"), os.getenv("FIREBASE_API_KEY")
-    firebase = None
-    if project and key:
-        firebase = dict(apiKey=key, authDomain=os.getenv("FIREBASE_AUTH_DOMAIN") or f"{project}.firebaseapp.com",
-                        projectId=project, appId=os.getenv("FIREBASE_APP_ID") or None)
+    firebase = firebase_config()
     host = emulator_host()
     emulator = (host if host.startswith("http") else "http://" + host) if host and firebase else None
     return dict(firebase=firebase, emulator=emulator, providers=["google", "email"],

@@ -269,6 +269,8 @@ def make_key():
 
 KEY, CERT = make_key()
 OTHER_KEY, _ = make_key()
+# Empty counts as unset, so the committed web config applies.
+NO_FIREBASE_ENV = dict.fromkeys(("FIREBASE_PROJECT_ID", "FIREBASE_API_KEY", "FIREBASE_AUTH_DOMAIN", "FIREBASE_APP_ID"), "")
 
 
 class FirebaseTests(Base):
@@ -335,9 +337,46 @@ class FirebaseTests(Base):
         self.assertEqual(self.sign(self.token(firebase=dict(sign_in_provider="anonymous"))).status_code, 400)
 
     def test_no_project_means_no_sign_in(self):
-        with mock.patch.dict(os.environ, {"FIREBASE_PROJECT_ID": ""}):
+        with mock.patch.dict(os.environ, NO_FIREBASE_ENV), mock.patch.object(accounts, "committed_web_config", dict):
             self.assertEqual(self.sign(self.token()).status_code, 503)
             self.assertIsNone(self.home()["auth"]["firebase"])
+
+    def test_the_committed_project_is_the_default(self):
+        committed = json.loads(accounts.WEB_CONFIG.read_text(encoding="utf-8"))
+        self.assertEqual(committed["projectId"], "triptribe-auth")
+        real = dict(aud="triptribe-auth", iss="https://securetoken.google.com/triptribe-auth")
+        with mock.patch.dict(os.environ, NO_FIREBASE_ENV):
+            # Only what the JS SDK needs for sign-in: no storageBucket or messagingSenderId.
+            self.assertEqual(self.home()["auth"]["firebase"],
+                             {k: committed[k] for k in ("apiKey", "authDomain", "projectId", "appId")})
+            self.assertEqual(self.sign(self.token()).status_code, 401)  # issued for another project
+            self.assertEqual(self.sign(self.token(**real)).status_code, 200)
+
+    def test_environment_variables_win_over_the_committed_project(self):
+        with mock.patch.dict(os.environ, dict(NO_FIREBASE_ENV, FIREBASE_API_KEY="key-2", FIREBASE_APP_ID="1:9:web:9")):
+            self.assertEqual(self.home()["auth"]["firebase"], dict(
+                apiKey="key-2", authDomain="triptribe-auth.firebaseapp.com", projectId="triptribe-auth", appId="1:9:web:9"))
+        # Another project: none of the committed values carry over.
+        with mock.patch.dict(os.environ, dict(NO_FIREBASE_ENV, FIREBASE_PROJECT_ID="other-app", FIREBASE_API_KEY="key-3")):
+            self.assertEqual(self.home()["auth"]["firebase"], dict(
+                apiKey="key-3", authDomain="other-app.firebaseapp.com", projectId="other-app", appId=None))
+            self.assertEqual(self.sign(self.token(aud="triptribe-auth",
+                                                  iss="https://securetoken.google.com/triptribe-auth")).status_code, 401)
+        with mock.patch.dict(os.environ, dict(NO_FIREBASE_ENV, FIREBASE_PROJECT_ID="other-app")):
+            self.assertIsNone(self.home()["auth"]["firebase"])  # no web key for that project
+            other = dict(aud="other-app", iss="https://securetoken.google.com/other-app")
+            self.assertEqual(self.sign(self.token(**other)).status_code, 200)  # verifying needs only the project
+
+    def test_the_emulator_keeps_its_own_demo_project(self):
+        committed = dict(aud="triptribe-auth", iss="https://securetoken.google.com/triptribe-auth")
+        with mock.patch.dict(os.environ, dict(NO_FIREBASE_ENV, FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099")):
+            auth = self.home()["auth"]
+            self.assertEqual((auth["firebase"]["projectId"], auth["firebase"]["authDomain"], auth["emulator"]),
+                             ("demo-triptribe", "demo-triptribe.firebaseapp.com", "http://127.0.0.1:9099"))
+            self.assertNotIn(json.loads(accounts.WEB_CONFIG.read_text(encoding="utf-8"))["apiKey"], str(auth))
+            self.assertEqual(self.sign(jwt.encode(self.claims(**committed), None, algorithm="none")).status_code, 401)
+            self.assertEqual(self.sign(self.token(**committed)).status_code, 401)
+            self.assertEqual(self.sign(jwt.encode(self.claims(), None, algorithm="none")).status_code, 200)
 
     def test_certificates_that_cannot_be_fetched_mean_try_again(self):
         def offline():

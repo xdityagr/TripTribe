@@ -15,7 +15,8 @@ from pathlib import Path
 _HOME = tempfile.mkdtemp(prefix="tt-tests-")
 atexit.register(shutil.rmtree, _HOME, True)
 os.environ["TRIPTRIBE_DATA"] = _HOME
-for _name in ("DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "FIREBASE_AUTH_EMULATOR_HOST", "VERCEL", "TT_ENV"):
+for _name in ("DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "FIREBASE_AUTH_EMULATOR_HOST", "FIREBASE_PROJECT_ID",
+              "FIREBASE_API_KEY", "FIREBASE_AUTH_DOMAIN", "FIREBASE_APP_ID", "TT_AUTH_PHONE", "VERCEL", "TT_ENV"):
     os.environ.pop(_name, None)
 os.environ["TT_DEV_AUTH"] = "1"
 
