@@ -294,15 +294,20 @@ test("the cloud styles carry the app's palette and leave the places to our pins"
   }
 });
 
-test("the dark map is neutral charcoal, neither navy nor brown, with muted pastel water", () => {
+test("the dark map is neutral charcoal with lively pastel accents: streets that read, green parks, deep blue water, lavender highways", () => {
   const D = GOOGLE_PALETTES.dark;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   for (const key of ["land", "urban", "building", "buildingLine", "road", "casing", "arterial", "arterialCasing", "halo"]) {
     const c = rgb(D[key]);
     assert.ok(Math.max(...c) - Math.min(...c) <= 6, `${key} ${D[key]} is tinted`);
   }
-  const [r, g, b] = rgb(D.water);
-  assert.ok(b > r && b - r <= 24 && b - g <= 14, `water ${D.water} is not a muted blue`);
+  assert.ok(ratio(D.road, D.land) >= 1.6, `streets ${D.road} don't stand out from the land`);
+  const [pr, pg, pb] = rgb(D.park);
+  assert.ok(pg - pr >= 20 && pg - pb >= 8, `parks ${D.park} don't read green`);
+  const [wr, , wb] = rgb(D.water);
+  assert.ok(wb - wr >= 30 && lum(D.water) < 0.05, `water ${D.water} isn't a deep blue`);
+  const [hr, , hb] = rgb(D.motorway);
+  assert.ok(hb - hr >= 30, `highways ${D.motorway} aren't lavender`);
 });
 
 test("the cloud style files in docs/map-styles are the code's styles, as Cloud Console imports them", () => {

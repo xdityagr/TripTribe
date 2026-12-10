@@ -1,56 +1,56 @@
 {
   "variant": "dark",
-  "backgroundColor": "#1b1c1f",
+  "backgroundColor": "#18191c",
   "styles": [
     {
       "id": "natural.land",
       "geometry": {
-        "fillColor": "#1b1c1f"
+        "fillColor": "#18191c"
       },
       "label": {
-        "textFillColor": "#a2a7b0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#b4b9c3",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "natural.land.landCover.forest",
       "geometry": {
-        "fillColor": "#1d2924"
+        "fillColor": "#1c3327"
       }
     },
     {
       "id": "natural.land.landCover.shrub",
       "geometry": {
-        "fillColor": "#1d2924"
+        "fillColor": "#1c3327"
       }
     },
     {
       "id": "infrastructure.urbanArea",
       "geometry": {
-        "fillColor": "#1e1f22"
+        "fillColor": "#1b1c1f"
       }
     },
     {
       "id": "infrastructure.building",
       "geometry": {
-        "fillColor": "#26272b",
-        "strokeColor": "#2d2e33"
+        "fillColor": "#232428",
+        "strokeColor": "#2b2c31"
       }
     },
     {
       "id": "natural.water",
       "geometry": {
-        "fillColor": "#1a2630"
+        "fillColor": "#17324a"
       },
       "label": {
-        "textFillColor": "#8aa9c0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#9cc3e0",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "pointOfInterest",
       "geometry": {
-        "fillColor": "#1e1f22"
+        "fillColor": "#1b1c1f"
       },
       "label": {
         "visible": false
@@ -59,23 +59,23 @@
     {
       "id": "pointOfInterest.recreation.park",
       "geometry": {
-        "fillColor": "#1f2d27"
+        "fillColor": "#1e3a2b"
       },
       "label": {
         "visible": true,
-        "textFillColor": "#8fb39d",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#9fd0b0",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road",
       "geometry": {
-        "fillColor": "#2e3034",
-        "strokeColor": "#202124"
+        "fillColor": "#3e3f44",
+        "strokeColor": "#202125"
       },
       "label": {
-        "textFillColor": "#a2a7b0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#a9aeb8",
+        "textStrokeColor": "#18191c"
       }
     },
     {
@@ -85,15 +85,15 @@
           "z0": false,
           "z16": true
         },
-        "textFillColor": "#8e939c",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#8f949e",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "infrastructure.roadNetwork.road.arterial",
       "geometry": {
-        "fillColor": "#38393d",
-        "strokeColor": "#25262a"
+        "fillColor": "#47484d",
+        "strokeColor": "#26272b"
       },
       "label": {
         "visible": {
@@ -105,8 +105,8 @@
     {
       "id": "infrastructure.roadNetwork.road.highway",
       "geometry": {
-        "fillColor": "#383750",
-        "strokeColor": "#27263a"
+        "fillColor": "#524e84",
+        "strokeColor": "#2f2c4a"
       }
     },
     {
@@ -118,14 +118,14 @@
     {
       "id": "infrastructure.railwayTrack",
       "geometry": {
-        "fillColor": "#323439"
+        "fillColor": "#3a3b40"
       }
     },
     {
       "id": "infrastructure.transitStation",
       "label": {
-        "textFillColor": "#a2a7b0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#b4b9c3",
+        "textStrokeColor": "#18191c"
       }
     },
     {
@@ -143,22 +143,22 @@
     {
       "id": "political.city",
       "label": {
-        "textFillColor": "#eceef2",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#f2f3f6",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "political.sublocality",
       "label": {
-        "textFillColor": "#a2a7b0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#b4b9c3",
+        "textStrokeColor": "#18191c"
       }
     },
     {
       "id": "political.neighborhood",
       "label": {
-        "textFillColor": "#a2a7b0",
-        "textStrokeColor": "#1b1c1f"
+        "textFillColor": "#b4b9c3",
+        "textStrokeColor": "#18191c"
       }
     }
   ]

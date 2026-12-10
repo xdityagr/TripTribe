@@ -151,7 +151,8 @@ export function paintsFor(layer, palette = PALETTE) {
 // ID) and as the cloud styles imported into Cloud Console for the Map ID map (docs/map-styles).
 // Pastel, never warm or orange. Light: a cool off-white base, white streets, soft lavender
 // highways, mint parks, sky water, cool grey labels. Dark: neutral charcoal (neither navy nor
-// brown) with the same pastels, muted. Google's own place icons, business names, bus stops and
+// brown) with lively pastel accents: streets that read, green parks, deep blue water, lavender
+// highways. Google's own place icons, business names, bus stops and
 // road shields are hidden (our pins show places); lane names appear only up close.
 export const GOOGLE_PALETTES = {
   light: {
@@ -181,28 +182,28 @@ export const GOOGLE_PALETTES = {
   },
   dark: {
     ...DARK,
-    land: "#1b1c1f",
-    urban: "#1e1f22",
-    building: "#26272b",
-    buildingLine: "#2d2e33",
-    park: "#1f2d27",
-    parkLabel: "#8fb39d",
-    wood: "#1d2924",
-    water: "#1a2630",
-    waterLabel: "#8aa9c0",
-    road: "#2e3034",
-    casing: "#202124",
-    arterial: "#38393d",
-    arterialCasing: "#25262a",
-    motorway: "#383750",
-    motorwayCasing: "#27263a",
-    rail: "#323439",
-    boundary: "#4a4d55",
-    label: "#a2a7b0",
-    roadLabel: "#a2a7b0",
-    localLabel: "#8e939c",
-    labelStrong: "#eceef2",
-    halo: "#1b1c1f",
+    land: "#18191c",
+    urban: "#1b1c1f",
+    building: "#232428",
+    buildingLine: "#2b2c31",
+    park: "#1e3a2b",
+    parkLabel: "#9fd0b0",
+    wood: "#1c3327",
+    water: "#17324a",
+    waterLabel: "#9cc3e0",
+    road: "#3e3f44",
+    casing: "#202125",
+    arterial: "#47484d",
+    arterialCasing: "#26272b",
+    motorway: "#524e84",
+    motorwayCasing: "#2f2c4a",
+    rail: "#3a3b40",
+    boundary: "#50535c",
+    label: "#b4b9c3",
+    roadLabel: "#a9aeb8",
+    localLabel: "#8f949e",
+    labelStrong: "#f2f3f6",
+    halo: "#18191c",
   },
 };
 export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
