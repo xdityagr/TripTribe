@@ -871,7 +871,10 @@
   align-items: center;
   gap: 10px;
   padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  background: rgba(255, 255, 255, 0.96);
+  /* Glass: with the comment bar, the page's two live blurs (it has no navbar). */
+  background: var(--tt-glass-bar);
+  backdrop-filter: var(--tt-glass-filter);
+  -webkit-backdrop-filter: var(--tt-glass-filter);
   box-shadow: 0 1px 0 rgba(18, 19, 23, 0.06);
 }
 .tt-post-bar h1 {
@@ -932,6 +935,8 @@
   gap: 11px;
   padding: 10px 0;
   overflow: hidden;
+  /* clip, so focusing the delete button can't scroll the row sideways */
+  overflow: clip;
 }
 .tt-post-c-face {
   flex: none;
@@ -994,7 +999,7 @@
   flex: none;
   min-width: 44px;
   height: 44px;
-  margin: -6px -8px 0 0;
+  margin: -6px 0 0;
   display: grid;
   place-items: center;
   border-radius: 22px;
@@ -1028,6 +1033,10 @@
 .tt-post-none-ic {
   margin-bottom: 4px;
   color: var(--tt-ink);
+}
+/* A new comment scrolls into view above the comment bar. */
+.tt-post-end {
+  scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 .tt-tribe-empty.is-gone {
   margin-top: 0;
@@ -1115,6 +1124,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
+  .tt-post-bar,
   .tt-post-say {
     background: var(--tt-surface);
     backdrop-filter: none;
@@ -1122,6 +1132,7 @@
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-post-bar,
   .tt-post-say {
     background: var(--tt-surface);
   }

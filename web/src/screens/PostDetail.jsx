@@ -184,7 +184,7 @@ export default function PostDetail({ id }) {
         <>
           <div className="tt-post-g">
             <PostItem post={post} full eager now={now}
-              on={{ ...actions, comment: () => input.current?.focus(), menu: setMenu, join }} copying={actions.copying === post.id} />
+              on={{ ...actions, comment: () => input.current?.focus(), join }} copying={actions.copying === post.id} />
             {postedAt(post) && <p className="tt-post-when tt-num">{timeAgoLong(postedAt(post), now)}</p>}
           </div>
 
@@ -250,7 +250,7 @@ export default function PostDetail({ id }) {
                 </AnimatePresence>
               </ul>
             )}
-            <div ref={listEnd} />
+            <div ref={listEnd} className="tt-post-end" />
           </section>
 
           <form className="tt-post-say" onSubmit={(e) => (e.preventDefault(), send())}>
