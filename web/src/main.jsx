@@ -2,6 +2,7 @@ import React, { Suspense, memo, useCallback, useDeferredValue, useEffect, useMem
 import { createRoot } from "react-dom/client";
 import { api } from "./app/api.js";
 import { setPlacePhotos } from "./app/photos.js";
+import { fadeInPhotos } from "./app/fade.js";
 import { AppContext } from "./app/context.js";
 import { lazyScreen } from "./app/lazy.js";
 import { IconSprite } from "./kit/icons";
@@ -234,6 +235,7 @@ const Main = memo(
 );
 const Nav = memo(GlassNav);
 
+fadeInPhotos(document.getElementById("root"));
 createRoot(document.getElementById("root")).render(
   <MotionRoot>
     <App />

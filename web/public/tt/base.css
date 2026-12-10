@@ -52,3 +52,17 @@
   line-height: inherit;
   color: inherit;
 }
+
+/* Photos fade in as they arrive (web/src/app/fade.js). An <img> waits hidden; a background photo
+   waits under a veil in its slot's colour, and the veil's cover fades from 1 to 0. */
+@property --tt-photo-cover {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+img.tt-img-wait {
+  opacity: 0 !important;
+}
+[data-tt-veiled] {
+  --tt-photo-veil: color-mix(in srgb, var(--tt-photo-under) calc(var(--tt-photo-cover) * 100%), transparent);
+}
