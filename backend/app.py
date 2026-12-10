@@ -18,7 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from .catalog import CITIES, PLACES, HOME_CITIES, HOLIDAYS, LONG_WEEKENDS, CITY_INFO
 from .engine import proposal, MODES, schedule, origin, hop, best_insertion, replan
 from .assistant import classify
-from . import accounts, media, store
+from . import accounts, feed, media, social, store
 from .accounts import account_of, auth_config, person, profile as profile_row, saved_prefs
 from .moderate import check
 from .store import db
@@ -403,74 +403,13 @@ def weather(city:str):
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         return {"daily":None,"current":None,"source":"Forecast unavailable. Rain simulation remains available."}
 
-@app.get("/api/community/{city}")
-def community(city:str,r:Request):
-    with db() as c:
-        result=[]
-        for row in c.execute("select * from posts where city=? order by created desc,id desc",(city,)).fetchall():
-            item=json.loads(row["body"])
-            owner=row["owner"]
-            user=r.state.user
-            if c.execute("select 1 from blocks where (user_id=? and target=?) or (user_id=? and target=?)",(user,owner,owner,user)).fetchone(): continue
-            if item["review"]!="visible" and owner!=user: continue
-            requests=item.pop("requests")
-            item.update(id=row["id"],mine=owner==user,status=requests.get(secrets_hash(user),{}).get("status"),applicants=list(requests.values()) if owner==user else [])
-            result.append(item)
-        return result
-@app.post("/api/community")
-def post(p:dict,r:Request):
-    city=p.get("city")
-    kind=p.get("kind")
-    if city not in CITIES or kind not in ["Buddy","Join a day","Carpool","Hidden gem","Travel story","Safety report"]: fail("Choose a destination and post type.")
-    user=r.state.user
-    with db() as c:
-        name=c.execute("select name from profiles where id=?",(user,)).fetchone()[0]
-        item=dict(city=city,kind=kind,title=clean(p.get("title"),100),text=clean(p.get("text"),1000),
-            date=clean(p.get("date"),20),capacity=number(p.get("capacity",1),1,20),host=name,
-            review="pending" if kind=="Safety report" else "visible",requests={})
-        try: date.fromisoformat(item["date"])
-        except ValueError: fail("Choose a valid date.")
-        if p.get("interest"): item["interest"]=clean(p["interest"],40)
-        if p.get("pace"): item["pace"]=clean(p["pace"],30)
-        if p.get("place"):
-            place=PLACES.get(p["place"])
-            if not place or place["city"]!=city: fail("Choose a place in this destination.")
-            item["place"]=place["id"]
-        c.execute("insert into posts(id,owner,body,city,visibility,created) values(?,?,?,?,?,?)",(uid(),user,json.dumps(item),city,"city",now_us()))
-    return {"ok":True}
-@app.post("/api/community/{key}")
-def interact(key:str,p:dict,r:Request):
-    with db() as c:
-        row=c.execute("select * from posts where id=?"+c.lock,(key,)).fetchone()
-        if not row: fail("Post unavailable.",404)
-        item=json.loads(row["body"])
-        user=r.state.user
-        owner=row["owner"]
-        op=p.get("op")
-        if op=="block" and user!=owner: c.execute("insert into blocks(user_id,target) values(?,?) on conflict do nothing",(user,owner))
-        elif op=="report": item["review"]="pending"
-        elif op=="request" and owner!=user and item["review"]=="visible":
-            if c.execute("select 1 from blocks where (user_id=? and target=?) or (user_id=? and target=?)",(user,owner,owner,user)).fetchone(): fail("Post unavailable.",404)
-            k=secrets_hash(user)
-            if k in item["requests"]: fail("Request already recorded.")
-            item["requests"][k]=dict(key=k,name=c.execute("select name from profiles where id=?",(user,)).fetchone()[0],status="Requested")
-        elif op in ["Accept","Decline"] and owner==user:
-            entry=item["requests"].get(p.get("key"))
-            if not entry: fail("Request unavailable.")
-            if op=="Accept" and sum(x["status"]=="Accepted" for x in item["requests"].values())>=item["capacity"]: fail("No spaces left.")
-            entry["status"]="Accepted" if op=="Accept" else "Declined"
-        elif op=="delete" and owner==user:
-            c.execute("delete from posts where id=?",(key,))
-            return {"ok":True}
-        else: fail("Action unavailable.",403)
-        c.execute("update posts set body=? where id=?",(json.dumps(item),key))
-        return {"ok":True}
-
 # Windows registries often lack these, and browsers expect the right types.
 mimetypes.add_type("font/woff2",".woff2")
 mimetypes.add_type("application/manifest+json",".webmanifest")
 app.include_router(accounts.router)
 app.include_router(media.router)
+app.include_router(social.router)
+app.include_router(feed.router)
 # On Vercel the CDN serves web/public, which is not in the function bundle.
 if (ROOT/"web/public").is_dir():
     app.mount("/",StaticFiles(directory=ROOT/"web/public",html=True),name="web")
