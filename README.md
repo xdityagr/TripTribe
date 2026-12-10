@@ -15,9 +15,9 @@ Open http://127.0.0.1:8765. The local API reference is at /docs. To rebuild the 
 
 ## Design system and checks
 
-The app is being redesigned screen by screen; the plan is in docs/superpowers/specs/2026-12-10-design-overhaul-design.md. Open http://127.0.0.1:8765/#kit in a phone-sized window to see the new design system: type, colours, icons, buttons, chips, segmented controls, stepper, calendar, photo melt, sheet and toast. New styles live in web/public/tt/ and use `tt-` class names; the old stylesheets load into a lower CSS layer through web/public/legacy.css, so the new styles always win.
+The design is in docs/superpowers/specs/2026-12-10-design-overhaul-design.md. Open http://127.0.0.1:8765/#kit in a phone-sized window to see the design system: type, colours, icons, buttons, chips, segmented controls, stepper, calendar, photo melt, sheet and toast. Styles live in web/public/tt/ (tokens in tokens.css, one file per screen in screens/) and use `tt-` class names.
 
-- `npm run test:web` runs the browser-logic unit tests (calendar, routes, motion, photo melt).
+- `npm run test:web` runs the browser-logic unit tests (calendar, routes, motion, photo melt, the map's maths and ranking, and more).
 - `python tools/ui_check.py all` builds nothing; run `npm run build` first. It starts its own server on port 8766 with a throwaway database, drives Chromium through Playwright at phone size, and checks keyboard use, the navbar, reduced motion and transparency, back and forward, and swipe back. Screenshots go to tools/shots/. Install Playwright once with `python -m pip install playwright` and `python -m playwright install chromium`.
 
 ## Try a complete trip
