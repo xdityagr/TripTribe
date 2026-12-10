@@ -1,1 +1,916 @@
-/* money screen. Classes are prefixed tt-money-. */
+/* money screen. Classes are prefixed tt-money-. Mockup (trip.png, third phone) values x1.3. */
+
+.tt-money {
+  position: relative;
+  z-index: 1; /* above the shell's melt photo when that overflows behind the tab */
+  padding: 0 var(--tt-gutter) 92px; /* room for the floating Add a bill button */
+}
+.tt-money p {
+  margin: 0;
+}
+.tt-money-fig {
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* Instrument Serif has no ₹: the symbol is set light in the sans, sized to the serif figures. */
+.tt-money-rs {
+  font-family: var(--tt-sans);
+  font-weight: 300;
+  font-size: 0.8em;
+  margin-right: 0.04em;
+}
+
+/* Shared kicker and section heading (also used by People and Journal). */
+.tt-money-sec-k {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-money-sec {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 34px 0 14px;
+}
+.tt-money-sec-t {
+  margin: 2px 0 0;
+  font: 400 31px/1.1 var(--tt-serif);
+  color: var(--tt-ink);
+}
+.tt-money-sec-a {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+  padding-bottom: 4px;
+}
+
+/* ---- Spent so far, on the trip photo ---- */
+.tt-money-hero {
+  margin-top: 34px;
+  color: #fff;
+}
+.tt-money-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.tt-money-big {
+  margin-top: 5px !important;
+  font-size: 80px;
+  line-height: 80px;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.2);
+}
+.tt-money-of {
+  margin-top: 4px !important;
+  font-size: 15.5px;
+  font-weight: 600;
+  opacity: 0.92;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.18);
+}
+.tt-money-trk {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+  margin-top: 18px;
+}
+.tt-money-trk i {
+  flex: none;
+  border-radius: 4px;
+  background: #fff;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tt-money-trk i.tt-money-trk-rest {
+  flex: 1;
+  min-width: 8px;
+  opacity: 0.25;
+}
+.tt-money-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Glass chips. The photo is already blurred where they sit, so no live backdrop-filter is needed. */
+.tt-money-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.tt-money-cat span {
+  margin-left: 6px;
+}
+/* Fallback when the shell has no photo behind the tab: the hero brings its own photo card. */
+.tt-money-hero.is-card {
+  position: relative;
+  isolation: isolate;
+  margin-top: 18px;
+  padding: 24px 22px 22px;
+  border-radius: var(--tt-r-card);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center 45%;
+  box-shadow: 0 22px 40px -26px rgba(18, 19, 23, 0.6);
+}
+.tt-money-hero.is-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.55), rgba(8, 10, 16, 0.22) 55%, rgba(8, 10, 16, 0.5));
+}
+.tt-money-hero.is-card .tt-money-cat {
+  height: 34px;
+  background: rgba(10, 12, 18, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+.tt-money-hero.is-card .tt-money-big {
+  font-size: 68px;
+  line-height: 70px;
+}
+
+/* ---- You're owed / You owe ---- */
+.tt-money-owed {
+  margin-top: 24px;
+  padding: 21px;
+  border-radius: 34px;
+  background: var(--tt-surface);
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-money-owed-hd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tt-money-owed-big {
+  margin-top: 2px !important;
+  font-size: 47px;
+  line-height: 50px;
+}
+.tt-money-owed-from {
+  flex: none;
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-money-owed-sq {
+  margin-top: 4px !important;
+  font: 400 30px/1.15 var(--tt-serif);
+}
+.tt-money-owed-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tt-green);
+}
+.tt-money-ppl {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.tt-money-pp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 16px 5px 14px;
+  border-radius: 23px;
+  background: linear-gradient(180deg, #fafafb, #f3f4f6);
+  color: var(--tt-ink);
+  text-align: center;
+}
+.tt-money-pp-av {
+  position: relative;
+  margin-bottom: 2px;
+}
+.tt-money-pp-av .tt-mono {
+  font-style: italic;
+  box-shadow: 0 0 0 2.5px #fff, 0 8px 16px -8px rgba(18, 19, 23, 0.4);
+}
+.tt-money-pp-av em {
+  position: absolute;
+  right: -5px;
+  bottom: -2px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.tt-money-owe .tt-money-pp-av em,
+.is-owe .tt-money-pp-av em {
+  transform: scaleX(-1);
+}
+.tt-money-pp-text {
+  display: contents;
+}
+.tt-money-pp-nm {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tt-money-pp-fig {
+  font-size: 26px;
+  line-height: 26px;
+}
+/* One friend: a wide row instead of a lonely tile. */
+.tt-money-ppl.is-one .tt-money-pp {
+  flex-direction: row;
+  gap: 14px;
+  padding: 12px 18px 12px 14px;
+  text-align: left;
+}
+.tt-money-ppl.is-one .tt-money-pp-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tt-money-ppl.is-one .tt-money-pp-nm {
+  font-size: 16px;
+}
+.tt-money-ppl.is-one .tt-money-pp-fig {
+  font-size: 30px;
+}
+.tt-money-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tt-money-btns .tt-btn {
+  height: 56px;
+  font-size: 16px;
+}
+.tt-money-btns .tt-money-btn-a {
+  flex: 1;
+}
+.tt-money-btns .tt-money-btn-b {
+  padding: 0 21px;
+}
+.tt-money-others {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed #e8eaee;
+}
+.tt-money-others-k {
+  margin-bottom: 4px !important;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tt-mute);
+}
+.tt-money-orow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  color: var(--tt-ink);
+}
+.tt-money-orow > svg {
+  color: var(--tt-mute);
+}
+.tt-money-orow-t {
+  flex: 1;
+  min-width: 0;
+  margin-left: 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-money-orow b {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ---- The trip receipt: torn top and bottom, dotted leaders ---- */
+.tt-money-rw {
+  margin-top: 26px;
+  filter: drop-shadow(0 16px 21px rgba(18, 19, 23, 0.1)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.07));
+}
+.tt-money-rc {
+  --s: 16px;
+  position: relative;
+  padding: 29px 21px 28px;
+  background: #fff;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--s) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--s) 51% repeat-x;
+}
+.tt-money-rh {
+  text-align: center;
+}
+.tt-money-rh small {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-money-rh b {
+  display: block;
+  margin-top: 3px;
+  font: 400 31px/34px var(--tt-serif);
+}
+.tt-money-rh span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-money-dash {
+  margin: 18px 0 16px;
+  border-top: 2px dashed #e1e3e8;
+}
+.tt-money-dash-end {
+  margin-top: 4px;
+}
+.tt-money-rday {
+  margin: 2px 0 10px !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-money-rday span {
+  letter-spacing: 0.08em;
+}
+.tt-money-rgroup + .tt-money-rgroup {
+  margin-top: 6px;
+}
+.tt-money-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-money-ln {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.tt-money-ln span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tt-money-ln i {
+  flex: 1;
+  min-width: 18px;
+  border-bottom: 2px dotted #cdd1d8;
+  transform: translateY(-4px);
+}
+.tt-money-ln b {
+  flex: none;
+  font-weight: 800;
+}
+.tt-money-sb {
+  margin: 3px 0 14px !important;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-money-tot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.tt-money-tot small {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-money-tot .tt-money-fig {
+  font-size: 39px;
+  line-height: 40px;
+}
+.tt-money-yshare {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+}
+.tt-money-bc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+.tt-money-bc svg {
+  display: block;
+  fill: var(--tt-ink);
+}
+.tt-money-bc span {
+  font: 600 11px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.2em;
+  color: #9aa0ab;
+}
+
+/* ---- Settled payments, kept off the receipt ---- */
+.tt-money-settled {
+  margin-top: 22px;
+  padding: 18px 20px 8px;
+  border-radius: var(--tt-r-tile);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-money-settled-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tt-money-settled ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-money-srow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.tt-money-srow + .tt-money-srow {
+  border-top: 1px solid #eef0f3;
+}
+.tt-money-srow-t {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  color: var(--tt-ink-2);
+}
+.tt-money-srow-t b {
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+.tt-money-srow-fig {
+  font-size: 15px;
+  font-weight: 800;
+}
+.tt-money-srow-ok {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--tt-green-text);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+/* A rubber stamp, inked green and a little crooked. */
+.tt-money-stamp {
+  padding: 5px 10px 4px;
+  border: 2px solid var(--tt-green-text);
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tt-green-text);
+  transform: rotate(-5deg);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px rgba(31, 122, 82, 0.4);
+}
+
+/* ---- Empty: the receipt waiting for its first line ---- */
+.tt-money-empty .tt-money-rc {
+  text-align: center;
+}
+.tt-money-ghost .tt-money-ln {
+  margin-bottom: 16px;
+}
+.tt-money-ghost .tt-money-ln span {
+  height: 11px;
+  border-radius: 6px;
+  background: #eef0f3;
+}
+.tt-money-ghost .tt-money-ln b {
+  width: 52px;
+  height: 11px;
+  border-radius: 6px;
+  background: #eef0f3;
+}
+.tt-money-ghost .tt-money-ln i {
+  transform: translateY(-1px);
+  align-self: center;
+}
+.tt-money-empty .tt-money-rc {
+  padding-bottom: 30px;
+}
+.tt-money-empty-t {
+  font: italic 400 34px/1.1 var(--tt-serif);
+}
+.tt-money-empty-p {
+  max-width: 300px;
+  margin: 6px auto 0 !important;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-money-empty-b {
+  margin-top: 18px;
+  height: 56px;
+  padding: 0 26px;
+}
+
+/* ---- Floating Add a bill (glass) ---- */
+.tt-money-fab {
+  position: fixed;
+  z-index: 45;
+  right: max(var(--tt-gutter), calc(50vw - 240px + var(--tt-gutter)));
+  bottom: calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 20px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 60px;
+  padding: 0 22px 0 17px;
+  border-radius: 30px;
+  font: 700 16px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(18, 19, 23, 0.1),
+    0 18px 34px -18px rgba(18, 19, 23, 0.5);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-money-fab {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---- Add a bill sheet ---- */
+.tt-money-add {
+  overflow-x: clip; /* the steps slide sideways */
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+.tt-money-step {
+  display: flex;
+  flex-direction: column;
+}
+.tt-money-step > .tt-money-sec-k {
+  text-align: center;
+  margin-top: 4px;
+}
+.tt-money-amt {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  margin: 10px 0 0;
+  font: 400 76px/1 var(--tt-serif);
+  color: var(--tt-ink);
+}
+.tt-money-amt.is-empty {
+  color: #c3c7cf;
+}
+.tt-money-amt-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-money-billpic {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+.tt-money-picbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 15px;
+  border-radius: var(--tt-r-pill);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-money-thumb {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+.tt-money-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08), 0 10px 18px -12px rgba(18, 19, 23, 0.5);
+}
+.tt-money-thumb .tt-money-thumb-x {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  color: #fff;
+}
+.tt-money-thumb .tt-money-thumb-x svg {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--tt-ink);
+  box-shadow: 0 0 0 2px #fff;
+}
+.tt-money-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0 18px;
+}
+.tt-money-key {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 20px;
+  font: 600 26px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 6px 14px -10px rgba(18, 19, 23, 0.35);
+}
+.tt-money-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  color: var(--tt-ink);
+}
+.tt-money-sum-fig {
+  font: 400 42px/1.1 var(--tt-serif);
+}
+.tt-money-sum-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.tt-money-sum-edit {
+  margin-left: auto;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-coral-text);
+}
+.tt-money-field {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.tt-money-input {
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 18px;
+  font: 600 17px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  cursor: text;
+}
+.tt-money-input::placeholder {
+  color: #b3b8c1;
+  font-weight: 500;
+}
+.tt-money-input:focus {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt .tt-money-input:focus-visible {
+  outline: none;
+}
+.tt-money-sugg {
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(-1 * var(--tt-gutter)) 0;
+  padding: 0 var(--tt-gutter) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-money-sugg::-webkit-scrollbar {
+  display: none;
+}
+.tt-money-sugg-b {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: var(--tt-r-pill);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-ink-2);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-money-group {
+  margin: 22px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.tt-money-group legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.tt-money-each {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-money-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tt-money-chip-sub {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.tt-money-pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 7px;
+  border-radius: var(--tt-r-pill);
+  font: 600 14.5px/1 var(--tt-sans);
+  white-space: nowrap;
+  color: var(--tt-ink);
+  background: var(--tt-surface-2);
+  transition: background-color 0.2s, color 0.2s;
+}
+.tt-money-pchip .tt-mono {
+  box-shadow: none;
+}
+.tt-money-pchip small {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.tt-money-pchip.is-on {
+  color: #fff;
+  background: var(--tt-ink);
+}
+/* Several picks: on is outlined, off is quiet. */
+.tt-money-pchip.is-multi {
+  color: var(--tt-ink-2);
+}
+.tt-money-pchip.is-multi.is-on {
+  color: var(--tt-ink);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt-money-pchip-ic {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.08);
+}
+.tt-money-pchip.is-on .tt-money-pchip-ic {
+  box-shadow: none;
+  background: var(--tt-surface-2);
+}
+.tt-money-step > .tt-btn-cta {
+  margin-top: 26px;
+}
+
+/* ---- Settle up sheet: a transfer ticket with punched notches ---- */
+.tt-money-settle .tt-money-chips {
+  margin-bottom: 4px;
+}
+.tt-money-xfer-w {
+  margin-top: 12px;
+  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-money-xfer {
+  --y: 173px; /* set from the perforation by useNotch */
+  position: relative;
+  padding: 20px 20px 18px;
+  border-radius: var(--tt-r-card);
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-money-xfer-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 104px;
+  margin-top: 12px;
+}
+.tt-money-xfer-p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tt-money-xfer-p b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tt-money-xfer-p .tt-mono {
+  font-style: italic;
+}
+.tt-money-xfer-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+.tt-money-xfer-fig {
+  font-size: 40px;
+  line-height: 44px;
+}
+.tt-money-xfer-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--tt-mute);
+}
+.tt-money-xfer-arrow i {
+  width: 70px;
+  border-top: 2px dashed #d5d8de;
+}
+.tt-money-xfer-perf {
+  height: 0;
+  margin: 18px -2px 16px;
+  border-top: 2px dashed #e0e2e7;
+}
+.tt-money-xfer-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--tt-ink-2);
+}
+.tt-money-xfer-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tt-mute);
+}
+.tt-money-acts {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.tt-money-ask {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 15.5px;
+  font-weight: 700;
+}

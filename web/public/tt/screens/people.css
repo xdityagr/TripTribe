@@ -1,1 +1,675 @@
-/* people screen. Classes are prefixed tt-people-. */
+/* people screen. Classes are prefixed tt-people-. Built from the house pieces: tickets, stamps, monograms. */
+
+.tt-people {
+  position: relative;
+  z-index: 1; /* above the shell's melt photo when that overflows behind the tab */
+  padding: 22px var(--tt-gutter) 24px;
+}
+.tt-people p {
+  margin: 0;
+}
+.tt-people-perf {
+  height: 0;
+  margin: 18px -8px;
+  border-top: 2px dashed #e0e2e7;
+}
+
+/* ---- Claim your seat: a boarding pass with a photo window ---- */
+.tt-people-claim-w {
+  margin-bottom: 24px;
+  filter: drop-shadow(0 16px 20px rgba(18, 19, 23, 0.13)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-people-claim {
+  --y: 200px;
+  position: relative;
+  padding: 22px 21px 21px;
+  border-radius: var(--tt-r-card);
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 13px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-people-claim {
+  padding-top: 10px;
+}
+.tt-people-claim-win {
+  position: relative;
+  height: 104px;
+  margin: 0 -11px 16px;
+  border-radius: 22px;
+  background-size: cover;
+  background-position: center 45%;
+  overflow: hidden;
+}
+.tt-people-claim-win span {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-people-claim-win span i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+.tt-people-claim .tt-money-sec-k {
+  color: var(--tt-coral-text);
+}
+.tt-people-claim-t {
+  margin: 4px 0 0;
+  font: 400 40px/1.02 var(--tt-serif);
+}
+.tt-people-claim-p {
+  margin-top: 8px !important;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-people-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tt-people-seat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 22px;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-people-seat .tt-mono {
+  font-style: italic;
+}
+.tt-people-seat-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tt-people-seat b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.tt-people-seat small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tt-coral-text);
+}
+.tt-people-seat.is-taken {
+  opacity: 0.45;
+  cursor: default;
+}
+.tt-people-seat.is-taken small {
+  color: var(--tt-mute);
+}
+
+/* ---- The manifest: travellers on a ticket ---- */
+.tt-people-man-w {
+  filter: drop-shadow(0 16px 20px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-people-man {
+  --y: 92px;
+  position: relative;
+  padding: 20px 21px 16px;
+  border-radius: var(--tt-r-card);
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 12px at 0 var(--y), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--y), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.tt-people-man-hd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tt-people-man-t {
+  margin: 2px 0 0;
+  font: 400 34px/1.1 var(--tt-serif);
+}
+.tt-people-man-open {
+  padding-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tt-coral-text);
+}
+.tt-people-man .tt-people-perf {
+  margin: 16px -8px 6px;
+}
+.tt-people-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-people-rows li + li .tt-people-row {
+  border-top: 1px solid #eef0f3;
+}
+.tt-people-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 0;
+  color: var(--tt-ink);
+}
+.tt-people-row-av {
+  flex: none;
+  display: grid;
+  border-radius: 50%;
+}
+.tt-people-row-av .tt-mono {
+  font-style: italic;
+}
+.tt-people-row-av.is-open {
+  outline: 1.5px dashed #b9bec8;
+  outline-offset: 3px;
+}
+.tt-people-row-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tt-people-row-nm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tt-people-you {
+  padding: 3px 8px 2px;
+  border-radius: var(--tt-r-pill);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--tt-ink);
+}
+/* The organiser's role is a small rubber stamp. */
+.tt-people-org {
+  padding: 2px 7px 1px;
+  border: 1.5px solid var(--tt-coral-text);
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+  transform: rotate(-3deg);
+}
+.tt-people-row-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-people-row-upi {
+  color: var(--tt-ink-2);
+}
+.tt-people-row-go {
+  flex: none;
+  color: #c3c7cf;
+}
+.tt-people-man-foot {
+  margin-top: 6px !important;
+  padding-top: 12px;
+  border-top: 2px dashed #eef0f3;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+
+/* ---- Invite: an admission ticket with a photo stub ---- */
+.tt-people-inv-w {
+  margin-top: 28px;
+}
+.tt-people-inv-tk {
+  filter: drop-shadow(0 14px 18px rgba(18, 19, 23, 0.12)) drop-shadow(0 1px 1px rgba(18, 19, 23, 0.08));
+}
+.tt-people-inv {
+  --x: 118px;
+  display: flex;
+  min-height: 132px;
+  border-radius: 26px;
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 11px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.tt-people-inv-ph {
+  position: relative;
+  flex: none;
+  width: 118px;
+  border-radius: 26px 0 0 26px;
+  background-size: cover;
+  background-position: center 40%;
+}
+.tt-people-inv-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(10, 12, 18, 0.6));
+}
+.tt-people-inv-ph span {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  right: 8px;
+  bottom: 12px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: #fff;
+}
+.tt-people-inv-bd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 18px;
+  border-left: 2px dashed #e3e5e9;
+}
+.tt-people-inv-t {
+  margin: 3px 0 0;
+  font: 400 29px/1.1 var(--tt-serif);
+}
+.tt-people-inv-link {
+  margin-top: 8px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--tt-ink-2);
+}
+.tt-people-inv-acts {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tt-people-inv-acts .tt-btn-primary {
+  flex: 1;
+}
+.tt-people-textbtn {
+  display: block;
+  margin: 8px auto 0;
+  min-height: 44px;
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-coral-text);
+}
+.tt-people-confirm {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--tt-r-tile);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-people-confirm p {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-people-confirm div {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tt-people-confirm .tt-btn {
+  flex: 1;
+}
+.tt-people-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 26px 0 0 !important;
+  padding: 14px 16px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-people-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tt-mute);
+}
+section > .tt-people-note {
+  margin-top: 4px !important;
+}
+
+/* ---- Interest stamps: perforated postage stamps over the trip photo ---- */
+.tt-people-stamps {
+  display: flex;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--tt-gutter));
+  padding: 8px var(--tt-gutter) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-people-stamps::-webkit-scrollbar {
+  display: none;
+}
+.tt-people-stamp-c {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.tt-people-stamp-b {
+  display: block;
+  border-radius: 6px;
+  filter: drop-shadow(0 6px 8px rgba(18, 19, 23, 0.16));
+}
+.tt-people-stamp {
+  display: block;
+  width: 80px;
+  height: 100px;
+  padding: 6px;
+  background: #fff;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5px -5px / 10px 10px round;
+  mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 3.4px, #0000 92%, #000) -5px -5px / 10px 10px round;
+}
+.tt-people-stamp-img {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background-size: 260% auto;
+  color: #fff;
+}
+.tt-people-stamp-img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.2), rgba(10, 12, 18, 0.6));
+}
+.tt-people-stamp-img svg {
+  position: relative;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+.tt-people-stamp-img em,
+.tt-people-stamp-img i {
+  position: absolute;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.tt-people-stamp-img em {
+  left: 6px;
+  bottom: 5px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tt-people-stamp-img i {
+  right: 6px;
+  top: 3px;
+  font: italic 400 16px/1 var(--tt-serif);
+}
+.tt-people-stamp-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 80px;
+  height: 100px;
+  border-radius: 8px;
+  border: 2px dashed #cfd3da;
+  color: var(--tt-mute);
+}
+.tt-people-stamp-empty b {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tt-people-stamp-nm {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---- Group vote on the day's stops ---- */
+.tt-people-lede {
+  margin: -4px 0 16px !important;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tt-ink-2);
+}
+.tt-people-days {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--tt-gutter)) 14px;
+  padding: 0 var(--tt-gutter) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-people-days::-webkit-scrollbar {
+  display: none;
+}
+.tt-people-days .tt-chip {
+  flex: none;
+}
+.tt-people-votes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tt-people-vrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(18, 19, 23, 0.07), 0 14px 26px -22px rgba(18, 19, 23, 0.55);
+}
+.tt-people-vrow-ph {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background-size: 300% auto;
+}
+.tt-people-vrow-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tt-people-vrow-tx b {
+  font: 400 22px/1.15 var(--tt-serif);
+}
+.tt-people-vrow-tx span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-people-vote {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--tt-r-pill);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  transition: color 0.2s, box-shadow 0.2s;
+}
+.tt-people-vote.is-on {
+  color: var(--tt-coral-text);
+  box-shadow: inset 0 0 0 1.5px var(--tt-coral);
+}
+.tt-people-balance {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* ---- Sheets: a traveller's seat, interests ---- */
+.tt-people-member-hd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.tt-people-member-hd .tt-mono {
+  font-style: italic;
+}
+.tt-people-member-nm {
+  margin: 0;
+  font: 400 30px/1.1 var(--tt-serif);
+}
+.tt-people-member-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-people-member-claim {
+  width: 100%;
+  margin-top: 18px;
+}
+.tt-people-field {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.tt-people-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 18px;
+  font: 600 17px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: var(--tt-surface);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+  cursor: text;
+}
+.tt-people-input::placeholder {
+  color: #b3b8c1;
+  font-weight: 500;
+}
+.tt-people-input:focus {
+  box-shadow: inset 0 0 0 2px var(--tt-ink);
+}
+.tt .tt-people-input:focus-visible {
+  outline: none;
+}
+.tt-people-upi {
+  position: relative;
+  display: block;
+}
+.tt-people-upi > svg {
+  position: absolute;
+  left: 17px;
+  top: 19px;
+  color: var(--tt-mute);
+  pointer-events: none;
+}
+.tt-people-upi .tt-people-input {
+  padding-left: 46px;
+}
+.tt-people-upi.is-bad .tt-people-input {
+  box-shadow: inset 0 0 0 2px var(--tt-coral);
+}
+.tt-people-help {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--tt-mute);
+}
+.tt-people-upi.is-bad + .tt-people-help {
+  color: var(--tt-coral-text);
+}
+.tt-people-member > .tt-btn-cta {
+  margin-top: 26px;
+}
+.tt-people-int-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.tt-people-int {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 96px;
+  border-radius: 22px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--tt-ink);
+  box-shadow: inset 0 0 0 1.5px var(--tt-line);
+}
+.tt-people-int.is-on {
+  color: #fff;
+  background: var(--tt-ink);
+  box-shadow: none;
+}
+.tt-people-int em {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  background: #fff;
+}
