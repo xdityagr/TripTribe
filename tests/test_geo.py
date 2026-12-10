@@ -193,8 +193,14 @@ class SearchTests(GeoCase):
         self.assertEqual(self.search(q="India Gate").status_code, 200)
         self.assertEqual(len(fake.calls), 4)
 
+    def test_an_error_page_from_photon_is_a_friendly_503(self):
+        self.upstream(b"<html>oops</html>")
+        r = self.search(q="India Gate")
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("Try again", r.json()["detail"])
+
     def test_nonsense_from_photon_is_a_502(self):
-        for answer in (b"<html>oops</html>", [], {"features": "no"}):
+        for answer in ([], {"features": "no"}):
             fake = self.upstream(answer)
             r = self.search(q="India Gate")
             self.assertEqual(r.status_code, 502, answer)
@@ -248,7 +254,7 @@ class NearbyTests(GeoCase):
         # The query may run for 10 s, but the public server queues requests first, so we wait longer
         # for the answer (still well inside a serverless function's limit).
         self.assertGreater(call["timeout"], 12)
-        self.assertLessEqual(call["timeout"], 25)
+        self.assertLessEqual(call["timeout"], 50)  # main and fallback together stay far inside a function's limit
         self.assertEqual(call["headers"]["User-agent"], "TripTribe/1.0")
 
     def test_results_put_notable_places_first_and_skip_the_unnamed(self):
@@ -309,6 +315,20 @@ class NearbyTests(GeoCase):
         self.assertEqual([c["url"] for c in fake.calls],
                          ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"])
         self.assertEqual(fake.calls[0]["data"], fake.calls[1]["data"])  # the same question to both
+
+    def test_an_error_page_instead_of_data_counts_as_busy(self):
+        # A broken server can answer 200 with an HTML "runtime error" page; ask the next one.
+        page = b'<?xml version="1.0"?><html><body><p>Error: runtime error: open64</p></body></html>'
+        fake = self.upstream(page, OVERPASS)
+        self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 200)
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_the_main_server_gets_longer_than_the_fallback(self):
+        fake = self.upstream(socket.timeout("slow"), OVERPASS)
+        self.nearby(kind="cafes", bbox=DELHI_BOX)
+        first, second = fake.calls
+        self.assertGreaterEqual(first["timeout"], 40)  # it queues requests for 40 s and more when busy
+        self.assertLess(second["timeout"], first["timeout"])
 
     def test_a_refused_query_is_not_retried_elsewhere(self):
         fake = self.upstream(HTTPError("u", 400, "bad query", {}, None), OVERPASS)

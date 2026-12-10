@@ -20,11 +20,12 @@ from .util import LIMITS, fail, throttle
 router = APIRouter()
 
 PHOTON = "https://photon.komoot.io/api/"
-# Public Overpass servers from the OSM wiki list, tried in order when one is busy.
-OVERPASS_SERVERS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")
+# Public Overpass servers from the OSM wiki list, tried in order when one is busy, each with how long
+# to wait for it. The main server queues requests before running them (40 s and more when busy).
+OVERPASS_SERVERS = (("https://overpass-api.de/api/interpreter", 45),
+                    ("https://overpass.private.coffee/api/interpreter", 20))
 AGENT = "TripTribe/1.0"
 TIMEOUT = 10  # seconds: Overpass's own query limit, and about how long we wait for Photon
-OVERPASS_WAIT = 20  # per server; the public Overpass server queues requests before running them, often for 20 s or more
 INDIA = (68.0, 6.0, 98.0, 37.5)  # west, south, east, north
 SEARCH_TTL = 86400
 NEARBY_TTL = 7 * 86400
@@ -106,20 +107,28 @@ def text(value, limit=120):
     return value.strip()[:limit] if isinstance(value, str) and value.strip() else None
 
 
+class NotData(OSError):
+    """The service answered with something other than JSON, such as an HTML error page."""
+
+
 def ask(url, data=None, wait=TIMEOUT + 2):
-    """One request to a map service. Raises OSError (down, slow, refused) or ValueError (nonsense)."""
+    """One request to a map service. Raises OSError (down, slow, refused, an error page)."""
     request = Outbound(url, data=data, headers={"User-Agent": AGENT, "Accept": "application/json"})
     with urlopen(request, timeout=wait) as response:
-        return json.loads(response.read(MAX_BYTES).decode("utf-8"))
+        try:
+            return json.loads(response.read(MAX_BYTES).decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as e:
+            raise NotData(str(e)[:80]) from e
 
 
 def upstream(urls, parse, busy, data=None, wait=TIMEOUT + 2):
     """Ask a map service and parse its answer, turning every failure into a friendly error.
     With several servers, a busy one (down, slow, 429, 5xx) passes the question to the next;
     a refusal or a nonsense answer is final."""
-    for url in (urls,) if isinstance(urls, str) else urls:
+    servers = [(urls, wait)] if isinstance(urls, str) else [(u, w) if isinstance(u, str) else (u, wait) for u, w in urls]
+    for url, seconds in servers:
         try:
-            return parse(ask(url, data, wait))
+            return parse(ask(url, data, seconds))
         except HTTPError as e:
             if e.code != 429 and e.code < 500:
                 fail(NONSENSE, 502)
@@ -211,7 +220,7 @@ def nearby(r: Request, bbox: str | None = None, kind: str | None = None):
         return {"kind": kind, "results": cached}
     query = overpass_query(kind, box)
     results = upstream(OVERPASS_SERVERS, lambda answer: overpass_results(answer, kind, box), BUSY_NEARBY,
-                       data=urlencode({"data": query}).encode(), wait=OVERPASS_WAIT)
+                       data=urlencode({"data": query}).encode())
     store.geo_put(key, results, NEARBY_TTL)
     return {"kind": kind, "results": results}
 
