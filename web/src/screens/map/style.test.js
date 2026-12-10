@@ -200,15 +200,15 @@ test("Google styles are plain JSON rules Google understands", () => {
   }
 });
 
-test("the light Google map: warm land, white streets, amber highways, green parks, blue water", () => {
+test("the light Google map is pastel: cool off-white land, white streets, lavender highways, mint parks, sky water", () => {
   const s = googleStyle("light");
-  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f5f2ec" }]);
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#f4f5f7" }]);
   assert.deepEqual(rule(s, "road", "geometry.fill"), [{ color: "#ffffff" }]);
-  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e6dfd3" }]);
-  assert.deepEqual(rule(s, "road.highway", "geometry.fill"), [{ color: "#ffe3c2" }]);
-  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#c9e6bf" }]);
-  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#a6d4ec" }]);
-  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#7f7a72" }]);
+  assert.deepEqual(rule(s, "road", "geometry.stroke"), [{ color: "#e2e5eb" }]);
+  assert.deepEqual(rule(s, "road.highway", "geometry.fill"), [{ color: "#e9e7fb" }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#d4eedb" }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#c6e3f5" }]);
+  assert.deepEqual(rule(s, undefined, "labels.text.fill"), [{ color: "#858b97" }]);
   assert.equal(googlePaletteFor("light"), GOOGLE_PALETTES.light);
   assert.equal(googlePaletteFor("nope"), GOOGLE_PALETTES.light);
   assert.deepEqual(googleStyle(), s);
@@ -251,8 +251,9 @@ const CLOUD_IDS = new Set([
   "natural.land.landCover.shrub", "natural.water",
 ]);
 const GEOMETRY = new Set(["visible", "fillColor", "fillOpacity", "strokeColor", "strokeOpacity", "strokeWeight"]);
-const LABEL = new Set(["visible", "textFillColor", "textFillOpacity", "textStrokeColor", "textStrokeOpacity", "textStrokeWeight",
-  "pinFillColor", "pinGlyphColor", "pinOutlineColor"]);
+// What Cloud Console's style editor accepts without a warning (it flags textStrokeWeight and the pin colours).
+const LABEL = new Set(["visible", "textFillColor", "textFillOpacity", "textStrokeColor", "textStrokeOpacity"]);
+const zoomed = (v) => v && typeof v === "object" && Object.keys(v).every((k) => /^z([0-9]|1[0-9]|2[0-2])$/.test(k));
 const cloudRule = (style, id) => style.styles.find((r) => r.id === id);
 
 test("the cloud styles are Google's cloud JSON: known features, known stylers, hex colours", () => {
@@ -269,7 +270,7 @@ test("the cloud styles are Google's cloud JSON: known features, known stylers, h
         for (const [k, v] of Object.entries(r[part] || {})) {
           assert.ok(allowed.has(k), `${r.id} ${part}.${k}`);
           if (/Color$/.test(k)) assert.match(v, /^#[0-9a-f]{6}$/, `${r.id} ${k}`);
-          if (k === "visible") assert.equal(typeof v, "boolean");
+          if (k === "visible") assert.ok(typeof v === "boolean" || (zoomed(v) && Object.values(v).every((x) => typeof x === "boolean")), `${r.id} visible`);
           if (/Weight$/.test(k)) assert.ok(v >= 0 && v <= 8);
         }
       }
@@ -293,15 +294,15 @@ test("the cloud styles carry the app's palette and leave the places to our pins"
   }
 });
 
-test("the dark map is the app's warm charcoal, not navy: blue never leads red on land, streets or buildings", () => {
+test("the dark map is neutral charcoal, neither navy nor brown, with muted pastel water", () => {
   const D = GOOGLE_PALETTES.dark;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   for (const key of ["land", "urban", "building", "buildingLine", "road", "casing", "arterial", "arterialCasing", "halo"]) {
-    const [r, , b] = rgb(D[key]);
-    assert.ok(b <= r, `${key} ${D[key]} leans blue`);
+    const c = rgb(D[key]);
+    assert.ok(Math.max(...c) - Math.min(...c) <= 6, `${key} ${D[key]} is tinted`);
   }
   const [r, g, b] = rgb(D.water);
-  assert.ok(b - r <= 16 && b - g <= 12, `water ${D.water} is too blue`);
+  assert.ok(b > r && b - r <= 24 && b - g <= 14, `water ${D.water} is not a muted blue`);
 });
 
 test("the cloud style files in docs/map-styles are the code's styles, as Cloud Console imports them", () => {
@@ -309,4 +310,25 @@ test("the cloud style files in docs/map-styles are the code's styles, as Cloud C
     const file = new URL(`../../../../docs/map-styles/triptribe-${theme}.json`, import.meta.url);
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), cloudStyle(theme), `run npm run map-styles (${theme})`);
   }
+});
+
+test("a modern map: lane names only up close, side-street names from mid zoom, no border or parcel rules the editor flags", () => {
+  for (const theme of ["light", "dark"]) {
+    const s = cloudStyle(theme);
+    assert.deepEqual(cloudRule(s, "infrastructure.roadNetwork.road.local").label.visible, { z0: false, z16: true });
+    assert.deepEqual(cloudRule(s, "infrastructure.roadNetwork.road.arterial").label.visible, { z0: false, z13: true });
+    assert.equal(cloudRule(s, "political.border"), undefined);
+    assert.equal(cloudRule(s, "political.landParcel").label, undefined);
+  }
+});
+
+test("the light map is pastel and never orange: no warm tint on land, streets or buildings; highways a soft lavender", () => {
+  const L = GOOGLE_PALETTES.light;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  for (const key of ["land", "urban", "building", "buildingLine", "casing", "arterialCasing", "rail", "halo"]) {
+    const [r, g, b] = rgb(L[key]);
+    assert.ok(r <= b && Math.max(r, g, b) - Math.min(r, g, b) <= 12, `${key} ${L[key]} is warm or too tinted`);
+  }
+  const [r, , b] = rgb(L.motorway);
+  assert.ok(b > r && lum(L.motorway) > 0.75, `highway ${L.motorway} is not a soft lavender`);
 });

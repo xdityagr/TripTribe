@@ -149,64 +149,60 @@ export function paintsFor(layer, palette = PALETTE) {
 // ---- The Google base map: our own palettes, as JSON map styles and as cloud styles ----
 // One palette per theme paints Google's map both ways: as JSON styles (gmaps.js, without a Map
 // ID) and as the cloud styles imported into Cloud Console for the Map ID map (docs/map-styles).
-// Light: warm off-white land, white streets, soft amber highways, fresh parks, clean blue water.
-// Dark: the app's warm charcoal (its sheets are #1d1c1a), never navy; muted slate water, muted
-// green parks, dim amber highways. Google's own place icons, business names, bus stops and road
-// shields are hidden (our pins show places); city names are strong, lanes quiet.
+// Pastel, never warm or orange. Light: a cool off-white base, white streets, soft lavender
+// highways, mint parks, sky water, cool grey labels. Dark: neutral charcoal (neither navy nor
+// brown) with the same pastels, muted. Google's own place icons, business names, bus stops and
+// road shields are hidden (our pins show places); lane names appear only up close.
 export const GOOGLE_PALETTES = {
   light: {
     ...PALETTE,
-    land: "#f5f2ec",
-    urban: "#f1ede6",
-    building: "#ece7de",
-    buildingLine: "#e2dbcf",
-    park: "#c9e6bf",
-    parkLabel: "#4f7a45",
-    wood: "#d4e8c9",
-    water: "#a6d4ec",
-    waterLabel: "#4f86a8",
+    land: "#f4f5f7",
+    urban: "#f1f2f5",
+    building: "#e8eaef",
+    buildingLine: "#dfe2e8",
+    park: "#d4eedb",
+    parkLabel: "#4f8a63",
+    wood: "#ddf1e2",
+    water: "#c6e3f5",
+    waterLabel: "#5a8db0",
     road: "#ffffff",
-    casing: "#e6dfd3",
+    casing: "#e2e5eb",
     arterial: "#ffffff",
-    arterialCasing: "#ddd4c4",
-    motorway: "#ffe3c2",
-    motorwayCasing: "#f2bf86",
-    rail: "#d6cfc2",
-    boundary: "#c9c0b1",
-    label: "#7f7a72",
-    roadLabel: "#8c857a",
-    localLabel: "#a8a196",
-    labelStrong: "#3c414c",
-    halo: "#f5f2ec",
-    transitPin: "#a8a196",
-    transitGlyph: "#ffffff",
+    arterialCasing: "#d8dce4",
+    motorway: "#e9e7fb",
+    motorwayCasing: "#d3d0f2",
+    rail: "#d9dce3",
+    boundary: "#c8ccd5",
+    label: "#858b97",
+    roadLabel: "#8c919c",
+    localLabel: "#a6abb5",
+    labelStrong: "#353a46",
+    halo: "#f4f5f7",
   },
   dark: {
     ...DARK,
-    land: "#1a1917",
-    urban: "#1d1c1a",
-    building: "#252320",
-    buildingLine: "#2c2a26",
-    park: "#1e2a21",
-    parkLabel: "#86a38c",
-    wood: "#1c261f",
-    water: "#151b1f",
-    waterLabel: "#7f97a6",
-    road: "#2d2b27",
-    casing: "#1f1d1b",
-    arterial: "#36332e",
-    arterialCasing: "#24221f",
-    motorway: "#4d3b2c",
-    motorwayCasing: "#2f251d",
-    rail: "#34312d",
-    boundary: "#4a4640",
-    label: "#a19b92",
-    roadLabel: "#a29d95",
-    localLabel: "#8d887f",
-    labelStrong: "#ece9e3",
-    halo: "#1a1917",
-    transitPin: "#3d3a35",
-    transitGlyph: "#b5b0a8",
+    land: "#1b1c1f",
+    urban: "#1e1f22",
+    building: "#26272b",
+    buildingLine: "#2d2e33",
+    park: "#1f2d27",
+    parkLabel: "#8fb39d",
+    wood: "#1d2924",
+    water: "#1a2630",
+    waterLabel: "#8aa9c0",
+    road: "#2e3034",
+    casing: "#202124",
+    arterial: "#38393d",
+    arterialCasing: "#25262a",
+    motorway: "#383750",
+    motorwayCasing: "#27263a",
+    rail: "#323439",
+    boundary: "#4a4d55",
+    label: "#a2a7b0",
+    roadLabel: "#a2a7b0",
+    localLabel: "#8e939c",
+    labelStrong: "#eceef2",
+    halo: "#1b1c1f",
   },
 };
 export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
@@ -258,13 +254,13 @@ export function googleStyle(theme = "light") {
 }
 
 // The cloud style for a theme: Google's cloud JSON (variant, backgroundColor, styles of { id,
-// geometry, label }), as Cloud Console's Map Styles imports it. npm run map-styles writes both to
-// docs/map-styles; a test keeps those files equal to this.
+// geometry, label }), as Cloud Console's Map Styles imports it, using only what its editor accepts
+// without a warning. npm run map-styles writes both to docs/map-styles; a test keeps those files
+// equal to this.
 export function cloudStyle(theme = "light") {
   const dark = theme === "dark";
   const p = googlePaletteFor(theme);
-  const halo = { textStrokeColor: p.halo, textStrokeWeight: 2 };
-  const text = (c) => ({ textFillColor: c, ...halo });
+  const text = (c) => ({ textFillColor: c, textStrokeColor: p.halo });
   return {
     variant: dark ? "dark" : "light",
     backgroundColor: p.land,
@@ -278,15 +274,15 @@ export function cloudStyle(theme = "light") {
       { id: "pointOfInterest", geometry: { fillColor: p.urban }, label: { visible: false } },
       { id: "pointOfInterest.recreation.park", geometry: { fillColor: p.park }, label: { visible: true, ...text(p.parkLabel) } },
       { id: "infrastructure.roadNetwork.road", geometry: { fillColor: p.road, strokeColor: p.casing }, label: text(p.roadLabel) },
-      { id: "infrastructure.roadNetwork.road.local", label: text(p.localLabel) },
-      { id: "infrastructure.roadNetwork.road.arterial", geometry: { fillColor: p.arterial, strokeColor: p.arterialCasing } },
+      { id: "infrastructure.roadNetwork.road.local", label: { visible: { z0: false, z16: true }, ...text(p.localLabel) } },
+      { id: "infrastructure.roadNetwork.road.arterial", geometry: { fillColor: p.arterial, strokeColor: p.arterialCasing },
+        label: { visible: { z0: false, z13: true } } },
       { id: "infrastructure.roadNetwork.road.highway", geometry: { fillColor: p.motorway, strokeColor: p.motorwayCasing } },
       { id: "infrastructure.roadNetwork.roadShield", label: { visible: false } },
       { id: "infrastructure.railwayTrack", geometry: { fillColor: p.rail } },
-      { id: "infrastructure.transitStation", label: { pinFillColor: p.transitPin, pinGlyphColor: p.transitGlyph, ...text(p.label) } },
+      { id: "infrastructure.transitStation", label: text(p.label) },
       { id: "infrastructure.transitStation.busStation", label: { visible: false } },
-      { id: "political.border", geometry: { strokeColor: p.boundary } },
-      { id: "political.landParcel", geometry: { visible: false }, label: { visible: false } },
+      { id: "political.landParcel", geometry: { visible: false } },
       { id: "political.city", label: text(p.labelStrong) },
       { id: "political.sublocality", label: text(p.label) },
       { id: "political.neighborhood", label: text(p.label) },
