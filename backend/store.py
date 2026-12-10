@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from .util import now_us
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # Table -> column definitions. Table constraints (PRIMARY KEY(...)) come last.
 TABLES = {
@@ -70,6 +70,12 @@ INDEXES.append("CREATE INDEX IF NOT EXISTS reports_user ON reports(user_id)")
 
 def backfill_safety(c):
     c.execute("update stories set visibility=? where visibility is null", ("link",))
+
+
+# Schema 3, places from Google (backend/places.py): calls made each UTC day per bucket, against the daily
+# caps, and which Google place each catalogue place is. Google's terms allow keeping the place ID only.
+TABLES["places_usage"] = ["day TEXT", "bucket TEXT", "n INTEGER", "PRIMARY KEY(day, bucket)"]
+TABLES["place_links"] = ["key TEXT PRIMARY KEY", "google_id TEXT", "checked_at BIGINT"]
 
 # Columns the first release named `user`, a reserved word in Postgres.
 RENAMED = ("access", "blocks", "prefs")

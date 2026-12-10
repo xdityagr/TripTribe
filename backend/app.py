@@ -45,7 +45,8 @@ async def session(request:Request,call_next):
     if token:
         accounts.set_cookie(resp,request,token)
     if request.url.path.startswith("/api"):
-        resp.headers["Cache-Control"]="no-store"
+        # API answers are never stored, unless the route says otherwise (a places photo redirect).
+        if "cache-control" not in resp.headers: resp.headers["Cache-Control"]="no-store"
     elif "cache-control" not in resp.headers:
         # Revalidate the app's files on every load (cheap 304s), so a rebuilt bundle shows at once.
         resp.headers["Cache-Control"]="no-cache"
@@ -423,6 +424,8 @@ app.include_router(social.router)
 app.include_router(feed.router)
 from . import geo  # map search and what's around
 app.include_router(geo.router)
+from . import places  # places from Google for the map
+app.include_router(places.router)
 # On Vercel the CDN serves web/public, which is not in the function bundle.
 if (ROOT/"web/public").is_dir():
     app.mount("/",StaticFiles(directory=ROOT/"web/public",html=True),name="web")
