@@ -15,6 +15,14 @@ export function Monogram({ name, size = 40, you = false, className = "" }) {
     </span>
   );
 }
+// A person's photo, or their monogram until they add one. Use for every account face.
+export function Avatar({ name, src, size = 40, you = false, className = "" }) {
+  if (!src) return <Monogram name={name} size={size} you={you} className={className} />;
+  return (
+    <img className={"tt-mono tt-avatar " + className} src={src} width={size} height={size} alt={you ? `${name} (you)` : name}
+      loading="lazy" decoding="async" style={{ width: size, height: size, objectFit: "cover" }} />
+  );
+}
 // Overlapping faces, "+3" after max.
 export function Faces({ names = [], max = 4, size = 30, className = "" }) {
   const shown = names.slice(0, max), rest = names.length - shown.length;

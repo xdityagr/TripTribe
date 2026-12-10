@@ -9,6 +9,8 @@ import { Toast } from "./kit/Toast";
 import { GlassNav } from "./kit/GlassNav";
 import { Screen } from "./kit/Screen";
 import Home from "./screens/Home";
+import Splash from "./screens/Splash";
+import { firstRunView, onBoot } from "./app/firstrun.js";
 
 // Home ships in the first download; every other screen is its own chunk.
 const KitPage = lazyScreen(() => import("./kit/KitPage").then((m) => ({ default: m.KitPage })));
@@ -22,10 +24,16 @@ const Place = lazyScreen(() => import("./screens/Place"));
 const CityGuide = lazyScreen(() => import("./screens/CityGuide"));
 const MapScreen = lazyScreen(() => import("./screens/MapScreen"));
 const Tribe = lazyScreen(() => import("./screens/Tribe"));
-const SCREENS = [Onboarding, TripScreen, PlanFlow, Trips, Place, CityGuide, Profile, MapScreen, Tribe, Story];
+const Welcome = lazyScreen(() => import("./screens/Welcome"));
+const UserProfile = lazyScreen(() => import("./screens/UserProfile"));
+const PeopleSearch = lazyScreen(() => import("./screens/PeopleSearch"));
+const Activity = lazyScreen(() => import("./screens/Activity"));
+const PostDetail = lazyScreen(() => import("./screens/PostDetail"));
+const SCREENS = [Onboarding, TripScreen, PlanFlow, Trips, Place, CityGuide, Profile, MapScreen, Tribe, Story,
+  UserProfile, PeopleSearch, Activity, PostDetail, Welcome];
 const Loading = () => <div className="tt-screen" aria-busy="true" />;
 
-const NO_NAV = ["plan", "onboarding", "place", "story", "join"];
+const NO_NAV = ["plan", "onboarding", "place", "story", "join", "welcome", "user", "people", "activity", "post"];
 const readHash = () => decodeURIComponent(location.hash.slice(1)) || "home";
 
 // The key Screen animates on: trip tabs switch inside one screen, so they share a key.
@@ -65,12 +73,15 @@ function App() {
   // Fetch the other screens once the first one is up, so later taps never wait.
   useEffect(() => {
     if (!data) return;
-    if (!data.home) Onboarding.preload().catch(() => {});
+    const first = firstRunView(data, readHash().split("/")[0]);
+    if (first === "welcome") Welcome.preload().catch(() => {});
+    if (first === "onboarding") Onboarding.preload().catch(() => {});
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 800));
     idle(() => SCREENS.forEach((s) => s.preload().catch(() => {})));
   }, [!!data]);
 
   useEffect(() => {
+    onBoot({ reload, go, notify });
     reload().catch((e) => setFailed(e.message));
     const onHash = () => setRoute(readHash());
     window.addEventListener("hashchange", onHash);
@@ -107,22 +118,35 @@ function App() {
     return (
       <div className="tt tt-app">
         <IconSprite />
-        <div className="tt-splash" role="status">
-          <span className="tt-splash-word">TripTribe</span>
-          <span className="tt-mute">{failed || "Opening your field guide…"}</span>
-        </div>
+        <Splash failed={failed} onRetry={() => { setFailed(""); reload().catch((e) => setFailed(e.message)); }} />
       </div>
     );
 
   const parts = route.split("/");
   const root = parts[0];
-  const needsOnboarding = !data.home && !["join", "story", "onboarding"].includes(root);
-  const view = needsOnboarding ? "onboarding" : root;
+  // First open: the welcome (sign up or look around), then onboarding. firstrun.js decides.
+  const first = firstRunView(data, root);
+  const view = first || root;
 
   let content;
   switch (view) {
+    case "welcome":
+      content = <Welcome />;
+      break;
     case "onboarding":
       content = <Onboarding />;
+      break;
+    case "user":
+      content = <UserProfile username={parts[1]} />;
+      break;
+    case "people":
+      content = <PeopleSearch section={parts[1]} />;
+      break;
+    case "activity":
+      content = <Activity />;
+      break;
+    case "post":
+      content = <PostDetail id={parts[1]} />;
       break;
     case "trips":
       content = <Trips />;
@@ -169,7 +193,7 @@ function App() {
       <IconSprite />
       <div className={"tt tt-app" + (showNav ? " has-nav" : "")}>
         <main className="tt-main">
-          <Screen route={needsOnboarding ? "onboarding" : screenKey(route)}>
+          <Screen route={first || screenKey(route)}>
             <Suspense fallback={<Loading />}>{content}</Suspense>
           </Screen>
         </main>
