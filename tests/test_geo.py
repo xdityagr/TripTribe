@@ -245,7 +245,10 @@ class NearbyTests(GeoCase):
         self.assertIn('["amenity"="cafe"]', sent)
         self.assertIn("(28.60,77.20,28.64,77.24)", sent)  # south, west, north, east, snapped outwards
         self.assertNotIn("restaurant", sent)
-        self.assertLessEqual(call["timeout"], 12)
+        # The query may run for 10 s, but the public server queues requests first, so we wait longer
+        # for the answer (still well inside a serverless function's limit).
+        self.assertGreater(call["timeout"], 12)
+        self.assertLessEqual(call["timeout"], 25)
         self.assertEqual(call["headers"]["User-agent"], "TripTribe/1.0")
 
     def test_results_put_notable_places_first_and_skip_the_unnamed(self):

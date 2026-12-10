@@ -22,7 +22,8 @@ router = APIRouter()
 PHOTON = "https://photon.komoot.io/api/"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 AGENT = "TripTribe/1.0"
-TIMEOUT = 10  # seconds: Overpass's own query limit, and roughly how long we wait on either service
+TIMEOUT = 10  # seconds: Overpass's own query limit, and about how long we wait for Photon
+OVERPASS_WAIT = 25  # the public Overpass server queues requests before running them, often for 20 s or more
 INDIA = (68.0, 6.0, 98.0, 37.5)  # west, south, east, north
 SEARCH_TTL = 86400
 NEARBY_TTL = 7 * 86400
@@ -104,17 +105,17 @@ def text(value, limit=120):
     return value.strip()[:limit] if isinstance(value, str) and value.strip() else None
 
 
-def ask(url, data=None):
+def ask(url, data=None, wait=TIMEOUT + 2):
     """One request to a map service. Raises OSError (down, slow, refused) or ValueError (nonsense)."""
     request = Outbound(url, data=data, headers={"User-Agent": AGENT, "Accept": "application/json"})
-    with urlopen(request, timeout=TIMEOUT + 2) as response:
+    with urlopen(request, timeout=wait) as response:
         return json.loads(response.read(MAX_BYTES).decode("utf-8"))
 
 
-def upstream(url, parse, busy, data=None):
+def upstream(url, parse, busy, data=None, wait=TIMEOUT + 2):
     """Ask a map service and parse its answer, turning every failure into a friendly error."""
     try:
-        return parse(ask(url, data))
+        return parse(ask(url, data, wait))
     except HTTPError as e:
         fail(busy if e.code == 429 or e.code >= 500 else NONSENSE, 503 if e.code == 429 or e.code >= 500 else 502)
     except (URLError, OSError):  # unreachable or timed out (socket.timeout is an OSError)
@@ -204,7 +205,7 @@ def nearby(r: Request, bbox: str | None = None, kind: str | None = None):
         return {"kind": kind, "results": cached}
     query = overpass_query(kind, box)
     results = upstream(OVERPASS, lambda answer: overpass_results(answer, kind, box), BUSY_NEARBY,
-                       data=urlencode({"data": query}).encode())
+                       data=urlencode({"data": query}).encode(), wait=OVERPASS_WAIT)
     store.geo_put(key, results, NEARBY_TTL)
     return {"kind": kind, "results": results}
 
