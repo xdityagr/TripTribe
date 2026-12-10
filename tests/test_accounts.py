@@ -460,7 +460,7 @@ class ProfileFieldTests(Base):
         self.a.post("/api/profile", json=dict(bio="Hello", name="Aanya"))
         for body in (dict(bio="x" * 161), dict(bio=7), dict(bio="see www.spam.com"), dict(bio="you bitch"),
                      dict(languages="Hindi"), dict(languages=["x"] * 9), dict(languages=["<b>"]), dict(languages=["Hindi1"]),
-                     dict(languages=[7]), dict(cover="Atlantis"), dict(cover="Pune"), dict(privacy="tribe"),
+                     dict(languages=[7]), dict(cover="Atlantis"), dict(cover="Shillong"), dict(privacy="tribe"),
                      dict(privacy={}), dict(privacy=dict(discoverable="friends")), dict(privacy=dict(colour="red")),
                      dict(name="Chutiya"), dict(name="Visit spam.com"), dict(bio="Fine", name="")):
             self.assertEqual(self.a.post("/api/profile", json=body).status_code, 400, body)
