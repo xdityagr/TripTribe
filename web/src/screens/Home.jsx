@@ -4,6 +4,7 @@ import { api } from "../app/api.js";
 import { todayIso } from "../app/format.js";
 import { useSaved } from "../app/saved.js";
 import { HomeHeader } from "./home/Header";
+import { CitySheet } from "./home/CitySheet";
 import { FirstTripCard, MoodTiles, NextTripCard, SeasonDeck, SectionHead, WeekendRail } from "./home/Cards";
 import { GemRows, JoinDays, StyleCard } from "./home/Lists";
 import { useCommunity, useHere, useWeather } from "./home/hooks.js";
@@ -11,6 +12,7 @@ import { PREFILL_KEY, chipPrefill, mergePrefill, parseAsk } from "./home/ask.js"
 import { gemList, headerFocus, joinDays, moodTiles, nextTrip, seasonPicks, spreadByCity, styleStamps, tripInCity } from "./home/pick.js";
 import { coordsOf, weekendRail } from "./home/travel.js";
 import { describeStyle } from "./home/styles.js";
+import { cityPhoto } from "../app/photos.js";
 
 // Home: melt header, ask bar, next trip, popular, moods, weekend rail, join a day, hidden gems, travel style.
 export default function Home() {
@@ -25,9 +27,11 @@ export default function Home() {
 
   const here = useHere(catalogue);
   const hereCity = here.status === "here" ? here.city : null;
+  // The home city from the profile, when we have its photo to show.
+  const homeCity = data.home && !cityPhoto(data.home).fallback ? data.home : null;
   const next = nextTrip(trips, today);
-  const picks = seasonPicks(data.city_info, catalogue, month, [next?.city, hereCity].filter(Boolean));
-  const focus = headerFocus({ here: hereCity, trips, seasonCity: picks[0], today });
+  const picks = seasonPicks(data.city_info, catalogue, month, [next?.city, hereCity, homeCity].filter(Boolean));
+  const focus = headerFocus({ here: hereCity, home: homeCity, trips, seasonCity: picks[0], today });
   const weather = useWeather(focus.city);
   // The deck skips the city already in the header.
   const deck = (picks.length > 1 && picks[0] === focus.city ? picks.slice(1) : picks).slice(0, 3);
@@ -43,6 +47,7 @@ export default function Home() {
   const community = useCommunity(cityNames);
   const joins = community.posts ? joinDays(community.posts, today, 3) : null;
   const [joining, setJoining] = useState(null);
+  const [picking, setPicking] = useState(false);
   const [adding, setAdding] = useState(null);
   const [added, setAdded] = useState([]);
 
@@ -125,11 +130,13 @@ export default function Home() {
     <div className="tt-home">
       <HomeHeader
         name={data.name}
+        avatar={data.account?.avatar}
         focus={focus}
         today={today}
         weather={weather}
         here={here}
         onLocate={onLocate}
+        onPickCity={() => setPicking(true)}
         onProfile={() => go("profile")}
         onAsk={onAsk}
         onChip={onChip}
@@ -137,6 +144,9 @@ export default function Home() {
         askCity={deck[0] || picks[0]}
         firstTrip={trips.length === 0}
       />
+
+      <CitySheet open={picking} onClose={() => setPicking(false)} current={focus.city} manual={here.manual}
+        homeCities={data.home_cities} catalogue={catalogue} home={data.home} onChoose={here.choose} onLocate={onLocate} />
 
       <div className="tt-home-body">
         <section className="tt-home-lead" aria-label={next ? "Your next trip" : "Plan a trip"}>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../app/api.js";
 import { snapCity } from "./travel.js";
+import { currentHere, readManual, writeManual } from "./here.js";
 
 const HERE_KEY = "tt.here";
 const HERE_FRESH_MS = 30 * 60 * 1000;
@@ -26,10 +27,18 @@ const writeHere = (v) => {
 export function useHere(cities) {
   const supported = typeof navigator !== "undefined" && "geolocation" in navigator;
   const [state, setState] = useState(() => readHere() || { status: supported ? "idle" : "unsupported", city: null });
+  const [manual, setManual] = useState(readManual);
+
+  // Pick a city by hand; null goes back to the located one.
+  const choose = useCallback((city) => {
+    writeManual(city);
+    setManual(city || null);
+  }, []);
 
   const locate = useCallback(
     (quiet = false) =>
       new Promise((resolve) => {
+        if (!quiet) choose(null); // asking for my real location drops the hand-picked city
         if (!supported) return resolve({ status: "unsupported", city: null });
         if (!quiet) setState((s) => ({ ...s, status: "asking" }));
         navigator.geolocation.getCurrentPosition(
@@ -49,7 +58,7 @@ export function useHere(cities) {
           { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60 * 1000 },
         );
       }),
-    [cities, supported],
+    [cities, supported, choose],
   );
 
   useEffect(() => {
@@ -64,7 +73,7 @@ export function useHere(cities) {
     };
   }, [supported, locate]);
 
-  return { ...state, supported, locate };
+  return { ...currentHere({ manual, located: state }), located: state, supported, locate, choose };
 }
 
 // Current weather per city, fetched once per page load.

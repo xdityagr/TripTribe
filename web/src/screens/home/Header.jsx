@@ -12,19 +12,20 @@ const MELT_H = 524; // the mockup's 572px header, less the phone status bar it w
 
 // The melt header: where you are (or your next trip, or the season's pick), the greeting,
 // one quiet caption line, and the ask bar.
-export function HomeHeader({ name, focus, today, weather, here, onLocate, onProfile, onAsk, onChip, chips, askCity, firstTrip }) {
+export function HomeHeader({ name, avatar, focus, today, weather, here, onLocate, onPickCity, onProfile, onAsk, onChip, chips, askCity, firstTrip }) {
   const photo = cityPhoto(focus.city);
   const wx = weatherLine(weather);
   const first = name && name !== "Traveller" ? firstName(name) : "";
   const showLocate = here.supported && !["here", "away", "denied", "unsupported"].includes(here.status);
 
   let small, strong;
-  if (focus.mode === "here") (small = "You're in"), (strong = focus.city);
+  if (focus.mode === "here") (small = here.manual ? "Showing" : "You're in"), (strong = focus.city);
   else if (focus.mode === "trip") (small = `Next trip · ${tripWhen(focus.trip, today)}`), (strong = focus.city);
+  else if (focus.mode === "home") (small = "Your home city"), (strong = focus.city);
   else (small = "Pick of the season"), (strong = focus.city);
 
   const reason = focus.mode === "trip" ? "Showing your next trip" : focus.mode === "season" ? "Showing the season's pick" : null;
-  const landmark = focus.mode === "here" && photo.caption && !photo.fallback ? photo.caption : null;
+  const landmark = (focus.mode === "here" || focus.mode === "home") && photo.caption && !photo.fallback ? photo.caption : null;
   const bits = [
     wx && { key: "wx", icon: wx.icon, text: wx.text, num: true },
     landmark && { key: "lm", icon: "camera", text: landmark },
@@ -32,18 +33,19 @@ export function HomeHeader({ name, focus, today, weather, here, onLocate, onProf
   ].filter(Boolean);
 
   return (
-    <PhotoMelt src={photo.src} position="58% 30%" height={MELT_H} className="tt-home-melt">
+    <PhotoMelt src={photo.src} position={photo.position || "58% 30%"} height={MELT_H} className="tt-home-melt">
       <div className="tt-home-top">
         <Pressable className="tt-home-ava" aria-label="Your profile" onClick={onProfile}>
-          {(first || name || "T").trim()[0].toUpperCase()}
+          {avatar ? <img src={avatar} alt="" width={44} height={44} decoding="async" /> : (first || name || "T").trim()[0].toUpperCase()}
         </Pressable>
-        <div className="tt-home-loc">
+        <Pressable className="tt-home-loc" onClick={onPickCity} aria-label={`${small} ${strong}. Change city`}>
           <small>{small}</small>
           <strong>
-            <TTIcon name={focus.mode === "trip" ? "trips" : focus.mode === "here" ? "pin" : "spark"} size={16} />
+            <TTIcon name={focus.mode === "trip" ? "trips" : focus.mode === "here" ? "pin" : focus.mode === "home" ? "home" : "spark"} size={16} />
             <span>{strong}</span>
+            <TTIcon name="down" size={13} className="tt-home-loc-more" />
           </strong>
-        </div>
+        </Pressable>
         {showLocate && (
           <Pressable className="tt-home-locate" onClick={onLocate} disabled={here.status === "asking"} aria-live="polite">
             <TTIcon name="locate" size={16} />

@@ -1032,3 +1032,150 @@
     -webkit-backdrop-filter: none;
   }
 }
+
+/* The profile photo in the top-left circle. */
+.tt-home-ava img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.tt-home-ava:has(img) {
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* "You're in Delhi" opens the city sheet. */
+.tt .tt-home-loc {
+  display: block;
+  text-align: left;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 14px;
+  transition: background-color 0.2s;
+}
+.tt .tt-home-loc:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.tt-home-loc .tt-home-loc-more {
+  opacity: 0.8;
+  margin-left: -1px;
+}
+
+/* ---------- city sheet ---------- */
+.tt-citysheet {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+.tt-citysheet-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-radius: 26px;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tt-citysheet-search:focus-within {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tt-ink);
+}
+.tt .tt-citysheet-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: 500 16px/1 var(--tt-sans);
+  color: var(--tt-ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.tt-citysheet-search input::placeholder {
+  color: var(--tt-mute);
+}
+.tt .tt-citysheet-clear {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(18, 19, 23, 0.08);
+  color: var(--tt-ink-2);
+}
+.tt-citysheet-quick {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tt-line);
+}
+.tt-citysheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: min(52vh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tt .tt-citysheet-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  text-align: left;
+  color: var(--tt-ink);
+  transition: background-color 0.18s;
+}
+.tt .tt-citysheet-row:hover,
+.tt .tt-citysheet-row.is-on {
+  background: var(--tt-surface-2);
+}
+.tt-citysheet-ic,
+.tt-citysheet-ph {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.tt-citysheet-ic {
+  display: grid;
+  place-items: center;
+  background: var(--tt-surface-2);
+  color: var(--tt-ink-2);
+}
+.tt-citysheet-row.is-locate .tt-citysheet-ic {
+  background: var(--tt-ink);
+  color: #fff;
+}
+.tt-citysheet-ph {
+  object-fit: cover;
+}
+.tt-citysheet-txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.tt-citysheet-txt b {
+  font: 600 16px/1.25 var(--tt-sans);
+}
+.tt-citysheet-txt small {
+  font: 500 13px/1.3 var(--tt-sans);
+  color: var(--tt-mute);
+}
+.tt-citysheet-row > svg:last-child {
+  flex: none;
+  color: var(--tt-green);
+}
+.tt-citysheet-none {
+  padding: 18px 10px;
+  color: var(--tt-mute);
+  font: 500 14.5px/1.4 var(--tt-sans);
+}

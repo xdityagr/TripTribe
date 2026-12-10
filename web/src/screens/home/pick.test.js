@@ -60,6 +60,13 @@ test("header focus: here, else next trip, else season", () => {
   assert.deepEqual(headerFocus({ here: null, trips: [], seasonCity: "Kochi", today: TODAY }), { mode: "season", city: "Kochi" });
 });
 
+test("header focus: the home city from the profile beats the season's pick, but not where you are or a trip", () => {
+  assert.deepEqual(headerFocus({ here: null, home: "Delhi", trips: [], seasonCity: "Kochi", today: TODAY }),
+    { mode: "home", city: "Delhi" });
+  assert.equal(headerFocus({ here: "Jaipur", home: "Delhi", trips: [], seasonCity: "Kochi", today: TODAY }).city, "Jaipur");
+  assert.equal(headerFocus({ here: null, home: "Delhi", trips: TRIPS, seasonCity: "Kochi", today: TODAY }).mode, "trip");
+});
+
 const P = (id, city, tag, gem = false) => ({ id, city, tag, gem, name: id });
 const PLACES = Object.fromEntries(
   [
