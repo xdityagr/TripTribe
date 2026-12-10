@@ -59,11 +59,11 @@ function ClaimSeat({ trip, seats: list, act }) {
           {list.map((s) => (
             <Pressable key={s.name} className={"tt-people-seat" + (s.claimed ? " is-taken" : "")} disabled={s.claimed || busy}
               onClick={() => run(async () => { await act("claim", { member: s.name }); return `Welcome aboard, ${firstName(s.name)}`; }, (msg) => msg)}
-              aria-label={s.claimed ? `${s.name}, taken` : `I'm ${s.name}`}>
+              aria-label={s.claimed ? `${s.name}, seat ${s.seat}, taken` : `I'm ${s.name}`}>
               <Monogram name={s.name} size={42} />
               <span className="tt-people-seat-tx">
                 <b>{s.name}</b>
-                <small>Seat {s.seat} · {s.claimed ? "taken" : "open"}</small>
+                <small>{s.claimed ? "Taken" : "Open seat"}</small>
               </span>
             </Pressable>
           ))}
@@ -71,6 +71,12 @@ function ClaimSeat({ trip, seats: list, act }) {
       </div>
     </section>
   );
+}
+
+// A manifest row: a button when you may edit that seat (the organiser, or your own), else plain text.
+function Row({ edit, onClick, label, children }) {
+  if (edit) return <Pressable className="tt-people-row" onClick={onClick} aria-label={label}>{children}</Pressable>;
+  return <div className="tt-people-row is-static">{children}</div>;
 }
 
 // The passenger manifest: everyone on the trip, you, the organiser, open seats.
@@ -95,7 +101,7 @@ function Manifest({ trip, seats: list, onOpen }) {
         <ul className="tt-people-rows">
           {list.map((s, i) => (
             <m.li key={s.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: stagger(i), duration: 0.25 }}>
-              <Pressable className="tt-people-row" onClick={() => onOpen(s)} aria-label={`${s.name}. ${seatLine(s)}. Edit`}>
+              <Row edit={!known || trip.owner || s.you} onClick={() => onOpen(s)} label={`${s.name}. ${seatLine(s)}. Edit`}>
                 <span className={"tt-people-row-av" + (known && !s.claimed ? " is-open" : "")}>
                   <Monogram name={s.name} size={46} you={s.you} />
                 </span>
@@ -110,12 +116,18 @@ function Manifest({ trip, seats: list, onOpen }) {
                     {s.upi && <span className="tt-people-row-upi"> · UPI {s.upi}</span>}
                   </span>
                 </span>
-                <TTIcon name="chev" size={18} className="tt-people-row-go" />
-              </Pressable>
+                {(!known || trip.owner || s.you) && <TTIcon name="chev" size={18} className="tt-people-row-go" />}
+              </Row>
             </m.li>
           ))}
         </ul>
-        <p className="tt-people-man-foot">Tap a traveller to rename them or add a UPI id for settling up.</p>
+        <p className="tt-people-man-foot">
+          {!known || trip.owner
+            ? "Tap a traveller to rename them or add a UPI id for settling up."
+            : list.some((s) => s.you)
+              ? "Tap your seat to fix your name or add your UPI id for settling up."
+              : "Claim your seat above to add your UPI id for settling up."}
+        </p>
       </div>
     </section>
   );

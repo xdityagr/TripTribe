@@ -2,7 +2,7 @@
 import { firstName, inrPaise } from "../../app/format.js";
 
 // A UPI id (VPA): a handle, "@", then the bank's handle. "rohan.k@okaxis", "98xxxxxx10@ybl".
-const VPA = /^[a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9.-]{1,63}$/i;
+const VPA = /^[a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9.]{1,63}$/i;
 export const normalizeUpi = (value) => String(value || "").trim().replace(/\s+/g, "").toLowerCase();
 export const isUpiId = (value) => VPA.test(normalizeUpi(value));
 
