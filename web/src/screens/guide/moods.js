@@ -53,3 +53,27 @@ export function monthsLabel(best = []) {
 export function monthRibbon(best = [], month) {
   return MON.map((m, i) => ({ label: m[0], name: m, best: best.includes(i + 1), now: i + 1 === month }));
 }
+
+const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// One line under the ribbon: is now a good time, or when does the season start.
+export function seasonLine(best = [], month) {
+  if (!best.length) return "";
+  if (best.length === 12) return "Good to visit all year";
+  if (best.includes(month)) return `${LONG[month - 1]} is a good month to go`;
+  for (let i = 1; i < 12; i++) {
+    const m = ((month - 1 + i) % 12) + 1;
+    if (best.includes(m)) return `Best from ${LONG[m - 1]}`;
+  }
+  return "";
+}
+
+// The place to open the guide with: a sight people plan a day around (longest visit,
+// not a hidden gem), falling back to the first place in the list.
+export function startHere(places) {
+  const pool = places.filter((p) => !p.gem);
+  return [...(pool.length ? pool : places)].sort((a, b) => b.minutes - a.minutes)[0] || null;
+}
+
+// The usual way of getting around, as a sprite icon.
+export const MODE_ICON = { Auto: "auto", Taxi: "car", "Bus / metro": "car2", Walk: "walk" };

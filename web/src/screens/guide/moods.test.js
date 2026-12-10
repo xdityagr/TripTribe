@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MOODS, moodOf, moodsFor, groupByCategory, monthsLabel, monthRibbon } from "./moods.js";
+import { MOODS, moodOf, moodsFor, groupByCategory, monthsLabel, monthRibbon, seasonLine, startHere } from "./moods.js";
 
 const places = [
   { id: "1", tag: "Heritage", gem: false, indoor: true },
@@ -39,4 +39,23 @@ test("month ribbon marks best months and this month", () => {
   assert.deepEqual(r.filter((c) => c.best).map((c) => c.name), ["Jan", "Nov", "Dec"]);
   assert.deepEqual(r.filter((c) => c.now).map((c) => c.name), ["Dec"]);
   assert.equal(r[0].label, "J");
+});
+
+test("seasonLine says whether now is in season, or when it starts", () => {
+  assert.equal(seasonLine([10, 11, 12, 1, 2, 3], 12), "December is a good month to go");
+  assert.equal(seasonLine([10, 11, 12, 1, 2, 3], 5), "Best from October");
+  assert.equal(seasonLine([11, 12, 1], 2), "Best from November");
+  assert.equal(seasonLine([], 2), "");
+  assert.equal(seasonLine([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 2), "Good to visit all year");
+});
+
+test("startHere prefers the longest visit that isn't a hidden gem", () => {
+  const ps = [
+    { id: "a", minutes: 60, gem: false },
+    { id: "b", minutes: 150, gem: true },
+    { id: "c", minutes: 100, gem: false },
+  ];
+  assert.equal(startHere(ps).id, "c");
+  assert.equal(startHere([{ id: "g", minutes: 30, gem: true }]).id, "g");
+  assert.equal(startHere([]), null);
 });

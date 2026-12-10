@@ -1,1 +1,598 @@
-/* guide screen. Classes are prefixed tt-guide-. */
+/* City guide. Classes are prefixed tt-guide-. Built on the Place page's system (mockup x1.3). */
+
+.tt-guide {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.tt-guide-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--tt-gutter) 0;
+}
+.tt-guide-sp {
+  flex: 1;
+}
+.tt-guide-heart {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: var(--tt-glass-photo-filter);
+  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-guide-heart.is-on {
+  color: var(--tt-coral);
+  background: rgba(255, 255, 255, 0.92);
+}
+.tt-guide-heart-ic {
+  display: grid;
+  place-items: center;
+}
+
+.tt-guide-head {
+  margin-top: 196px;
+  padding: 0 var(--tt-gutter);
+  color: #fff;
+}
+.tt-guide-kick {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.tt-guide-name {
+  margin: 0;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 78px;
+  line-height: 80px;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.22);
+}
+.tt-guide-line {
+  margin: 4px 0 0;
+  max-width: 330px;
+  font-family: var(--tt-serif);
+  font-style: italic;
+  font-size: 23px;
+  line-height: 28px;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
+}
+
+.tt-guide-body {
+  padding: 0 var(--tt-gutter) calc(var(--tt-nav-h) + var(--tt-nav-bottom) + 40px + env(safe-area-inset-bottom));
+}
+
+/* When to go: a ticket with the year ribbon, then the day cost and the usual ride. */
+.tt-guide-season {
+  margin-top: 26px;
+  padding: 20px 20px 16px;
+  border-radius: var(--tt-r-card);
+  background: var(--tt-surface);
+  box-shadow: var(--tt-shadow-card);
+}
+.tt-guide-season-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tt-guide-season-top small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-mute);
+}
+.tt-guide-season-top b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tt-ink);
+}
+.tt-guide-season-note {
+  margin: 8px 0 0;
+  font-family: var(--tt-serif);
+  font-size: 27px;
+  line-height: 30px;
+  color: var(--tt-ink);
+  text-wrap: balance;
+}
+.tt-guide-ribbon {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+.tt-guide-mo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.tt-guide-mo i {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+.tt-guide-mo i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #cfd3da;
+}
+.tt-guide-mo.is-best i::before {
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 8px;
+  margin: -4px 0 0;
+  border-radius: 0;
+  background: var(--tt-ink);
+}
+.tt-guide-mo.is-from i::before {
+  left: 4px;
+  border-radius: 4px 0 0 4px;
+}
+.tt-guide-mo.is-to i::before {
+  right: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.tt-guide-mo.is-now i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--tt-coral);
+  box-shadow: 0 0 0 3px #fff;
+}
+.tt-guide-mo span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-guide-mo.is-best span {
+  font-weight: 800;
+  color: var(--tt-ink);
+}
+.tt-guide-mo.is-now span {
+  color: #fff;
+  background: var(--tt-ink);
+}
+.tt-guide-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tt-ink-2);
+}
+.tt-guide-now i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tt-coral);
+}
+.tt-guide-now.is-in {
+  color: var(--tt-green-text);
+}
+.tt-guide-now.is-in i {
+  background: var(--tt-green);
+  box-shadow: 0 0 0 4px rgba(46, 156, 106, 0.16);
+}
+.tt-guide-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--tt-line);
+}
+.tt-guide-facts > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--tt-ink-2);
+}
+.tt-guide-facts svg {
+  flex: none;
+  color: var(--tt-ink);
+}
+.tt-guide-facts b {
+  font-weight: 800;
+  color: var(--tt-ink);
+}
+.tt-guide-season-fine {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+
+/* The one next step. */
+.tt-guide-plan {
+  margin-top: 16px;
+  width: 100%;
+  height: var(--tt-h-cta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--tt-r-pill);
+  background: var(--tt-ink);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 18px 30px -18px rgba(18, 19, 23, 0.7);
+}
+.tt-guide-trip {
+  margin-top: 16px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 26px;
+  background: var(--tt-surface);
+  box-shadow: var(--tt-shadow-card);
+  text-align: left;
+  color: var(--tt-ink);
+}
+.tt-guide-trip-ph {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+}
+.tt-guide-trip-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tt-guide-trip-tx small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tt-coral-text);
+}
+.tt-guide-trip-tx b {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-guide-trip-tx > span {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--tt-mute);
+}
+
+/* Moods. */
+.tt-guide-moods {
+  display: flex;
+  gap: 8px;
+  margin: 26px calc(-1 * var(--tt-gutter)) 0;
+  padding: 2px var(--tt-gutter) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-guide-moods::-webkit-scrollbar {
+  display: none;
+}
+.tt-guide-chip {
+  flex: none;
+}
+
+/* Section heads. */
+.tt-guide-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+.tt-guide-sec h2 {
+  margin: 0;
+  font-family: var(--tt-sans);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--tt-ink);
+}
+.tt-guide-sec span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+
+/* Start here: a big photo card with a glass strip. */
+.tt-guide-feature {
+  position: relative;
+  margin-top: 13px;
+}
+.tt-guide-feature-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 340px;
+  border-radius: var(--tt-r-card);
+  overflow: hidden;
+  text-align: left;
+  box-shadow: 0 24px 40px -28px rgba(18, 19, 23, 0.7);
+}
+.tt-guide-feature-ph {
+  position: absolute;
+  inset: 0;
+  background-size: 170%;
+}
+.tt-guide-feature-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0) 45%, rgba(10, 12, 18, 0.5));
+}
+.tt-guide-feature-glass {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 70px 15px 18px;
+  border-radius: 22px;
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: var(--tt-glass-photo-filter);
+  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+}
+.tt-guide-feature-glass small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.tt-guide-feature-glass b {
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 38px;
+  margin-top: 2px;
+}
+.tt-guide-feature-meta {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+}
+.tt-guide-feature-meta .is-open {
+  color: #9ff0c6;
+}
+.tt-guide-feature-go {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tt-ink);
+}
+
+/* Save heart, on rows and over photos. */
+.tt-guide-save {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tt-ink-2);
+}
+.tt-guide-save.is-on {
+  color: var(--tt-coral);
+}
+.tt-guide-save.is-glass {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 46px;
+  height: 46px;
+  color: #fff;
+  background: var(--tt-glass-photo);
+  backdrop-filter: var(--tt-glass-photo-filter);
+  -webkit-backdrop-filter: var(--tt-glass-photo-filter);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.tt-guide-save.is-glass.is-on {
+  color: var(--tt-coral);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* Place rows. */
+.tt-guide-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.tt-guide-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 0;
+}
+.tt-guide-list li + li .tt-guide-row {
+  border-top: 1px solid var(--tt-line);
+}
+.tt-guide-row-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 15px;
+  text-align: left;
+  color: var(--tt-ink);
+  border-radius: 22px;
+}
+.tt-guide-row-ph {
+  position: relative;
+  width: 104px;
+  height: 118px;
+  flex: none;
+  border-radius: 22px;
+  background-size: 190%;
+}
+.tt-guide-gem {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tt-ink);
+  background: rgba(255, 255, 255, 0.9);
+}
+.tt-guide-row-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+.tt-guide-row-tx b {
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 28px;
+}
+.tt-guide-row-meta {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-mute);
+}
+.tt-guide-row-note {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--tt-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tt-guide-row-open-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--tt-ink-2);
+}
+.tt-guide-row-open-state.is-open {
+  color: var(--tt-green-text);
+}
+.tt-guide-row-open-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tt-green);
+}
+
+.tt-guide-foot {
+  margin: 30px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--tt-mute);
+}
+
+/* Unknown city. */
+.tt-guide-missing {
+  padding: 0 var(--tt-gutter) 40px;
+}
+.tt-guide-top.is-light {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tt-guide-missing h1 {
+  margin: 120px 0 8px;
+  font-family: var(--tt-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--tt-ink);
+  font-size: var(--tt-t-h1);
+  line-height: 1.05;
+}
+.tt-guide-missing p {
+  margin: 0 0 24px;
+}
+.tt-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tt-h-btn);
+  padding: 0 22px;
+  border-radius: var(--tt-r-pill);
+  background: var(--tt-ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tt-guide-feature-glass {
+    background: rgba(18, 19, 23, 0.72);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .tt-guide-heart,
+  .tt-guide-save.is-glass {
+    background: rgba(18, 19, 23, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
