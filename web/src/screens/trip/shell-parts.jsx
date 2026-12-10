@@ -55,7 +55,7 @@ export function TripMelt({ src, variant = "full", position = "58% 30%", children
         <i className="tt-trip-melt-photo" style={photo} />
         <i className="tt-trip-melt-photo tt-trip-melt-soft" style={{ ...photo, WebkitMaskImage: soft, maskImage: soft }} />
         <b className="tt-trip-melt-scrim" />
-        <b className="tt-trip-melt-wash" style={{ background: rampGradient("255,255,255", ...v.wash) }} />
+        <b className="tt-trip-melt-wash" style={{ background: rampGradient("var(--tt-surface-rgb)", ...v.wash) }} />
       </div>
       <div className="tt-trip-melt-content">{children}</div>
     </div>

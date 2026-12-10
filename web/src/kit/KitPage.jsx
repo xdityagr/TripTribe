@@ -12,10 +12,9 @@ import { Toast } from "./Toast";
 import { PhotoMelt } from "./PhotoMelt";
 
 // Living style guide at #kit. Not linked from the app.
-const SWATCHES = [
-  ["ink", "#121317"], ["ink-2", "#4d5260"], ["mute", "#8f95a1"], ["line", "#e3e5e9"],
-  ["coral", "#ff6a3d"], ["coral-text", "#e2552a"], ["green", "#2e9c6a"], ["surface-2", "#f4f5f7"],
-];
+// The colour tokens, shown in whichever theme is on.
+const SWATCHES = ["ink", "ink-2", "mute", "line", "coral", "coral-text", "green", "surface-2"]
+  .map((n) => [n, `var(--tt-${n})`]);
 const INTERESTS = [["Heritage", "fort"], ["Food", "bowl"], ["Nature", "leaf"], ["Craft", "pot"], ["Lakes", "wave"]];
 const TABS = ["Plan", "Today", "Money", "People", "Journal"].map((x) => ({ value: x, label: x }));
 const PACES = ["Easy", "Balanced", "Packed"].map((x) => ({ value: x, label: x }));

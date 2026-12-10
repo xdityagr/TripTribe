@@ -3,8 +3,9 @@ import { initials } from "./format.js";
 import { useApp } from "./context.js";
 import { IconButton } from "../kit/Button";
 
-const TONES = ["#ffd9c9", "#d8e8ff", "#dff3e6", "#f3e3ff", "#ffeec2", "#e3e6ea"];
-const toneOf = (name = "") => TONES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+// Six soft tones (--tt-tone-0…5 in tokens.css), picked by name so a face keeps its colour.
+const TONES = 6;
+const toneOf = (name = "") => `var(--tt-tone-${[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES})`;
 
 // Serif-initial monogram (the avatar until a photo exists).
 export function Monogram({ name, size = 40, you = false, className = "" }) {
