@@ -1,6 +1,7 @@
 /* App shell: one phone-width column (desktop shows it centred until the desktop slice). */
 body:has(.tt-app) {
   margin: 0;
+  padding: 0;
   background: var(--tt-surface);
 }
 .tt-app {

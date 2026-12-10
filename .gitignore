@@ -6,3 +6,6 @@ data/
 *.log
 .superpowers/
 tools/shots/
+
+# Agent worktrees
+.claude/worktrees/

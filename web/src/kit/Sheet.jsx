@@ -17,7 +17,8 @@ export function Sheet({ open, onClose, title, children }) {
   );
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const visible = (el) => el.getClientRects().length > 0;
 
 function SheetBody({ onClose, title, children }) {
   const panel = useRef(null);
@@ -36,13 +37,14 @@ function SheetBody({ onClose, title, children }) {
         e.preventDefault();
         close.current();
       } else if (e.key === "Tab" && panel.current) {
-        const items = [...panel.current.querySelectorAll(FOCUSABLE)];
+        const items = [...panel.current.querySelectorAll(FOCUSABLE)].filter(visible);
         if (!items.length) return;
         const first = items[0], last = items[items.length - 1];
-        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        const outside = !panel.current.contains(document.activeElement);
+        if (e.shiftKey && (outside || document.activeElement === first || document.activeElement === panel.current)) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && (outside || document.activeElement === last)) {
           e.preventDefault();
           first.focus();
         }
