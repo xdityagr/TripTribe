@@ -294,13 +294,26 @@ class NearbyTests(GeoCase):
             self.assertEqual(self.nearby(kind="stays", bbox=DELHI_BOX).status_code, 429)
 
     def test_overpass_slow_or_down_is_a_friendly_503(self):
+        # Every server busy: the main one times out and the fallback says 504.
         fake = self.upstream(socket.timeout("slow"), HTTPError("u", 504, "gateway", {}, None), OVERPASS)
-        for _ in range(2):
-            r = self.nearby(kind="cafes", bbox=DELHI_BOX)
-            self.assertEqual(r.status_code, 503)
-            self.assertIn("Try again", r.json()["detail"])
+        r = self.nearby(kind="cafes", bbox=DELHI_BOX)
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("Try again", r.json()["detail"])
         self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 200)
         self.assertEqual(len(fake.calls), 3)
+
+    def test_a_busy_overpass_falls_back_to_the_next_public_server(self):
+        fake = self.upstream(HTTPError("u", 429, "busy", {}, None), OVERPASS)
+        r = self.nearby(kind="cafes", bbox=DELHI_BOX)
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual([c["url"] for c in fake.calls],
+                         ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"])
+        self.assertEqual(fake.calls[0]["data"], fake.calls[1]["data"])  # the same question to both
+
+    def test_a_refused_query_is_not_retried_elsewhere(self):
+        fake = self.upstream(HTTPError("u", 400, "bad query", {}, None), OVERPASS)
+        self.assertEqual(self.nearby(kind="cafes", bbox=DELHI_BOX).status_code, 502)
+        self.assertEqual(len(fake.calls), 1)
 
     def test_overpass_refusing_the_query_is_a_502(self):
         self.upstream(HTTPError("u", 400, "bad query", {}, None))
