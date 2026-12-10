@@ -1,4 +1,22 @@
-/* Liquid-glass navbar = .n2 in the Home mockup, x1.3. */
+/* Liquid-glass navbar = .n2 in the Home mockup, x1.3. Its own glass, set here so the other glass
+   surfaces keep theirs. Light: a touch more white, so the icons stay clean over a busy photo. Dark: a
+   neutral smoked glass with a lit rim and a soft top sheen; the lens and + are lighter glass. */
+.tt-nav {
+  --tt-glass-bar: rgba(255, 255, 255, 0.5);
+}
+:root[data-theme="dark"] .tt-nav {
+  --tt-glass-ink: #e6e6ea;
+  --tt-glass-bar: rgba(30, 30, 33, 0.5);
+  --tt-glass-filter: blur(20px) saturate(180%) brightness(0.85);
+  --tt-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 21px 42px -23px rgba(0, 0, 0, 0.75);
+  --tt-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 62%);
+  --tt-glass-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.1));
+  --tt-glass-lens-edge: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --tt-glass-add: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  --tt-glass-add-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
 .tt-nav {
   position: fixed;
   z-index: 50;
