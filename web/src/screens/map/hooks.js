@@ -1,10 +1,12 @@
-// Data hooks for the Map: where the device is, search, what's around, the trip, saved spots.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Data hooks for the Map: where the device is, search, what's around, Tribe picks on Google,
+// the trip, saved spots.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../app/api.js";
 import { idPath } from "../../app/ids.js";
-import { getJson } from "./fetch.js";
+import { fallsBack, getJson, placesConfig, postJson } from "./fetch.js";
 import { boxParam } from "./geom.js";
 import { readSaved, toggleSaved, writeSaved } from "./links.js";
+import { nearbyCircle, pickKey, picksToAsk, recordPicks, spotsFromGoogle, withPick } from "./results.js";
 
 const supported = () => typeof navigator !== "undefined" && "geolocation" in navigator;
 
@@ -49,8 +51,21 @@ export function useDevice() {
   return { pos, status, locate: () => read(false) };
 }
 
+// Asks Google Places (backend/places.py) when the server has it on; when it's off, busy or
+// down, asks the free OpenStreetMap service (/api/geo) instead, quietly. -> the first's answer.
+async function placesOr(places, free) {
+  if (!(await placesConfig()).enabled) return free();
+  try {
+    return await places();
+  } catch (e) {
+    if (e?.name === "AbortError" || !fallsBack(e)) throw e;
+    return free();
+  }
+}
+
 const searchMemo = new Map();
-// Search across India, 300 ms after typing stops. Biased to `near` (the map centre).
+// Search across India, 300 ms after typing stops. Biased to `near` (the map centre). Results are
+// Google spots (spotFromGoogle) when Places is on, else /api/geo results; mergeResults takes both.
 export function useGeoSearch(query, near) {
   const q = query.trim().replace(/\s+/g, " ");
   const bias = near ? `${near.lat.toFixed(1)},${near.lon.toFixed(1)}` : "";
@@ -67,9 +82,11 @@ export function useGeoSearch(query, near) {
         params.set("lat", near.lat.toFixed(4));
         params.set("lon", near.lon.toFixed(4));
       }
-      getJson("geo/search?" + params, ctrl.signal)
-        .then((body) => {
-          const results = Array.isArray(body?.results) ? body.results : [];
+      placesOr(
+        () => getJson("places/search?" + params, ctrl.signal).then((body) => spotsFromGoogle(body?.places)),
+        () => getJson("geo/search?" + params, ctrl.signal).then((body) => (Array.isArray(body?.results) ? body.results : [])),
+      )
+        .then((results) => {
           searchMemo.set(key, results);
           setState({ key, results, loading: false, error: "" });
         })
@@ -85,6 +102,8 @@ export function useGeoSearch(query, near) {
 
 const nearbyMemo = new Map();
 // "What's around": one kind in one box. status: idle | loading | done | error
+// With Places on, Google's places in the circle around the box (as spots, see spotFromGoogle);
+// else /api/geo results. MapScreen's spotFromOsm passes the Google spots through as they are.
 export function useNearby() {
   const [state, setState] = useState({ kind: null, box: null, status: "idle", results: [], error: "" });
   const ctrl = useRef(null);
@@ -94,9 +113,14 @@ export function useNearby() {
     if (nearbyMemo.has(key)) return setState({ kind, box, status: "done", results: nearbyMemo.get(key), error: "" });
     const c = (ctrl.current = new AbortController());
     setState({ kind, box, status: "loading", results: [], error: "" });
-    getJson(`geo/nearby?kind=${kind}&bbox=${boxParam(box)}`, c.signal)
-      .then((body) => {
-        const results = Array.isArray(body?.results) ? body.results : [];
+    const circle = nearbyCircle(box);
+    const near = new URLSearchParams({ lat: circle.lat.toFixed(5), lon: circle.lon.toFixed(5), kind, radius: String(circle.radius) });
+    placesOr(
+      () => getJson("places/nearby?" + near, c.signal).then((body) => spotsFromGoogle(body?.places, kind)),
+      () => getJson(`geo/nearby?kind=${kind}&bbox=${boxParam(box)}`, c.signal)
+        .then((body) => (Array.isArray(body?.results) ? body.results : [])),
+    )
+      .then((results) => {
         nearbyMemo.set(key, results);
         setState({ kind, box, status: "done", results, error: "" });
       })
@@ -109,6 +133,47 @@ export function useNearby() {
   useEffect(() => () => ctrl.current?.abort(), []);
   return { ...state, load, clear };
 }
+
+// Tribe picks (our guide's places) with their Google id and photo, when Places is on: those in
+// `spots` the session hasn't asked about go in one POST /api/places/picks, a moment after they
+// come into reach. -> `spots`, each with googleId and photo once Google has matched it (the rest
+// as they were). Answers are kept for the session (picksMemo), so a view is never asked twice.
+const picksMemo = new Map();
+const picksAsking = new Set();
+let picksRest = 0; // after a busy answer, wait until then before asking again
+export function usePicks(spots) {
+  const [version, setVersion] = useState(0);
+  const latest = useRef(spots);
+  latest.current = spots;
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => void (live.current = false);
+  }, []);
+  const want = picksToAsk(spots, picksMemo, picksAsking).map((i) => i.key).join("|");
+  useEffect(() => {
+    if (!want) return undefined;
+    const t = setTimeout(async () => {
+      if (!(await placesConfig()).enabled || Date.now() < picksRest) return;
+      const items = picksToAsk(latest.current, picksMemo, picksAsking);
+      if (!items.length) return;
+      items.forEach((i) => picksAsking.add(i.key));
+      try {
+        const body = await postJson("places/picks", { items });
+        recordPicks(picksMemo, items, body?.picks);
+      } catch (e) {
+        if (fallsBack(e)) picksRest = Date.now() + 60000;
+      } finally {
+        items.forEach((i) => picksAsking.delete(i.key));
+      }
+      if (live.current) setVersion((v) => v + 1);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [want]);
+  return useMemo(() => (spots || []).map((s) => (picksMemo.has(pickKey(s)) ? withPick(s, picksMemo) : s)), [spots, version]);
+}
+// The pick the session has for one spot, if any (the place card asks for a picked spot's details).
+export const pickFor = (spot) => picksMemo.get(pickKey(spot)) || null;
 
 // One trip, loaded when id is set, with act(op, fields) as app/trip.js has it.
 export function useMapTrip(id) {

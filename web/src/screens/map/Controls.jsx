@@ -3,7 +3,18 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { springs } from "../../kit/motion.js";
+import { currentEngine, onEngine } from "./load.js";
 import { ATTRIBUTION } from "./style.js";
+
+// "google" | "maplibre": which map is drawing.
+function useEngine() {
+  const [engine, setEngine] = useState(currentEngine);
+  useEffect(() => {
+    setEngine(currentEngine());
+    return onEngine(setEngine);
+  }, []);
+  return engine;
+}
 
 function useBearing(map) {
   const [bearing, setBearing] = useState(() => map?.getBearing() || 0);
@@ -59,8 +70,13 @@ export function MapControls({ map, locating, showing, onLocate }) {
 }
 
 // The credit OpenFreeMap and OpenStreetMap ask for, as a small "i" that opens to the full line.
-// It sits under the controls, where no sheet or card reaches while the map shows.
+// It sits under the controls, where no sheet or card reaches while the map shows. Google's map
+// carries its own logo and credits (gmaps.js keeps them above the sheet), so it shows none.
 export function MapCredit() {
+  return useEngine() === "google" ? null : <FreeMapCredit />;
+}
+
+function FreeMapCredit() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
