@@ -4,7 +4,7 @@ import {
   CORAL, anchorOf, centreFor, ease, easePath, fitCamera, flyPath, fromGoogleZoom, liftFor, padOf, project, routeLook,
   routeWidths, toGoogleZoom, toUnit, fromUnit, unproject, visibleBounds,
 } from "./camera.js";
-import { cameraPad, centreShift } from "./sheet.js";
+import { cameraPad, centreShift, fitPad } from "./sheet.js";
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
 const DELHI = { lat: 28.6139, lon: 77.209 };
@@ -157,4 +157,9 @@ test("Google's logo rises above the sheet, but never under the search bar and ch
   // A sheet pulled up to the chips: the logo stops just under them.
   assert.equal(liftFor({ top: 130, bottom: 704 }, 844), 844 - 130 - 32);
   assert.equal(liftFor({}, 844), 0);
+});
+
+test("a fit leaves room for a whole photo pin and its name at every edge, and never closes the view", () => {
+  assert.deepEqual(fitPad({ top: 132, bottom: 300, left: 28, right: 68 }, 844), { top: 162, bottom: 346, left: 54, right: 94 });
+  assert.deepEqual(fitPad({ top: 132, bottom: 640, left: 28, right: 68 }, 844), { top: 162, bottom: 602, left: 54, right: 94 });
 });

@@ -58,6 +58,15 @@ export function cameraPad({ screen, top, bottom = 0, left = 28, right = 28, min 
   return { top: Math.round(top), bottom: Math.round(Math.max(0, Math.min(bottom, screen - top - min))), left, right };
 }
 
+// A fit's padding: the open part, less room for half a photo pin (and its name, below) at each
+// edge, so the outermost places show whole. At least 80 px of map stays open.
+const PIN_ROOM = { top: 30, bottom: 46, side: 26 };
+export function fitPad(pad, screen) {
+  const top = pad.top + PIN_ROOM.top;
+  const bottom = Math.max(0, Math.min(pad.bottom + PIN_ROOM.bottom, screen - top - 80));
+  return { top, bottom, left: pad.left + PIN_ROOM.side, right: pad.right + PIN_ROOM.side };
+}
+
 // The offset for a move to one point, so it lands in the middle of that open part. (A fit takes
 // the padding itself; a move takes this offset, because padding given to a move stays on the map.)
 export const centreShift = (pad) => [Math.round((pad.left - pad.right) / 2), Math.round((pad.top - pad.bottom) / 2)];

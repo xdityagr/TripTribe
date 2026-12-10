@@ -21,7 +21,7 @@ import { KINDS } from "./map/kinds.js";
 import { spotPhotoUrl } from "./map/photo-url.js";
 import { localMatches, mergeResults, spotFromCity, spotFromOsm, spotFromPlace, withDistance } from "./map/results.js";
 import { FILTERS, applyFilters, groupFaces, isPick, photoPinIds, rankSpots, toggleFilter } from "./map/showcase.js";
-import { cameraPad, centreShift } from "./map/sheet.js";
+import { cameraPad, centreShift, fitPad } from "./map/sheet.js";
 import { DEVICE_ZOOM, catchUp, cityPoint, nearestCities, openOn, readLocated } from "./map/start.js";
 import { activeTrip, dayFor, dayStops, routeLines } from "./map/trip.js";
 
@@ -171,7 +171,7 @@ export default function MapScreen() {
     const m = mapRef.current;
     const b = boundsOf(points);
     if (!m || !b) return;
-    m.fitBounds(b, { padding: pad(), maxZoom, duration: 800 });
+    m.fitBounds(b, { padding: fitPad(pad(), lay.h), maxZoom, duration: 800 });
   };
 
   // ---- where you are ----
@@ -214,9 +214,15 @@ export default function MapScreen() {
 
   // ---- trip mode ----
   const tripMode = !!summary;
-  const stops = useMemo(
+  const bareStops = useMemo(
     () => (trip ? dayStops(trip, day, data.places).map((s) => ({ ...s, spot: spotFromPlace(s.place) })) : []),
     [trip, day, data.places],
+  );
+  // The day's stops are catalogue places: each gets its Google photo, as the Tribe picks do.
+  const stopSpots = usePicks(useMemo(() => bareStops.map((s) => s.spot), [bareStops]));
+  const stops = useMemo(
+    () => bareStops.map((s, i) => (stopSpots[i] && stopSpots[i] !== s.spot ? { ...s, spot: stopSpots[i] } : s)),
+    [bareStops, stopSpots],
   );
   const route = useMemo(() => routeLines(stops, trip?.mode), [stops, trip?.mode]);
   const tripDay = trip ? addDays(trip.date, day) : null;
@@ -285,7 +291,7 @@ export default function MapScreen() {
   const zoomInto = (c) => {
     const m = mapRef.current;
     if (!m) return;
-    m.fitBounds(boundsOf(c.members), { padding: pad(), maxZoom: Math.min(18, m.getZoom() + 3), duration: 600 });
+    m.fitBounds(boundsOf(c.members), { padding: fitPad(pad(), lay.h), maxZoom: Math.min(18, m.getZoom() + 3), duration: 600 });
   };
 
   // ---- Tribe picks: our guide's places, with Google's id and photo once matched ----
@@ -438,7 +444,7 @@ export default function MapScreen() {
     // Opened on a city: show its Tribe picks in the open map above the sheet, not under it.
     else if (!touched.current && ["picked", "located", "home", "default"].includes(start.source)) {
       const picks = tribeAll.filter((s) => haversineKm(start, s) <= 30);
-      if (picks.length > 1) m.fitBounds(boundsOf(picks), { padding: pad(), maxZoom: 14.5, duration: 0 });
+      if (picks.length > 1) m.fitBounds(boundsOf(picks), { padding: fitPad(pad(), lay.h), maxZoom: 14.5, duration: 0 });
       else m.easeTo({ center: [start.lon, start.lat], offset: shift(), duration: 0 });
     }
     setMap(m);
@@ -510,7 +516,7 @@ export default function MapScreen() {
               onPress={() => zoomInto(c)} />
           ) : pinFor(c.members[0], i))}
           {tripMode && stops.map((s, i) => (
-            <StopPin key={s.id} stop={s} on={selId === s.spot.id} next={i === nextIdx} onPress={() => select(s.spot)} />
+            <StopPin key={s.id} stop={s} url={pinPhoto(s.spot)} on={selId === s.spot.id} next={i === nextIdx} onPress={() => select(s.spot)} />
           ))}
           {device.pos && <YouDot pos={device.pos} />}
           {selected && !stopIds.has(selId) && pinFor(selected, 0, { on: true })}

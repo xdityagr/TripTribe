@@ -105,17 +105,31 @@ export function GroupPin({ c, faces = [], noun, delay = 0, onPress }) {
 }
 
 // A stop on the day, numbered in visit order (a route has an order): the only numbers on the map.
-export function StopPin({ stop, on, next, onPress }) {
+// With a photo it is the place's own photo in a coral ring, its number in a badge; without one, a
+// coral disc with the number.
+export function StopPin({ stop, url, on, next, onPress }) {
+  const [broken, setBroken] = useState(false);
   const done = stop.status !== "Planned";
+  const mark = done && stop.status === "Visited" ? <TTIcon name="check" size={url && !broken ? 12 : 16} /> : stop.n;
+  const photo = url && !broken;
   return (
     <Pin lat={stop.place.lat} lon={stop.place.lon} z={on ? 55 : 30}>
-      <button type="button" className={"tt-pin is-stop" + (on ? " is-on" : "") + (done ? " is-done" : "") + (next ? " is-next" : "")}
+      <button type="button" className={"tt-pin is-stop" + (photo ? " has-photo" : "") + (on ? " is-on" : "") + (done ? " is-done" : "") + (next ? " is-next" : "")}
         aria-pressed={on} data-spot={stop.spot.id}
         aria-label={`Stop ${stop.n}: ${stop.place.name}${done ? `, ${stop.status.toLowerCase()}` : next ? ", next" : ""}`}
         onClick={onPress}>
-        <span className="tt-pin-disc">
-          {done && stop.status === "Visited" ? <TTIcon name="check" size={16} /> : <b className="tt-num">{stop.n}</b>}
-        </span>
+        {photo ? (
+          <>
+            <span className="tt-pin-ph">
+              <img src={url} alt="" draggable={false} decoding="async" onError={() => setBroken(true)} />
+            </span>
+            <b className="tt-pin-stopn tt-num" aria-hidden="true">{mark}</b>
+          </>
+        ) : (
+          <span className="tt-pin-disc">
+            {typeof mark === "number" ? <b className="tt-num">{mark}</b> : mark}
+          </span>
+        )}
         {on && <Name>{stop.place.name}</Name>}
       </button>
     </Pin>

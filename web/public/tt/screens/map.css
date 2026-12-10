@@ -929,6 +929,62 @@ body:has(.tt-map) {
   box-shadow: 0 0 0 2.5px var(--tt-pin-ring), 0 0 0 7px rgba(255, 106, 61, 0.3), 0 6px 14px -5px rgba(226, 85, 42, 0.8);
 }
 
+/* a stop with its photo: the place in a coral ring, its number in a coral badge */
+.tt-pin.is-stop.has-photo {
+  width: 46px;
+  height: 46px;
+}
+.tt-pin.is-stop.has-photo .tt-pin-ph {
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 0 0 3px var(--tt-coral), 0 8px 18px -6px rgba(226, 85, 42, 0.6);
+}
+.tt-pin-stopn {
+  position: absolute;
+  left: -7px;
+  top: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--tt-coral);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--tt-pin-ring), 0 3px 8px -3px rgba(226, 85, 42, 0.8);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tt-pin.is-stop.has-photo .tt-pin-name {
+  top: calc(100% + 8px);
+}
+.tt-pin.is-stop.has-photo.is-next:not(.is-on) .tt-pin-ph {
+  box-shadow: 0 0 0 3px var(--tt-coral), 0 0 0 8px rgba(255, 106, 61, 0.28), 0 8px 18px -6px rgba(226, 85, 42, 0.6);
+}
+.tt-pin.is-stop.has-photo.is-on .tt-pin-ph {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 3px var(--tt-coral), 0 0 0 6px var(--tt-pin-ring), 0 12px 24px -8px rgba(226, 85, 42, 0.7);
+}
+.tt-pin.is-stop.has-photo.is-on .tt-pin-stopn {
+  transform: translate(-3px, -3px);
+}
+.tt-pin.is-stop.has-photo.is-on .tt-pin-name {
+  top: calc(100% + 12px);
+}
+.tt-pin.is-stop.has-photo.is-done .tt-pin-ph {
+  box-shadow: 0 0 0 3px #c5c9d1, 0 4px 10px -5px rgba(var(--tt-shadow-rgb), 0.5);
+}
+.tt-pin.is-stop.has-photo.is-done img {
+  filter: grayscale(0.7);
+  opacity: 0.8;
+}
+.tt-pin.is-stop.has-photo.is-done .tt-pin-stopn {
+  color: var(--tt-ink-2);
+  background: var(--tt-card);
+  box-shadow: 0 0 0 2px #c5c9d1;
+}
+
 /* you: a blue dot that breathes */
 .tt-you {
   position: relative;
