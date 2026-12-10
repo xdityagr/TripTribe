@@ -34,10 +34,15 @@ export function actionToast(op, name, { day = 0, pinned = false, voted = true } 
 }
 
 // Every position a stop could move to within its day. `to` is its index after the move.
+// Visited and skipped stops stay where they are (the server's replan keeps them), so a stop
+// can only move among the planned stops after them.
+export const lockedCount = (stops) => stops.reduce((n, s, k) => (s.status && s.status !== "Planned" ? k + 1 : n), 0);
 export function moveTargets(stops, from, nameOf) {
+  const locked = lockedCount(stops);
+  if (from < locked) return [];
   const others = stops.filter((_, k) => k !== from);
   const out = [];
-  for (let to = 0; to < stops.length; to++) {
+  for (let to = locked; to < stops.length; to++) {
     if (to === from) continue;
     if (to === 0) out.push({ to, label: "First stop", sub: `Before ${nameOf(others[0])}` });
     else if (to === stops.length - 1) out.push({ to, label: "Last stop", sub: `After ${nameOf(others[to - 1])}` });

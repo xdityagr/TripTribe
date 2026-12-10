@@ -34,3 +34,13 @@ test("move targets name the neighbours", () => {
   ]);
   assert.deepEqual(moveTargets([{ id: "a" }], 0, name), []);
 });
+
+test("move targets keep visited and skipped stops where they are", () => {
+  const name = (s) => s.id.toUpperCase();
+  const stops = [{ id: "a", status: "Visited" }, { id: "b", status: "Planned" }, { id: "c", status: "Planned" }, { id: "d" }];
+  assert.deepEqual(moveTargets(stops, 3, name), [
+    { to: 1, label: "Stop 2", sub: "After A" },
+    { to: 2, label: "Stop 3", sub: "After B" },
+  ]);
+  assert.deepEqual(moveTargets(stops, 0, name), []);
+});

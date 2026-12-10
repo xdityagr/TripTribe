@@ -4,7 +4,7 @@ import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { clock } from "../../app/format.js";
 import { useApp } from "../../app/context.js";
-import { moveTargets } from "./shell-actions.js";
+import { lockedCount, moveTargets } from "./shell-actions.js";
 import { photoStyle } from "./plan-timeline.jsx";
 import { SheetRow } from "./shell-parts.jsx";
 
@@ -28,6 +28,8 @@ export function StopSheet({ open, onClose, trip, day, index, places, run }) {
   const planned = stop.status === "Planned";
   const votes = trip.votes?.[stop.id]?.length || 0;
   const targets = moveTargets(stops, index, (s) => places[s.id]?.name || "a stop");
+  // Move earlier and Remove re-time the whole day, so the server refuses them once it has begun.
+  const begun = lockedCount(stops) > 0;
 
   return (
     <Sheet open={open} onClose={onClose} title={view === "move" ? `Move ${name}` : name}>
@@ -47,15 +49,17 @@ export function StopSheet({ open, onClose, trip, day, index, places, run }) {
             <SheetRow i={2} icon="pin" title={stop.pinned ? "Unpin" : `Pin ${clock(stop.arrival)}`}
               sub={stop.pinned ? "Let the time move when the day changes" : "Keep this time when the day changes"}
               onClick={() => doit("pin")} trailing={null} />
-            <SheetRow i={3} icon="sliders" title="Move to…" sub="Pick its place in the day"
-              disabled={stops.length < 2} onClick={() => setView("move")} />
-            <SheetRow i={4} icon="down" iconClass="is-up" title="Move earlier" sub="Swap with the stop before"
-              disabled={index === 0} onClick={() => doit("earlier")} trailing={null} />
+            <SheetRow i={3} icon="sliders" title="Move to…" sub={planned ? "Pick its place in the day" : "Done stops stay where they are"}
+              disabled={!targets.length} onClick={() => setView("move")} />
+            <SheetRow i={4} icon="down" iconClass="is-up" title="Move earlier"
+              sub={begun ? "The day has begun: use Move to…" : "Swap with the stop before"}
+              disabled={index === 0 || begun} onClick={() => doit("earlier")} trailing={null} />
             <SheetRow i={5} icon={votes ? "heartf" : "heart"} title="Vote"
               sub={votes ? `${votes} ${votes === 1 ? "vote" : "votes"} so far · tap again to take yours back` : "Tell the group you want this one"}
               onClick={() => doit("vote")} trailing={null} />
-            <SheetRow i={6} icon="x" title="Remove" danger sub={stop.pinned ? "Unpin it first" : `Take it off Day ${day + 1}`}
-              disabled={stop.pinned} onClick={() => doit("remove")} trailing={null} />
+            <SheetRow i={6} icon="x" title="Remove" danger
+              sub={stop.pinned ? "Unpin it first" : begun ? "The day has begun: Skip it instead" : `Take it off Day ${day + 1}`}
+              disabled={stop.pinned || begun} onClick={() => doit("remove")} trailing={null} />
           </div>
         </>
       ) : (
