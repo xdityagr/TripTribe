@@ -37,6 +37,10 @@ def expect(cond, message):
 
 def start_server(data_dir):
     env = dict(os.environ, TRIPTRIBE_DATA=data_dir)
+    # Google stays off: the checks run the free map and never spend the owner's quota. Empty
+    # values also stop the server reading the keys from .env.
+    for name in ("GOOGLE_PLACES_KEY", "GOOGLE_MAPS_BROWSER_KEY", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_MAP_ID"):
+        env[name] = ""
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", str(PORT)],
         cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
