@@ -85,14 +85,22 @@ export function edgeMarker(pt, rect) {
 // Push markers on the same side apart so their pills don't overlap. On the left and right
 // edges they stack `gap` apart; along the top and bottom each needs half its own width
 // (width(m)) plus half its neighbour's.
-export function spreadMarkers(markers, gap = 34, width = () => 0) {
+// With `row` ({ left, right }), pills along the top and bottom are also kept inside it:
+// a pass from the right pulls back any that ran over, without letting them overlap.
+export function spreadMarkers(markers, gap = 34, width = () => 0, row = null) {
   const out = markers.map((m) => ({ ...m }));
   for (const side of ["left", "right", "top", "bottom"]) {
     const axis = side === "left" || side === "right" ? "y" : "x";
     const group = out.filter((m) => m.side === side).sort((a, b) => a[axis] - b[axis]);
+    const need = (a, b) => (axis === "y" ? gap : Math.max(gap, (width(a) + width(b)) / 2 + 8));
+    if (axis === "x" && row && group.length) group[0].x = Math.max(group[0].x, row.left + width(group[0]) / 2);
     for (let i = 1; i < group.length; i++) {
-      const need = axis === "y" ? gap : Math.max(gap, (width(group[i]) + width(group[i - 1])) / 2 + 8);
-      if (group[i][axis] - group[i - 1][axis] < need) group[i][axis] = group[i - 1][axis] + need;
+      if (group[i][axis] - group[i - 1][axis] < need(group[i], group[i - 1])) group[i][axis] = group[i - 1][axis] + need(group[i], group[i - 1]);
+    }
+    if (axis === "x" && row && group.length) {
+      const last = group[group.length - 1];
+      last.x = Math.min(last.x, row.right - width(last) / 2);
+      for (let i = group.length - 2; i >= 0; i--) group[i].x = Math.min(group[i].x, group[i + 1].x - need(group[i], group[i + 1]));
     }
   }
   return out;

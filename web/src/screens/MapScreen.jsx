@@ -212,6 +212,7 @@ function MapView({ city, summary, trip, day = 0, onDay, act, onPick, notice }) {
         }).filter((m) => m && !(snap === "half" && m.side === "bottom")), // the half sheet lists those
         42,
         pillW,
+        { left: visible.left + 12, right: visible.right - 12 },
       )
     : [];
 
@@ -287,8 +288,7 @@ function MapView({ city, summary, trip, day = 0, onDay, act, onPick, notice }) {
 
       {edges.map((e) => {
         const anchor = { left: "0, -50%", right: "-100%, -50%", top: "-50%, 0", bottom: "-50%, -100%" }[e.side];
-        const half = pillW(e) / 2;
-        const x = e.side === "top" || e.side === "bottom" ? Math.min(Math.max(e.x, visible.left + half), visible.right - half) : e.x;
+        const x = e.x;
         return (
           <Pressable key={"edge" + e.place.id} className="tt-map-edge"
             style={{ left: x, top: e.y, translate: anchor.replace(",", "") }}
