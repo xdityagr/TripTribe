@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 from starlette.concurrency import run_in_threadpool
 from .accounts import require_account
 from .store import db
-from .util import DATA, fail, uid, now_us, throttle
+from .util import DATA, fail, uid, now_us, on_vercel, throttle
 
 router = APIRouter()
 MAX_BYTES = 4 * 1024 * 1024
@@ -125,9 +125,20 @@ class Blob:
             pass  # best effort: a leftover file only costs a little storage
 
 
+class Unset:
+    """On Vercel without Blob: files written to /tmp would vanish with the instance, so refuse them."""
+    def put(self, key, data):
+        fail("Photo uploads aren't set up on this server yet.", 503)
+
+    def delete(self, urls):
+        pass
+
+
 def storage():
     token = os.getenv("BLOB_READ_WRITE_TOKEN")
-    return Blob(token) if token else Local()
+    if token:
+        return Blob(token)
+    return Unset() if on_vercel() else Local()
 
 
 def remove_files(urls):

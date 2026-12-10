@@ -8,7 +8,7 @@ import json
 from datetime import date
 from fastapi import APIRouter, Request
 from . import media
-from .accounts import person, privacy_of, profile, require_account
+from .accounts import COVER_CITIES, person, privacy_of, profile, require_account
 from .catalog import CITIES, PLACES
 from .engine import MODES
 from .moderate import check
@@ -353,6 +353,9 @@ def share_trip(tid: str, p: dict, r: Request):
                 item = media.ingest(me, media.from_data_url(shot["src"]))
                 media.record(c, me, item, pid)
                 photos.append({k: item[k] for k in ("url", "thumb", "w", "h")})
+        # The card's cover: the first shared photo, or the city's photo from web/public/photos.
+        city_photo = f"/photos/{t['city'].lower()}-800.webp" if t["city"] in COVER_CITIES else None
+        snapshot["cover"] = photos[0]["thumb"] if photos else city_photo
         body = dict(city=t["city"], kind="trip", title=t["title"], text=text, date=date.today().isoformat(), capacity=1,
                     host=author["name"], review=review, requests={}, trip=snapshot, photos=photos)
         c.execute("insert into posts(id, owner, body, city, visibility, created) values(?,?,?,?,?,?)",

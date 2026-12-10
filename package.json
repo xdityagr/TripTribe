@@ -5,7 +5,11 @@
   "scripts": {
     "build": "node build.cjs",
     "start": "python -m uvicorn backend.app:app --host 127.0.0.1 --port 8765",
-    "test:web": "node --test \"web/src/**/*.test.js\""
+    "emulators": "firebase emulators:start --only auth --project demo-triptribe",
+    "start:emulator": "python -m backend.dev",
+    "test:web": "node --test \"web/src/**/*.test.js\"",
+    "test:py": "python -m unittest discover -s tests",
+    "test:pg": "python tests/run_pg.py"
   },
   "dependencies": {
     "firebase": "13.5.0",

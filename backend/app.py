@@ -3,7 +3,6 @@
 One code path for SQLite (local, tests) and Postgres (DATABASE_URL); see store.py.
 Edits to a trip are serialised by the database: SQLite's write lock, or a row lock on Postgres.
 """
-import os
 import re
 import json
 import base64
@@ -26,9 +25,7 @@ from .trips import fetch, normalize, spent_paise, seat, view, insert_trip
 from .util import ROOT, DATA, fail, clean, number, uid, secrets_hash, now_us
 
 app = FastAPI(title="TripTribe",version="0.2")
-if not os.getenv("DATABASE_URL"):
-    DATA.mkdir(parents=True,exist_ok=True)
-store.use(os.getenv("DATABASE_URL") or DATA/"trips.sqlite3")
+store.use(store.configured(DATA))
 store.migrate()
 PACES=["Relaxed","Balanced","Packed"]
 INTERESTS=["Food","History","Heritage","Craft","Shopping","Nature"]

@@ -7,10 +7,12 @@ Existing SQLite files migrate in place: the reserved-in-Postgres `user` columns 
 to user_id, new columns are added, and the rows already there are kept.
 """
 import json
+import os
 import sqlite3
 import threading
 import time
 from contextlib import contextmanager
+from pathlib import Path
 from .util import now_us
 
 SCHEMA_VERSION = 1
@@ -181,6 +183,19 @@ def use(target):
 
 def current():
     return _store
+
+
+def configured(data_dir):
+    """Where the app keeps its data: DATABASE_URL, or a SQLite file in data_dir.
+    Vercel's disk is per instance and short-lived, so there a database URL is required."""
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url:
+        return url
+    if os.getenv("VERCEL"):
+        raise RuntimeError("Set DATABASE_URL to a Postgres connection string (pooled). "
+                           "Vercel's disk does not keep data between requests.")
+    Path(data_dir).mkdir(parents=True, exist_ok=True)
+    return Path(data_dir) / "trips.sqlite3"
 
 
 def db():

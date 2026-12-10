@@ -2,6 +2,7 @@
 import base64
 import io
 import unittest
+from pathlib import Path
 from unittest import mock
 from tt_support import isolate
 from fastapi.testclient import TestClient
@@ -328,6 +329,8 @@ class TripPostTests(Base):
         snap = post["trip"]
         self.assertEqual((post["kind"], post["city"], post["title"], post["text"]), ("trip", "Jaipur", "Jaipur journal", "Two days of forts"))
         self.assertEqual((snap["days"], snap["pace"], snap["interests"]), (2, "Packed", ["Heritage"]))
+        self.assertEqual(snap["cover"], "/photos/jaipur-800.webp")
+        self.assertTrue((Path(module.__file__).resolve().parents[1] / "web/public" / snap["cover"][1:]).is_file())
         self.assertEqual(snap["stops"], [s["id"] for day in t["days"] for s in day])
         for private in ("Ali", "Bea", "Lunch", "expenses", "members", "invite"):
             self.assertNotIn(private, str(post))
@@ -366,6 +369,7 @@ class TripPostTests(Base):
         self.assertEqual(plain["photos"], [])
         post = a.post(f"/api/trips/{t['id']}/share", json={"photos": True}).json()["post"]
         self.assertEqual(len(post["photos"]), 2)
+        self.assertEqual(post["trip"]["cover"], post["photos"][0]["thumb"])
         self.assertEqual(a.get(post["photos"][0]["url"]).status_code, 200)
         self.assertNotIn("data:", str(post))
 
