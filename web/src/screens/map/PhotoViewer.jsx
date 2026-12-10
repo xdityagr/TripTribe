@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
-import { photoAt } from "./photo-url.js";
+import { photoSrc } from "./photo-url.js";
 import { safeUrl } from "./place-info.js";
 
 // A place's photos, full screen: swipe sideways (or use the arrows and keys), each with who
@@ -67,7 +67,7 @@ function Viewer({ photos, start = 0, name, onClose }) {
       <div ref={strip} className="tt-viewer-strip" onScroll={onScroll}>
         {photos.map((p, i) => (
           <figure key={p.url} className="tt-viewer-slide">
-            <img src={photoAt(p, 1600)} alt={`${name}, photo ${i + 1} of ${n}`} loading={Math.abs(i - start) < 2 ? "eager" : "lazy"}
+            <img src={photoSrc(p, 1200)} alt={`${name}, photo ${i + 1} of ${n}`} loading={Math.abs(i - start) < 2 ? "eager" : "lazy"}
               decoding="async" draggable={false} />
           </figure>
         ))}

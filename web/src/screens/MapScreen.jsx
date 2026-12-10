@@ -16,7 +16,7 @@ import { GroupPin, IconPin, PhotoPin, StopPin, YouDot } from "./map/Pins";
 import { PlaceCard } from "./map/PlaceCard";
 import { FilterPills, SearchBar, SearchScreen } from "./map/SearchBar";
 import { MIN_NEARBY_ZOOM, boundsOf, boxAround, capBox, clearOf, cluster, inIndia, movedFar, zoomBucket } from "./map/geom.js";
-import { useDevice, useGeoSearch, useMapSaved, useMapTrip, useNearby } from "./map/hooks.js";
+import { pickFor, useDevice, useGeoSearch, useMapSaved, useMapTrip, useNearby, usePicks } from "./map/hooks.js";
 import { KINDS } from "./map/kinds.js";
 import { spotPhotoUrl } from "./map/photo-url.js";
 import { localMatches, mergeResults, spotFromCity, spotFromOsm, spotFromPlace, withDistance } from "./map/results.js";
@@ -136,7 +136,7 @@ export default function MapScreen() {
   // report where they rest, and the camera aims at the open map between the chips and that
   // rest. Fits pass it as padding; moves to a point pass it as an offset, because padding given
   // to a move stays on the map and would then be added to every later fit's padding.
-  const sheetTop = lay.chips + 10;
+  const sheetTop = lay.chips + 32; // at its top rest the list keeps Google's logo in sight under the chips
   const cardTop = CARD_GAP + lay.top;
   const listClear = NAV_SPACE + lay.bottom;
   const listHead = summary ? 0 : kind ? 150 : 104; // about what the header (and its pills) takes
@@ -288,12 +288,26 @@ export default function MapScreen() {
     m.fitBounds(boundsOf(c.members), { padding: pad(), maxZoom: Math.min(18, m.getZoom() + 3), duration: 600 });
   };
 
+  // ---- Tribe picks: our guide's places, with Google's id and photo once matched ----
+  // Only those in reach (in view, or within 30 km of the middle) are asked about.
+  const tribeAll = useMemo(() => Object.values(data.places || {}).map(spotFromPlace), [data.places]);
+  const tribeReach = useMemo(
+    () => (view ? tribeAll.filter((s) => inBox(s, view.box, 0.5) || haversineKm(view.center, s) <= 30) : []),
+    [view, tribeAll],
+  );
+  const tribeHere = usePicks(tribeReach);
+  const withGoogle = (s) => {
+    const pk = pickFor(s);
+    return pk ? { ...s, googleId: pk.id, photo: pk.photo } : s;
+  };
+
   // ---- saved places: our catalogue's you saved, and the ones saved from the map ----
+  // (A saved Google place keeps only its id and name: it is drawn with its type's glyph.)
   const savedAll = useMemo(() => {
-    const own = save.places.map((id) => data.places?.[id]).filter(Boolean).map(spotFromPlace);
+    const own = save.places.map((id) => data.places?.[id]).filter(Boolean).map((p) => withGoogle(spotFromPlace(p)));
     const seen = new Set(own.map((s) => s.id));
     return [...own, ...mapSaved.list.filter((s) => !seen.has(s.id)).map(savedSpot)].filter((s) => Number.isFinite(s.lat));
-  }, [save.places, data.places, mapSaved.list]);
+  }, [save.places, data.places, mapSaved.list, tribeHere]);
   const savedIds = useMemo(() => new Set(savedAll.map((s) => s.id)), [savedAll]);
 
   // ---- layers: one at a time ----
@@ -338,7 +352,6 @@ export default function MapScreen() {
   // ---- what's on the map ----
   const zb = zoomBucket(view?.zoom ?? start.zoom);
   const selId = selected?.id;
-  const tribeAll = useMemo(() => Object.values(data.places || {}).map(spotFromPlace), [data.places]);
   const layerSpots = useMemo(
     () => (kind && nearby.kind === kind ? nearby.results.map((r) => spotFromOsm(r, kind)) : []),
     [kind, nearby.kind, nearby.results],
@@ -348,9 +361,9 @@ export default function MapScreen() {
   // and the picked place are drawn on their own, on top.
   const pinSpots = useMemo(() => {
     if (!view) return [];
-    const all = layer === "saved" ? savedAll : kind ? layerShown : tribeAll;
+    const all = layer === "saved" ? savedAll : kind ? layerShown : tribeHere;
     return all.filter((s) => s.id !== selId && !stopIds.has(s.id) && inBox(s, view.box, 0.5));
-  }, [view, layer, kind, savedAll, layerShown, tribeAll, selId, stopIds]);
+  }, [view, layer, kind, savedAll, layerShown, tribeHere, selId, stopIds]);
   const clusters = useMemo(() => {
     const ordered = [...pinSpots].sort((a, b) => Number(isPick(b) && !!pinPhoto(b)) - Number(isPick(a) && !!pinPhoto(a)) || b.gem - a.gem);
     const groups = cluster(ordered, zb, kind ? 40 : 52);
@@ -368,7 +381,7 @@ export default function MapScreen() {
     .map((x) => x.s);
   // Tribe picks within reach of the middle of the map, in view or not: they are few, and worth
   // knowing about when the map opens on a street with none.
-  const tribeNear = view ? tribeAll.filter((s) => !stopIds.has(s.id) && haversineKm(centre, s) <= 30) : [];
+  const tribeNear = view ? tribeHere.filter((s) => !stopIds.has(s.id) && haversineKm(centre, s) <= 30) : [];
   const listSpots = withDistance(
     layer === "saved" ? byCentre(savedAll) : kind ? rankSpots(layerShown, centre).slice(0, 40)
       : byCentre(tribeNear).sort((a, b) => Number(!!pinPhoto(b)) - Number(!!pinPhoto(a))).slice(0, 24), // photos lead the carousel
@@ -404,8 +417,8 @@ export default function MapScreen() {
   const near = searchNear || centre;
   const geo = useGeoSearch(query, { lat: near.lat, lon: near.lon });
   const local = useMemo(
-    () => localMatches(query, { places: data.places, cities: data.cities, homeCities: data.home_cities }),
-    [query, data.places, data.cities, data.home_cities],
+    () => localMatches(query, { places: data.places, cities: data.cities, homeCities: data.home_cities }).map(withGoogle),
+    [query, data.places, data.cities, data.home_cities, tribeHere],
   );
   const results = withDistance(mergeResults(local, geo.stale ? [] : geo.results), device.pos).slice(0, 14);
   const searching = query.trim().length >= 2 && (geo.loading || geo.stale);
@@ -476,7 +489,7 @@ export default function MapScreen() {
   return (
     <section ref={root} aria-label="Map"
       className={"tt-map" + (fail ? " is-fallback" : "") + (selected ? " has-card" : "") + (cardUp ? " has-card-full" : "")
-        + (searchOpen ? " has-search" : "")}>
+        + (!selected && snap === "full" ? " has-list-full" : "") + (searchOpen ? " has-search" : "")}>
       <span className="tt-map-insets" aria-hidden="true" />
       {fail ? (
         <MapFallback reason={fail} title={tripMode ? `Day ${day + 1} in ${summary.city}` : title}

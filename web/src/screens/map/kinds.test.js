@@ -163,3 +163,10 @@ test("every type's glyph is drawn in the sprite", () => {
   }
   for (const id of ["calplus", "camera", "walk", "auto", "chevl", "down", "phone", "globe", "arrowne", "check"]) assert.ok(SYMBOLS[id], id);
 });
+
+test("a place the server could not sort is a plain pin; a Google place with no kind keeps a type it names", () => {
+  const plain = { type: null, icon: "pin", palette: "place" };
+  assert.deepEqual(typeLook({ source: "google", kind: "other", type: "Coffee shop", icon: "cup" }), plain);
+  assert.deepEqual(typeLook({ source: "google", kind: null, type: "Corporate office", icon: "pin" }), plain);
+  assert.equal(typeLook({ source: "google", kind: null, type: "Book store", icon: "pin" }).type, "shop");
+});

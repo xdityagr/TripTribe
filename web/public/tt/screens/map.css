@@ -559,7 +559,8 @@ body:has(.tt-map) {
 .tt-map-side {
   transition: opacity 0.2s, visibility 0s;
 }
-.tt-map.has-search .tt-map-side {
+.tt-map.has-search .tt-map-side,
+.tt-map.has-list-full .tt-map-side {
   opacity: 0;
   visibility: hidden; /* under the open search results */
   transition: opacity 0.15s, visibility 0s linear 0.15s;
@@ -1112,6 +1113,7 @@ body:has(.tt-map) {
   display: none;
 }
 .tt-map-rail.is-posters {
+  overflow-anchor: none; /* picks that gain their photos move first: the row stays at its start */
   gap: 12px;
   padding: 2px 22px 16px;
   scroll-padding: 0 22px;
@@ -1285,6 +1287,13 @@ body:has(.tt-map) {
   font-weight: 700;
   line-height: 19px;
   color: rgba(255, 255, 255, 0.92);
+}
+.tt-lcard-tx small > span,
+.tt-srow-tx small > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tt-lcard.is-bare .tt-lcard-hit {
   box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.06), 0 16px 30px -24px rgba(var(--tt-shadow-rgb), 0.6);
@@ -2213,6 +2222,9 @@ a.tt-info-row {
 .tt-search-in::-webkit-search-decoration {
   -webkit-appearance: none;
   display: none;
+}
+.tt-search-in:focus-visible {
+  outline: none; /* the field shows the ring */
 }
 .tt-search-field:has(.tt-search-in:focus-visible) {
   box-shadow: 0 0 0 2px rgba(var(--tt-ink-rgb), 0.16);

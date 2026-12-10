@@ -122,7 +122,7 @@ export function ListCard({ spot, save, now, onPress, delay = 0, tall = false, qu
         {status && <Status status={status} short className="tt-photo-chip tt-lcard-status" />}
         <span className="tt-lcard-tx">
           <b>{spot.name}</b>
-          {meta && <small className="tt-num">{r && <Star />}{meta}</small>}
+          {meta && <small className="tt-num">{r && <Star />}<span>{meta}</span></small>}
         </span>
       </Pressable>
       <Heart spot={spot} save={save} className="tt-lcard-heart" quiet={quietHeart} />
@@ -141,7 +141,7 @@ export const SpotRow = forwardRef(function SpotRow({ spot, now, line, active, de
       <SpotThumb spot={spot} size={66} radius={18} />
       <span className="tt-srow-tx">
         <b>{spot.name}</b>
-        {meta && <small className="tt-num">{r && line == null && <Star size={12} />}{meta}</small>}
+        {meta && <small className="tt-num">{r && line == null && <Star size={12} />}<span>{meta}</span></small>}
         <Status status={status} />
       </span>
     </Pressable>

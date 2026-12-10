@@ -6,7 +6,7 @@ import { duration, inr } from "../../app/format.js";
 import { hourLabel, hoursLabel } from "../place/hours.js";
 import { distanceLabel, walkMinutes } from "../place/near.js";
 import { safeUrl } from "./place-info.js";
-import { spotPhoto } from "./photo-url.js";
+import { photoKey, spotPhoto } from "./photo-url.js";
 
 const num = (v) => (Number.isFinite(v) ? v : null);
 const text = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -48,8 +48,8 @@ export function photosOf(spot, details) {
   const out = [];
   const seen = new Set();
   const add = (ph) => {
-    if (!ph || typeof ph.url !== "string" || !ph.url || seen.has(ph.url)) return;
-    seen.add(ph.url);
+    if (!ph || typeof ph.url !== "string" || !ph.url || seen.has(photoKey(ph.url))) return;
+    seen.add(photoKey(ph.url)); // the listed photo and the same one in the details, at another size
     out.push(ph);
   };
   add(spotPhoto(spot));
@@ -83,13 +83,23 @@ export function clockMinutes(s) {
   return h * 60 + min;
 }
 
+// When the stretch open now ends, read from today's hours ("9 am – 1 pm, 4 – 10 pm"), or null.
+function closeFromToday(today, mins) {
+  const ends = [...String(today || "").matchAll(/[–-]\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm))/gi)].map((m) => m[1].trim());
+  for (const end of ends) {
+    const at = clockMinutes(end);
+    if (at !== null && (at > mins || at <= 6 * 60)) return end; // later today, or after midnight
+  }
+  return null;
+}
+
 // Open or not, now: { tone: "open" | "soon" | "shut", text, short } or null when nobody knows.
 // "soon" is the last hour before closing.
 export function openStatus(spot, details, now = new Date()) {
   const mins = now.getHours() * 60 + now.getMinutes();
   const p = spot?.place;
   let open = typeof details?.open?.now === "boolean" ? details.open.now : typeof spot?.openNow === "boolean" ? spot.openNow : null;
-  let closesText = text(details?.closesAt) || text(spot?.closesAt);
+  let closesText = text(details?.closesAt) || text(spot?.closesAt) || (open ? closeFromToday(details?.open?.today, mins) : null);
   let closes = clockMinutes(closesText);
   let opensText = null;
   if (open === null && p && Number.isFinite(p.opens) && Number.isFinite(p.closes)) {

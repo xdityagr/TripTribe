@@ -47,6 +47,12 @@ test("open status: open until, closes soon in the last hour, closed, and unknown
   // the details win over what the spot was listed with
   assert.equal(openStatus(cafe, { open: { now: false } }, at(18)).tone, "shut");
   assert.equal(openStatus(cafe, { open: { now: true, today: "Open 24 hours" } }, at(18)).text, "Open 24 hours");
+  // no closing time given: today's hours say when the stretch open now ends
+  const park = { id: "p", openNow: true };
+  assert.equal(openStatus(park, { open: { now: true, today: "6 am – 7:30 pm" } }, at(18)).text, "Open now · until 7:30 pm");
+  assert.equal(openStatus(park, { open: { now: true, today: "9 am – 1 pm, 4 – 10 pm" } }, at(17)).text, "Open now · until 10 pm");
+  assert.equal(openStatus(park, { open: { now: true, today: "9 am – 1 pm, 4 – 10 pm" } }, at(11)).text, "Open now · until 1 pm");
+  assert.equal(openStatus(park, { open: { now: true, today: "6 pm – 1 am" } }, at(23)).text, "Open now · until 1 am");
 });
 
 test("open status from our catalogue's hours", () => {

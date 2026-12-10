@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { clock, dayLabel, duration, inr } from "../../app/format.js";
 import { Pressable } from "../../kit/Pressable";
@@ -43,11 +43,17 @@ export function SeeAll({ count, onPress }) {
 
 // The peek's sideways carousel. When the sheet rises, the cards under it show the same places,
 // so a carousel with cards under it folds away (see map.css) rather than show each place twice.
-function Rail({ folds, label, children }) {
+// When the cards change order (picks gaining their photos move first), the row goes back to its
+// start; left alone, scroll snapping would follow the card it was resting on.
+function Rail({ folds, label, order, children }) {
+  const row = useRef(null);
+  useLayoutEffect(() => {
+    if (row.current?.scrollLeft) row.current.scrollTo({ left: 0 });
+  }, [order]);
   return (
     <div className={"tt-map-rail-fold" + (folds ? " is-folding" : "")}>
       <div>
-        <div className="tt-map-rail is-posters" role="group" aria-label={label}>{children}</div>
+        <div ref={row} className="tt-map-rail is-posters" role="group" aria-label={label}>{children}</div>
       </div>
     </div>
   );
@@ -80,7 +86,7 @@ function TripLead({ lead, as = "poster" }) {
 export function PicksBody({ spots, onSpot, save, now, lead, cities, onCity, empty }) {
   return (
     <>
-      <Rail folds={spots.length > 0} label="Tribe picks">
+      <Rail folds={spots.length > 0} label="Tribe picks" order={spots.map((s) => s.id).join("|")}>
         {lead && <TripLead lead={lead} />}
         {spots.map((s, i) => (
           <PickPoster key={s.id} spot={s} save={save} delay={Math.min(i, 5) * 70} onPress={() => onSpot(s)} />

@@ -156,6 +156,8 @@ const FINE_WORDS = [
 // -> { type, icon, palette }. A spot with neither a type nor a layer (a city, an address) keeps
 // its own icon in the neutral palette, with type null.
 export function typeLook(spot) {
+  // a place the server could not sort ("other") is a plain pin, whatever its words say
+  if (spot?.kind === "other") return { type: null, icon: "pin", palette: "place" };
   const words = String(spot?.type || "").toLowerCase();
   let type = words ? TYPE_WORDS.find(([, re]) => re.test(words))?.[0] : null;
   type ||= KIND_TYPE[spot?.kind] || null;

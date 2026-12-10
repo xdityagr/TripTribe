@@ -16,7 +16,7 @@ import { kindVars, typeLook } from "./kinds.js";
 import { directionsUrl, shareFor } from "./links.js";
 import { MapSheet } from "./MapSheet";
 import { PhotoViewer } from "./PhotoViewer";
-import { photoAt } from "./photo-url.js";
+import { photoSrc } from "./photo-url.js";
 import { hostOf, safeUrl, telHref, weekRows } from "./place-info.js";
 
 // The place sheet: whatever is picked on the map, opened nearly full height over a dimmed map
@@ -127,7 +127,7 @@ function Hero({ spot, facts, look, loading, save, onClose, onPhotos }) {
   const { notify } = useApp();
   const ph = facts.photos[0];
   const [broken, setBroken] = useState(false);
-  const url = ph && !broken ? photoAt(ph, 1200) : null;
+  const url = ph && !broken ? photoSrc(ph, 800) : null;
   const saved = save.isSaved(spot);
   const credit = ph?.author?.name ? ph.author : null;
   const creditUri = safeUrl(credit?.uri);
@@ -403,7 +403,7 @@ function Photos({ photos, onOpen }) {
       <div className={"tt-mosaic" + (list.length === 2 ? " is-two" : "")}>
         {list.map(({ p, i }, k) => (
           <Pressable key={p.url} className="tt-mosaic-tile" onClick={() => onOpen(i)} aria-label={`Photo ${i + 1} of ${photos.length}`}>
-            <img src={photoAt(p, k === 0 ? 700 : 420)} alt="" loading="lazy" decoding="async" draggable={false}
+            <img src={photoSrc(p, k === 0 ? 800 : 400)} alt="" loading="lazy" decoding="async" draggable={false}
               onError={() => setBroken((b) => new Set(b).add(p.url))} />
           </Pressable>
         ))}
