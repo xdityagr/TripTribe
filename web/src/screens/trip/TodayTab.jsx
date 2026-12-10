@@ -10,8 +10,8 @@ import { addDays, clock, dayLabel, daysUntil, duration, todayIso } from "../../a
 import { placePhoto } from "../../app/photos.js";
 import { liveDayIndex, tripPhase } from "./shell-day.js";
 import { minutesOf, useNow, useSheet, useTripAction, useWeather } from "./shell-hooks.js";
-import { delayPreset, headline, lateBy, nextChip, paceLine, progress } from "./today-words.js";
-import { directionsUrl, distanceLabel, rideCta, rideOptions } from "./today-rides.js";
+import { delayPreset, headline, lateBy, nextChip, paceLine, progress, wrapLine } from "./today-words.js";
+import { directionsUrl, distanceLabel, rideCta, rideOptions, ridesForLeg } from "./today-rides.js";
 import { findGaps } from "./plan-gaps.js";
 import { isGoldenHour, sunsetMinutes } from "./plan-badges.js";
 import { dayWeather } from "./plan-weather.js";
@@ -57,6 +57,8 @@ export default function TodayTab({ trip, act, day, setDay }) {
     ? [places[trip.origin_id].lat, places[trip.origin_id].lon] : city ? [city[2], city[3]] : null;
   const lastVisit = stops.slice(0, Math.max(0, prog.next)).filter((s) => s.status === "Visited").pop();
   const from = lastVisit && places[lastVisit.id] ? [places[lastVisit.id].lat, places[lastVisit.id].lon] : base;
+  // The planned leg starts where you are unless a skipped stop sits in between.
+  const legFits = next && stops.slice(0, prog.next).pop()?.id === lastVisit?.id;
 
   const gaps = findGaps(stops, { start: trip.start, end: trip.end, now }).filter((g) => next && g.index > prog.next);
   const slots = useGapSuggestions(trip, d, gaps, places);
@@ -92,7 +94,7 @@ export default function TodayTab({ trip, act, day, setDay }) {
       )}
 
       {next && nextPlace && (
-        <NextCard key={next.id} stop={next} place={nextPlace} from={from} now={now}
+        <NextCard key={next.id} stop={next} place={nextPlace} from={from} now={now} legFits={legFits}
           onVisit={() => run("visit", { place: next.id }, { name: nextPlace.name })}
           onSkip={() => run("skip", { place: next.id }, { name: nextPlace.name })}
           onDetails={() => go("place/" + nextPlace.id)} />
@@ -102,7 +104,7 @@ export default function TodayTab({ trip, act, day, setDay }) {
         <div className="tt-today-end">
           {stops.length ? (
             <>
-              <p>All {stops.length} {stops.length === 1 ? "stop" : "stops"} done. Keep a note or a photo while it's fresh.</p>
+              <p>{wrapLine(stops)} Keep a note or a photo while it's fresh.</p>
               <Button variant="primary" icon="camera" onClick={() => go(`trip/${trip.id}/journal`)}>Open the journal</Button>
             </>
           ) : (
@@ -163,9 +165,10 @@ export default function TodayTab({ trip, act, day, setDay }) {
 }
 
 // The next stop: a big photo card with how to get there, then Visited / Skip.
-function NextCard({ stop, place, from, now, onVisit, onSkip, onDetails }) {
+function NextCard({ stop, place, from, now, legFits, onVisit, onSkip, onDetails }) {
   const to = [place.lat, place.lon];
-  const opts = rideOptions(from, to);
+  // The planned leg's own numbers when the server sent them; otherwise estimated from coordinates.
+  const opts = legFits && Number.isFinite(stop.leg?.km) ? ridesForLeg(stop.leg) : rideOptions(from, to);
   const [mode, setMode] = useState(() => opts.find((o) => o.best)?.mode || "Walk");
   const photo = placePhoto(place);
   return (

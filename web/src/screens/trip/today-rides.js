@@ -10,13 +10,7 @@ export const MODES = {
 
 // The engine's leg(): straight-line distance with a 1.35 road factor, plus 5 minutes to get going.
 export function legBetween(a, b, mode) {
-  const km = Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * Math.cos(b[0] * Math.PI / 180)) * 1.35;
-  const [speed, rate] = MODES[mode];
-  return {
-    km: Math.round(km * 10) / 10,
-    minutes: Math.ceil((km / speed) * 60) + (km > 0.1 ? 5 : 0),
-    cost: Math.ceil(km * rate),
-  };
+  return legFromKm(Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * Math.cos(b[0] * Math.PI / 180)) * 1.35, mode);
 }
 
 export const RIDES = [
@@ -32,6 +26,31 @@ export function rideOptions(a, b) {
   if (!a || !b) return [];
   const opts = RIDES.map((r) => ({ ...r, ...legBetween(a, b, r.engine) }));
   const best = bestRide(opts);
+  return opts.map((o) => ({ ...o, best: o.mode === best }));
+}
+
+// The engine's estimate for a leg of `km` road kilometres in `mode`.
+export function legFromKm(km, mode) {
+  const [speed, rate] = MODES[mode];
+  return {
+    km: Math.round(km * 10) / 10,
+    minutes: Math.ceil((km / speed) * 60) + (km > 0.1 ? 5 : 0),
+    cost: Math.ceil(km * rate),
+  };
+}
+
+// Rides for a planned leg ({ km, minutes, cost, mode }). The leg's own mode keeps the plan's
+// numbers and is the best pick; the other rides are estimated from its km. If the trip goes by
+// some other mode (private car, bus), the best of walk, auto and cab is picked as usual.
+export function ridesForLeg(leg) {
+  if (!leg || !Number.isFinite(leg.km)) return [];
+  const opts = RIDES.map((r) =>
+    r.engine === leg.mode
+      ? { ...r, km: leg.km, minutes: leg.minutes, cost: leg.cost }
+      : { ...r, ...legFromKm(leg.km, r.engine) },
+  );
+  const planned = RIDES.find((r) => r.engine === leg.mode)?.mode;
+  const best = planned || bestRide(opts);
   return opts.map((o) => ({ ...o, best: o.mode === best }));
 }
 

@@ -81,3 +81,13 @@ export function compareDays(before, after) {
   if (dropped) parts.push(`${dropped} dropped`);
   return { was, now, summary: parts.join(" · ") || "Nothing needs to change" };
 }
+
+// The end-of-day line: "All 4 stops visited." or "3 visited, 1 skipped."
+export function wrapLine(stops) {
+  const seen = stops.filter((s) => s.status === "Visited").length;
+  const skipped = stops.filter((s) => s.status === "Skipped").length;
+  const n = stops.length;
+  if (!skipped) return n === 1 ? "Your 1 stop is visited." : `All ${n} stops visited.`;
+  if (!seen) return n === 1 ? "Your 1 stop was skipped." : n === 2 ? "Both stops skipped." : `All ${n} stops skipped.`;
+  return `${seen} visited, ${skipped} skipped.`;
+}

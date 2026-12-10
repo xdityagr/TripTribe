@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bestRide, directionsUrl, distanceLabel, legBetween, rideCta, rideOptions } from "./today-rides.js";
+import { bestRide, directionsUrl, distanceLabel, legBetween, legFromKm, rideCta, rideOptions, ridesForLeg } from "./today-rides.js";
 
 // Coordinates from backend/catalog.py
 const palace = [24.5765, 73.6835]; // City Palace Udaipur
@@ -22,6 +22,30 @@ test("walking is free and slow; a cab is quick and dear", () => {
   assert.ok(walk.minutes > auto.minutes && auto.minutes > cab.minutes);
   assert.ok(cab.cost > auto.cost);
   assert.deepEqual([walk.icon, auto.icon, cab.icon], ["walk", "auto", "car"]);
+});
+
+test("rides for a planned leg: its own numbers, the others estimated from its km", () => {
+  // The engine planned this 6.6 km leg by auto: 30 min, ₹105.
+  const [walk, auto, cab] = ridesForLeg({ km: 6.6, minutes: 30, cost: 105, mode: "Auto" });
+  assert.deepEqual([auto.minutes, auto.cost, auto.best], [30, 105, true]);
+  assert.deepEqual([walk.minutes, walk.cost, walk.best], [104, 0, false]);
+  assert.deepEqual([cab.minutes, cab.cost, cab.best], [24, 159, false]);
+  assert.equal(cab.km, 6.6);
+});
+
+test("a walked leg is best on foot; a taxi leg is best by cab", () => {
+  const short = ridesForLeg({ km: 0.6, minutes: 14, cost: 0, mode: "Walk" });
+  assert.equal(short.find((o) => o.best).mode, "Walk");
+  assert.equal(short[0].minutes, 14);
+  assert.deepEqual([short[1].minutes, short[1].cost], [8, 10]);
+  assert.equal(ridesForLeg({ km: 4, minutes: 17, cost: 96, mode: "Taxi" }).find((o) => o.best).mode, "Cab");
+});
+
+test("other trip modes fall back to the best of walk, auto and cab", () => {
+  assert.equal(ridesForLeg({ km: 3, minutes: 13, cost: 27, mode: "Private car" }).find((o) => o.best).mode, "Auto");
+  assert.deepEqual(ridesForLeg(null), []);
+  assert.deepEqual(ridesForLeg({ minutes: 5 }), []);
+  assert.deepEqual(legFromKm(0.05, "Walk"), { km: 0.1, minutes: 1, cost: 0 });
 });
 
 test("walk is best for short hops", () => {

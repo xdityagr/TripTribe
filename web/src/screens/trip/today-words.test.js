@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareDays, delayPreset, headline, lateBy, nextChip, paceLine, progress } from "./today-words.js";
+import { compareDays, delayPreset, headline, lateBy, nextChip, paceLine, progress, wrapLine } from "./today-words.js";
 
 test("compare days: swapped in, re-timed, dropped", () => {
   const before = [{ id: "a", arrival: 600 }, { id: "b", arrival: 700 }, { id: "c", arrival: 800 }];
@@ -57,4 +57,13 @@ test("next stop chip", () => {
   assert.equal(nextChip(s, 775), "Leave now · there by 1:05");
   assert.equal(nextChip(s, 800), "On now · until 2:05");
   assert.equal(nextChip(s, null), "1:05 pm · leave by 12:50");
+});
+
+test("the wrap line counts what was seen and what was skipped", () => {
+  const v = { status: "Visited" }, s = { status: "Skipped" };
+  assert.equal(wrapLine([v, v, v, v]), "All 4 stops visited.");
+  assert.equal(wrapLine([v]), "Your 1 stop is visited.");
+  assert.equal(wrapLine([v, s, v, v]), "3 visited, 1 skipped.");
+  assert.equal(wrapLine([s, s]), "Both stops skipped.");
+  assert.equal(wrapLine([s]), "Your 1 stop was skipped.");
 });
