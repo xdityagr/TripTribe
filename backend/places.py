@@ -119,7 +119,7 @@ OFF = "Places from Google aren't switched on here yet."
 BUSY = "Places are busy right now. Try again in a little while."
 DOWN = "Couldn't reach Google just now. Try again in a moment."
 
-SETTINGS = ("GOOGLE_PLACES_KEY", "GOOGLE_MAPS_BROWSER_KEY", "GOOGLE_MAPS_API_KEY") + tuple(
+SETTINGS = ("GOOGLE_PLACES_KEY", "GOOGLE_MAPS_BROWSER_KEY", "GOOGLE_MAPS_API_KEY", "GOOGLE_MAPS_MAP_ID") + tuple(
     "PLACES_CAP_" + bucket.upper() for bucket in CAPS)
 log = logging.getLogger("triptribe")
 

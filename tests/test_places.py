@@ -273,9 +273,9 @@ class KeyTests(PlacesCase):
         self.addCleanup(folder.cleanup)
         Path(folder.name, ".env").write_text(  # as Notepad saves it: with a byte-order mark
             "GOOGLE_PLACES_KEY=from-dotenv  # server\nexport GOOGLE_MAPS_BROWSER_KEY='browser-dotenv'\n# local settings\n"
-            "DATABASE_URL=postgres://not-read\nPLACES_CAP_LIST=\"7\"\n", encoding="utf-8-sig")
+            "DATABASE_URL=postgres://not-read\nPLACES_CAP_LIST=\"7\"\nGOOGLE_MAPS_MAP_ID=7c07897d86019\n", encoding="utf-8-sig")
         with mock.patch.object(places, "ROOT", Path(folder.name)), mock.patch.object(places, "_dotenv", None):
-            self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "browser-dotenv", "mapId": None})
+            self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "browser-dotenv", "mapId": "7c07897d86019"})
             self.assertEqual(places.server_key(), "from-dotenv")
             self.assertEqual(places.cap("list"), 7)
             self.assertNotIn("DATABASE_URL", places._dotenv)
