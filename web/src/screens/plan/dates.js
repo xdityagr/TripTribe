@@ -31,11 +31,14 @@ export function fitRange(date, days) {
   return { date, end: addDays(date, n - 1) };
 }
 
+// Only days off are marked: festivals on the restricted list are working days.
 export function holidayMarks(holidays) {
   const marks = {};
-  for (const h of holidays || []) if (h?.date) marks[h.date] = "holiday";
+  for (const h of holidays || []) if (h?.date && (!h.kind || h.kind === "Public holiday")) marks[h.date] = "holiday";
   return marks;
 }
+
+export const leaveLabel = (n) => (n > 0 ? `take ${n} day${n === 1 ? "" : "s"} off` : "");
 
 // Quick picks under the calendar: the coming weekend, then upcoming long weekends.
 export function weekendChips(longWeekends, today, limit = 4) {
@@ -44,14 +47,17 @@ export function weekendChips(longWeekends, today, limit = 4) {
     if (!w?.start || !w?.end || w.end < today) continue;
     const date = w.start < today ? today : w.start;
     const end = daysBetween(date, w.end) + 1 > MAX_DAYS ? addDays(date, MAX_DAYS - 1) : w.end;
-    chips.push({ key: w.start, label: `${w.holiday || "Long"} weekend`, date, end });
+    const name = (w.holiday || "").split(" · ")[0] || "Long";
+    // Leave counts bridge days from the real start; once under way it may no longer apply.
+    const leave = date === w.start && w.leave > 0 ? w.leave : 0;
+    chips.push({ key: w.start, label: `${name} weekend`, date, end, leave });
   }
   chips.sort((a, b) => (a.date < b.date ? -1 : 1));
 
   const wd = weekday(today);
   const sunday = wd === 0;
   const sat = sunday ? addDays(today, 6) : wd === 6 ? today : addDays(today, 6 - wd);
-  const weekend = { key: "weekend", label: sunday ? "Next weekend" : "This weekend", date: sat, end: addDays(sat, 1) };
+  const weekend = { key: "weekend", label: sunday ? "Next weekend" : "This weekend", date: sat, end: addDays(sat, 1), leave: 0 };
   const covered = chips.some((c) => c.date <= weekend.end && c.end >= weekend.date);
   return (covered ? chips : [weekend, ...chips]).slice(0, limit);
 }

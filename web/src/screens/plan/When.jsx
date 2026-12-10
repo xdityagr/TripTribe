@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Calendar } from "../../kit/Calendar";
 import { Chip } from "../../kit/Chip";
-import { holidayMarks, weekendChips, fitRange, compactRange, tripDays } from "./dates.js";
+import { holidayMarks, weekendChips, fitRange, compactRange, tripDays, leaveLabel } from "./dates.js";
 
 export function When({ draft, update, data, today }) {
   const marks = useMemo(() => holidayMarks(data?.holidays), [data?.holidays]);
@@ -23,7 +23,7 @@ export function When({ draft, update, data, today }) {
       <div className="tt-plan-cal">
         <Calendar key={shown} value={{ start: draft.date, end: draft.end }} onChange={onChange} today={today} marks={marks} maxDays={7} />
       </div>
-      {data?.holidays?.length > 0 && (
+      {Object.keys(marks).length > 0 && (
         <p className="tt-plan-note">
           <i />
           Holidays are marked, so long weekends stand out
@@ -33,7 +33,7 @@ export function When({ draft, update, data, today }) {
         {chips.map((c) => (
           <Chip key={c.key} className="tt-plan-qchip" selected={draft.date === c.date && draft.end === c.end} onToggle={() => quick(c)}>
             {c.label}
-            <em>{compactRange(c.date, tripDays(c))}</em>
+            <em>{compactRange(c.date, tripDays(c)) + (c.leave ? " · " + leaveLabel(c.leave) : "")}</em>
           </Chip>
         ))}
       </div>

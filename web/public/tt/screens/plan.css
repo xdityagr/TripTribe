@@ -1,10 +1,5 @@
 /* Plan a trip (plan.png / plan.html), mockup px x1.3. Classes are prefixed tt-plan-. */
 
-/* Legacy travel.css pads the body by 75px under 740px wide; the flow fills the screen. */
-body:has(.tt-plan) {
-  padding-bottom: 0;
-}
-
 .tt-plan {
   position: relative;
   display: flex;
@@ -1002,10 +997,12 @@ body:has(.tt-plan) {
   color: var(--tt-ink-2);
 }
 .tt-plan-err-btns {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 8px;
   margin-top: 16px;
+}
+.tt-plan-err-btns > * {
+  width: 100%;
 }
 .tt-plan-dayc {
   margin-top: 16px;
