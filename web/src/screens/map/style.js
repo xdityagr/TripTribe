@@ -146,6 +146,75 @@ export function paintsFor(layer, palette = PALETTE) {
   return out;
 }
 
+// ---- The Google base map (gmaps.js): the same palettes as JSON map styles ----
+// Google's map is painted with a list of { featureType, elementType, stylers } rules. The light
+// map takes a warmer land than the MapLibre one; the dark map takes the dark palette as it is.
+// Google's own POI icons and business names are hidden: our pins show places. Transit lines
+// stay, faintly.
+export const GOOGLE_PALETTES = {
+  light: {
+    ...PALETTE,
+    land: "#f1efe9",
+    building: "#e9e5dc",
+    park: "#d2e6c9",
+    wood: "#dbe8d1",
+    water: "#c3dbea",
+    road: "#ffffff",
+    casing: "#e3ddd1",
+    motorway: "#ffffff",
+    motorwayCasing: "#dcd3c3",
+    rail: "#dcd7cd",
+    boundary: "#cfc8bb",
+    label: "#8f949c",
+    roadLabel: "#8f949c",
+    labelStrong: "#6b7080", // city and area names, a step darker than the rest
+    halo: "#f1efe9",
+  },
+  dark: { ...DARK, label: DARK.labelSoft, labelStrong: DARK.label },
+};
+export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
+
+const rule = (featureType, elementType, stylers) => ({
+  ...(featureType ? { featureType } : {}), ...(elementType ? { elementType } : {}), stylers,
+});
+const color = (c) => [{ color: c }];
+const off = [{ visibility: "off" }];
+
+// The style array for a theme ("light" | "dark"), for google.maps.Map's `styles` option.
+export function googleStyle(theme = "light") {
+  const p = googlePaletteFor(theme);
+  return [
+    rule(null, "labels.text.fill", color(p.label)),
+    rule(null, "labels.text.stroke", [{ color: p.halo }, { weight: 3 }]),
+    rule("landscape", "geometry", color(p.land)),
+    rule("landscape.man_made", "geometry", color(p.building)),
+    rule("landscape.natural", "geometry", color(p.land)),
+    rule("landscape.natural.landcover", "geometry", color(p.wood)),
+    rule("poi", "geometry", color(p.land)),
+    rule("poi", "labels.icon", off),
+    rule("poi.business", null, off),
+    rule("poi.park", "geometry", color(p.park)),
+    rule("poi.park", "labels.text.fill", color(p.label)),
+    rule("water", "geometry", color(p.water)),
+    rule("water", "labels.text.fill", color(p.waterLabel)),
+    rule("road", "geometry.fill", color(p.road)),
+    rule("road", "geometry.stroke", color(p.casing)),
+    rule("road", "labels.icon", off),
+    rule("road", "labels.text.fill", color(p.roadLabel)),
+    rule("road.highway", "geometry.fill", color(p.motorway)),
+    rule("road.highway", "geometry.stroke", color(p.motorwayCasing)),
+    rule("road.local", "geometry.stroke", color(p.casing)),
+    rule("transit", "labels.icon", [{ saturation: -60 }, { lightness: theme === "dark" ? -20 : 20 }]),
+    rule("transit.line", "geometry", [{ color: p.rail }, { weight: 0.8 }]),
+    rule("transit.station", "geometry", color(p.building)),
+    rule("administrative", "geometry.stroke", color(p.boundary)),
+    rule("administrative", "geometry.fill", off),
+    rule("administrative.land_parcel", null, off),
+    rule("administrative.locality", "labels.text.fill", color(p.labelStrong)),
+    rule("administrative.neighborhood", "labels.text.fill", color(p.label)),
+  ];
+}
+
 export function restyle(style, palette = PALETTE) {
   const out = JSON.parse(JSON.stringify(style));
   out.layers = out.layers.map((layer) => {

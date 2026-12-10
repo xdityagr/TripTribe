@@ -1,0 +1,191 @@
+// Camera arithmetic for the Google base map (gmaps.js), so it moves the way MapLibre does: the
+// same zoom numbers, the same padding and offset, the same eased and flown moves. Pure functions,
+// no Google and no DOM.
+//
+// Zoom here is MapLibre's: a 512 px world at zoom 0. Google draws a 256 px world, so Google's
+// zoom is one more for the same scale (toGoogleZoom). The rest of the app (clusters, layer
+// zooms, the start zooms) keeps using MapLibre's numbers.
+// Points are { lat, lon }; screen offsets are [x, y] px from the middle of the map, y down.
+
+export const TILE = 512;
+export const toGoogleZoom = (z) => z + 1;
+export const fromGoogleZoom = (z) => z - 1;
+
+const MAX_LAT = 85.051129;
+const clampLat = (lat) => Math.max(-MAX_LAT, Math.min(MAX_LAT, lat));
+
+// Web Mercator, 0..1 across the world.
+export function toUnit(p) {
+  const lat = clampLat(p.lat) * (Math.PI / 180);
+  return { x: (p.lon + 180) / 360, y: (1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 };
+}
+export function fromUnit(u) {
+  const n = Math.PI - 2 * Math.PI * u.y;
+  return { lat: (180 / Math.PI) * Math.atan(Math.sinh(n)), lon: u.x * 360 - 180 };
+}
+// World pixels at a zoom, and back.
+export const worldSize = (zoom) => TILE * 2 ** zoom;
+export function toWorld(p, zoom) {
+  const u = toUnit(p), s = worldSize(zoom);
+  return { x: u.x * s, y: u.y * s };
+}
+export const fromWorld = (w, zoom) => fromUnit({ x: w.x / worldSize(zoom), y: w.y / worldSize(zoom) });
+
+// Padding as MapLibre takes it: a number for every side, or some sides.
+export function padOf(p) {
+  if (Number.isFinite(p)) return { top: p, bottom: p, left: p, right: p };
+  const n = (v) => (Number.isFinite(v) ? v : 0);
+  return { top: n(p?.top), bottom: n(p?.bottom), left: n(p?.left), right: n(p?.right) };
+}
+
+// Where, from the middle of the map, the camera's centre shows: the middle of the padded part,
+// moved by the offset. (MapScreen's centreShift gives an offset that does the same for a move.)
+export function anchorOf(padding, offset) {
+  const p = padOf(padding);
+  const [ox, oy] = Array.isArray(offset) ? offset : [offset?.x || 0, offset?.y || 0];
+  return [(p.left - p.right) / 2 + (ox || 0), (p.top - p.bottom) / 2 + (oy || 0)];
+}
+
+// The map's centre that puts `point` at `anchor` px from the middle, at `zoom`.
+export function centreFor(point, zoom, anchor = [0, 0]) {
+  const w = toWorld(point, zoom);
+  return fromWorld({ x: w.x - anchor[0], y: w.y - anchor[1] }, zoom);
+}
+
+// Screen px of `point` on a map of `size` { w, h } centred on `centre` at `zoom`, and back.
+export function project(point, centre, zoom, size) {
+  const a = toWorld(point, zoom), c = toWorld(centre, zoom);
+  return { x: size.w / 2 + (a.x - c.x), y: size.h / 2 + (a.y - c.y) };
+}
+export function unproject(px, centre, zoom, size) {
+  const c = toWorld(centre, zoom);
+  return fromWorld({ x: c.x + px.x - size.w / 2, y: c.y + px.y - size.h / 2 }, zoom);
+}
+
+// [west, south, east, north] the map shows.
+export function visibleBounds(centre, zoom, size) {
+  const nw = unproject({ x: 0, y: 0 }, centre, zoom, size);
+  const se = unproject({ x: size.w, y: size.h }, centre, zoom, size);
+  return [nw.lon, se.lat, se.lon, nw.lat];
+}
+
+// The camera { centre, zoom } that shows bounds [[w, s], [e, n]] inside the padded part of the
+// map, no closer than maxZoom (MapLibre's fitBounds).
+export function fitCamera(bounds, size, { padding = 0, offset = [0, 0], maxZoom = 22, minZoom = 0 } = {}) {
+  const [[w, s], [e, n]] = bounds;
+  const p = padOf(padding);
+  const a = toUnit({ lat: n, lon: w }), b = toUnit({ lat: s, lon: e });
+  const spanX = Math.max(1e-12, (b.x - a.x) * TILE), spanY = Math.max(1e-12, (b.y - a.y) * TILE);
+  const room = { w: Math.max(1, size.w - p.left - p.right), h: Math.max(1, size.h - p.top - p.bottom) };
+  const zoom = Math.max(minZoom, Math.min(maxZoom, Math.log2(Math.min(room.w / spanX, room.h / spanY))));
+  const middle = fromUnit({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  return { centre: centreFor(middle, zoom, anchorOf(p, offset)), zoom };
+}
+
+// MapLibre's default easing, cubic-bezier(0.25, 0.1, 0.25, 1).
+export function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const err = sx(t) - x;
+      if (Math.abs(err) < 1e-6) break;
+      const d = dx(t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= err / d;
+    }
+    t = Math.max(0, Math.min(1, t));
+    return sy(t);
+  };
+}
+export const ease = bezier(0.25, 0.1, 0.25, 1);
+
+const lerp = (a, b, k) => a + (b - a) * k;
+const between = (from, to, k) => {
+  const a = toUnit(from), b = toUnit(to);
+  return fromUnit({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+};
+
+// An eased move: { duration, at(k) } where k runs 0..1 (already eased by the caller) and at(k)
+// is the camera { centre, zoom } then. Centre and zoom change together, as MapLibre's easeTo.
+export function easePath(from, to) {
+  return {
+    at: (k) => (k >= 1 ? { centre: to.centre, zoom: to.zoom } : { centre: between(from.centre, to.centre, k), zoom: lerp(from.zoom, to.zoom, k) }),
+  };
+}
+
+// A flight: out, across and back in, along the path van Wijk and Nuij describe (MapLibre's
+// flyTo). -> { duration (ms, from speed), at(k) }.
+export function flyPath(from, to, size, { speed = 1.2, curve = 1.42 } = {}) {
+  const scale = 2 ** (to.zoom - from.zoom);
+  const a = toWorld(from.centre, from.zoom), b = toWorld(to.centre, from.zoom);
+  const u1 = Math.hypot(b.x - a.x, b.y - a.y);
+  const w0 = Math.max(size.w, size.h), w1 = w0 / scale;
+  const rho = curve, rho2 = rho * rho;
+  const r = (i) => {
+    const q = (w1 * w1 - w0 * w0 + (i ? -1 : 1) * rho2 * rho2 * u1 * u1) / (2 * (i ? w1 : w0) * rho2 * u1);
+    return Math.log(Math.sqrt(q * q + 1) - q);
+  };
+  const r0 = r(0);
+  let w = (s) => Math.cosh(r0) / Math.cosh(r0 + rho * s);
+  let u = (s) => (w0 * ((Math.cosh(r0) * Math.tanh(r0 + rho * s) - Math.sinh(r0)) / rho2)) / u1;
+  let S = (r(1) - r0) / rho;
+  if (Math.abs(u1) < 1e-6 || !Number.isFinite(S)) {
+    // Not going anywhere: only the zoom changes (or nothing does).
+    if (Math.abs(w0 - w1) < 1e-6) return { duration: 0, at: () => ({ centre: to.centre, zoom: to.zoom }) };
+    const dir = w1 < w0 ? -1 : 1;
+    S = Math.abs(Math.log(w1 / w0)) / rho;
+    u = () => 0;
+    w = (s) => Math.exp(dir * rho * s);
+  }
+  return {
+    duration: (1000 * S) / speed,
+    at: (k) => {
+      if (k >= 1) return { centre: to.centre, zoom: to.zoom };
+      const s = k * S;
+      return { centre: between(from.centre, to.centre, u(s)), zoom: from.zoom + Math.log2(1 / w(s)) };
+    },
+  };
+}
+
+// The trip route's line widths at a zoom, as the MapLibre layers draw them: from zoom 10 to 16,
+// a 6 to 10 px casing under a 3 to 5 px line.
+export function routeWidths(zoom) {
+  const k = Math.max(0, Math.min(1, (zoom - 10) / 6));
+  return { casing: lerp(6, 10, k), line: lerp(3, 5, k) };
+}
+
+export const CORAL = "#ff6a3d";
+const half = (v) => Math.round(v * 2) / 2;
+// google.maps.Polyline options for the route at a zoom: the casing (in the map's halo colour)
+// under every leg, walked legs solid, ridden legs dashed as MapLibre's [2, 1.4] (in line widths:
+// 2 on, 1.4 off). Google dashes with a symbol whose round ends add half a width each, so the
+// symbol is one width long.
+export function routeLook(zoom, halo) {
+  const { casing, line } = routeWidths(zoom);
+  const w = half(line);
+  return {
+    casing: { strokeColor: halo, strokeOpacity: 0.95, strokeWeight: half(casing), zIndex: 1, icons: [] },
+    walk: { strokeColor: CORAL, strokeOpacity: 1, strokeWeight: w, zIndex: 2, icons: [] },
+    ride: {
+      strokeColor: CORAL, strokeOpacity: 0, strokeWeight: w, zIndex: 2,
+      icons: [{
+        icon: { path: "M 0,-0.5 0,0.5", strokeColor: CORAL, strokeOpacity: 1, strokeWeight: w, scale: w },
+        offset: "0", repeat: `${Math.round(3.4 * w)}px`,
+      }],
+    },
+  };
+}
+
+// How far up (px) Google's logo and credits move to clear a sheet `bottom` px tall, on a map
+// `height` px tall whose top `top` px are under the search bar and chips: above the sheet, but
+// never under those (they keep `room` px for themselves).
+export function liftFor({ top = 0, bottom = 0 }, height, room = 32) {
+  return Math.round(Math.max(0, Math.min(bottom, height - top - room)));
+}
