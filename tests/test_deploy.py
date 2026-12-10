@@ -43,6 +43,8 @@ class VercelConfigTests(unittest.TestCase):
         self.assertEqual({r["source"]: r["destination"] for r in config["rewrites"]},
                          {"/api/:path*": "/api/index", "/media/:path*": "/api/index"})
         self.assertNotIn("env", config)  # secrets live in the project's settings, never in the repo
+        # The API runs in Singapore, next to the Neon database, rather than Vercel's default in the US.
+        self.assertEqual(config["regions"], ["sin1"])
 
     def test_the_entry_point_serves_the_app(self):
         spec = importlib.util.spec_from_file_location("vercel_entry", ROOT / "api" / "index.py")

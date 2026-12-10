@@ -78,9 +78,9 @@ Tests: `npm run test:py` runs the Python suite on SQLite. `npm run test:pg` runs
 
 ### Deploying to Vercel
 
-vercel.json builds the front end with `npm run build` and serves web/public from Vercel's CDN. api/index.py runs the FastAPI app as one Python function for /api/* and /media/*. Before the first deploy:
+vercel.json builds the front end with `npm run build` and serves web/public from Vercel's CDN. api/index.py runs the FastAPI app as one Python function for /api/* and /media/*, in Singapore (sin1), next to the database. Before the first deploy:
 
-1. Add a Postgres database (Neon from the Vercel Marketplace sets DATABASE_URL) and a public Blob store (it sets BLOB_READ_WRITE_TOKEN). The tables are created on first start.
+1. Add a Postgres database (Neon from the Vercel Marketplace, in Singapore, sets DATABASE_URL; leave Managed Better Auth off, since sign-in is Firebase) and a public Blob store (it sets BLOB_READ_WRITE_TOKEN). The tables are created on first start. If the database is ever moved, move `regions` in vercel.json with it.
 2. To bring local data along, first open the local app and sign in, in the browser you planned in, so your guest trips attach to your account (a guest is only a cookie, and that cookie won't reach the new domain). Then stop the server and run `python -m backend.store copy data/trips.sqlite3 "postgresql://..."` against the empty database. Photos saved under data/media stay local: profile and post photos whose address starts with /media/ won't show on the deployment, so upload those again there. Trip and journal photos live in the database and come along. The copy is one-way and can't be undone from Postgres, so keep data/trips.sqlite3 as your backup.
 3. Add the deployment's domain to Firebase's authorized domains.
 

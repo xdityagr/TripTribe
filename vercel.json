@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "web/public",
+  "regions": ["sin1"],
   "functions": {
     "api/index.py": {
       "includeFiles": "backend/**",
