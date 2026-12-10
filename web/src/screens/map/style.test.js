@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  ATTRIBUTION, DARK, ENGLISH, GOOGLE_PALETTES, HIDDEN_IDS, PALETTE, PALETTES, STYLE_URL, googlePaletteFor, googleStyle,
+  ATTRIBUTION, DARK, ENGLISH, GOOGLE_PALETTES, HIDDEN_IDS, PALETTE, PALETTES, STYLE_URL, cloudStyle, googlePaletteFor, googleStyle,
   paintsFor, paletteFor, restyle,
 } from "./style.js";
 
@@ -227,11 +227,11 @@ test("our pins replace Google's: no POI labels or business names, no bus stops; 
   }
 });
 
-test("the dark Google map: deep slate land, navy water, teal parks, every label readable", () => {
+test("the dark Google map: charcoal land, muted water and parks, every label readable", () => {
   const s = googleStyle("dark"), D = GOOGLE_PALETTES.dark;
-  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: "#161a23" }]);
-  assert.deepEqual(rule(s, "water", "geometry"), [{ color: "#0f2a3f" }]);
-  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: "#17302a" }]);
+  assert.deepEqual(rule(s, "landscape", "geometry"), [{ color: D.land }]);
+  assert.deepEqual(rule(s, "water", "geometry"), [{ color: D.water }]);
+  assert.deepEqual(rule(s, "poi.park", "geometry"), [{ color: D.park }]);
   for (const r of s) {
     const c = r.stylers.find((x) => x.color)?.color;
     if (!c) continue;
@@ -239,4 +239,74 @@ test("the dark Google map: deep slate land, navy water, teal parks, every label 
     else assert.ok(lum(c) < 0.1, `${r.featureType || "all"} ${r.elementType} ${c} is too bright for the dark map`);
   }
   assert.equal(GOOGLE_PALETTES.dark.routeCasing, DARK.routeCasing);
+});
+
+// ---- the cloud styles (Cloud Console, Map Styles) for the Map ID map ----
+const CLOUD_IDS = new Set([
+  "pointOfInterest", "pointOfInterest.recreation.park", "political.border", "political.city", "political.sublocality",
+  "political.neighborhood", "political.landParcel", "infrastructure.building", "infrastructure.roadNetwork.road",
+  "infrastructure.roadNetwork.road.arterial", "infrastructure.roadNetwork.road.highway", "infrastructure.roadNetwork.road.local",
+  "infrastructure.roadNetwork.roadShield", "infrastructure.railwayTrack", "infrastructure.transitStation",
+  "infrastructure.transitStation.busStation", "infrastructure.urbanArea", "natural.land", "natural.land.landCover.forest",
+  "natural.land.landCover.shrub", "natural.water",
+]);
+const GEOMETRY = new Set(["visible", "fillColor", "fillOpacity", "strokeColor", "strokeOpacity", "strokeWeight"]);
+const LABEL = new Set(["visible", "textFillColor", "textFillOpacity", "textStrokeColor", "textStrokeOpacity", "textStrokeWeight",
+  "pinFillColor", "pinGlyphColor", "pinOutlineColor"]);
+const cloudRule = (style, id) => style.styles.find((r) => r.id === id);
+
+test("the cloud styles are Google's cloud JSON: known features, known stylers, hex colours", () => {
+  for (const theme of ["light", "dark"]) {
+    const style = cloudStyle(theme);
+    assert.deepEqual(Object.keys(style), ["variant", "backgroundColor", "styles"]);
+    assert.equal(style.variant, theme);
+    assert.equal(style.backgroundColor, GOOGLE_PALETTES[theme].land);
+    assert.equal(new Set(style.styles.map((r) => r.id)).size, style.styles.length, "one rule per feature");
+    for (const r of style.styles) {
+      assert.ok(CLOUD_IDS.has(r.id), r.id);
+      assert.ok(r.geometry || r.label, r.id);
+      for (const [part, allowed] of [["geometry", GEOMETRY], ["label", LABEL]]) {
+        for (const [k, v] of Object.entries(r[part] || {})) {
+          assert.ok(allowed.has(k), `${r.id} ${part}.${k}`);
+          if (/Color$/.test(k)) assert.match(v, /^#[0-9a-f]{6}$/, `${r.id} ${k}`);
+          if (k === "visible") assert.equal(typeof v, "boolean");
+          if (/Weight$/.test(k)) assert.ok(v >= 0 && v <= 8);
+        }
+      }
+    }
+  }
+  assert.deepEqual(cloudStyle(), cloudStyle("light"));
+});
+
+test("the cloud styles carry the app's palette and leave the places to our pins", () => {
+  for (const theme of ["light", "dark"]) {
+    const s = cloudStyle(theme), p = GOOGLE_PALETTES[theme];
+    assert.equal(cloudRule(s, "natural.land").geometry.fillColor, p.land);
+    assert.equal(cloudRule(s, "natural.water").geometry.fillColor, p.water);
+    assert.equal(cloudRule(s, "infrastructure.roadNetwork.road.highway").geometry.fillColor, p.motorway);
+    assert.equal(cloudRule(s, "pointOfInterest.recreation.park").geometry.fillColor, p.park);
+    assert.equal(cloudRule(s, "pointOfInterest").label.visible, false);
+    assert.equal(cloudRule(s, "pointOfInterest.recreation.park").label.visible, true);
+    assert.equal(cloudRule(s, "infrastructure.transitStation.busStation").label.visible, false);
+    assert.equal(cloudRule(s, "infrastructure.roadNetwork.roadShield").label.visible, false);
+    assert.equal(cloudRule(s, "political.city").label.textFillColor, p.labelStrong);
+  }
+});
+
+test("the dark map is the app's warm charcoal, not navy: blue never leads red on land, streets or buildings", () => {
+  const D = GOOGLE_PALETTES.dark;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  for (const key of ["land", "urban", "building", "buildingLine", "road", "casing", "arterial", "arterialCasing", "halo"]) {
+    const [r, , b] = rgb(D[key]);
+    assert.ok(b <= r, `${key} ${D[key]} leans blue`);
+  }
+  const [r, g, b] = rgb(D.water);
+  assert.ok(b - r <= 16 && b - g <= 12, `water ${D.water} is too blue`);
+});
+
+test("the cloud style files in docs/map-styles are the code's styles, as Cloud Console imports them", () => {
+  for (const theme of ["light", "dark"]) {
+    const file = new URL(`../../../../docs/map-styles/triptribe-${theme}.json`, import.meta.url);
+    assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), cloudStyle(theme), `run npm run map-styles (${theme})`);
+  }
 });

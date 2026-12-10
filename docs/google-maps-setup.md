@@ -109,8 +109,13 @@ visual editor. Map IDs are free.
 1. In Cloud Console open **Google Maps Platform → Map Management** and click **Create Map ID**.
 2. Name it `TripTribe`, choose **JavaScript** and **Vector** (leave tilt and rotation unticked),
    and save. Copy the Map ID it shows. It is not a secret.
-3. Optional: open **Map Styles**, create a style (start from a light one), and attach it to the
-   Map ID. The style also has a dark variant: the app uses it when TripTribe is in dark mode.
+3. Open **Map Styles** and make two styles, one for light mode and one for dark, each from the
+   app's palette: open the style, choose **Customize**, then the **JSON** tab, paste the whole of
+   `docs/map-styles/triptribe-light.json` (or `-dark.json`), click **Apply**, then **Save** and
+   **Publish**. In the style's map settings, set POI density to the lowest, turn landmarks off and
+   buildings to 3D. Attach the light style to the Map ID's light mode and the dark one to its
+   dark mode. After a palette change in code, `npm run map-styles` rewrites both files; paste
+   them again.
 4. Add `GOOGLE_MAPS_MAP_ID=<the id>` to `.env` and to Vercel, as in step 8, then restart or
    redeploy.
 

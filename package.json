@@ -9,7 +9,8 @@
     "start:emulator": "python -m backend.dev",
     "test:web": "node --test \"web/src/**/*.test.js\"",
     "test:py": "python -m unittest discover -s tests",
-    "test:pg": "python tests/run_pg.py"
+    "test:pg": "python tests/run_pg.py",
+    "map-styles": "node tools/map-styles.mjs"
   },
   "dependencies": {
     "firebase": "13.5.0",

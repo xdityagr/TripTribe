@@ -146,18 +146,22 @@ export function paintsFor(layer, palette = PALETTE) {
   return out;
 }
 
-// ---- The Google base map (gmaps.js): our own palettes as JSON map styles ----
-// Google's map is painted with a list of { featureType, elementType, stylers } rules. Both themes
-// carry hue rather than flat greys: warm land, white streets, amber highways (the brand's warm
-// side), green parks and blue water; the dark map is a deep slate with dim amber highways, teal
-// parks and navy water. Google's POI icons, business names and bus stops are hidden (our pins show
-// places), transit icons are muted, and small lane names sit a step fainter than main roads.
+// ---- The Google base map: our own palettes, as JSON map styles and as cloud styles ----
+// One palette per theme paints Google's map both ways: as JSON styles (gmaps.js, without a Map
+// ID) and as the cloud styles imported into Cloud Console for the Map ID map (docs/map-styles).
+// Light: warm off-white land, white streets, soft amber highways, fresh parks, clean blue water.
+// Dark: the app's warm charcoal (its sheets are #1d1c1a), never navy; muted slate water, muted
+// green parks, dim amber highways. Google's own place icons, business names, bus stops and road
+// shields are hidden (our pins show places); city names are strong, lanes quiet.
 export const GOOGLE_PALETTES = {
   light: {
     ...PALETTE,
     land: "#f5f2ec",
+    urban: "#f1ede6",
     building: "#ece7de",
+    buildingLine: "#e2dbcf",
     park: "#c9e6bf",
+    parkLabel: "#4f7a45",
     wood: "#d4e8c9",
     water: "#a6d4ec",
     waterLabel: "#4f86a8",
@@ -174,28 +178,35 @@ export const GOOGLE_PALETTES = {
     localLabel: "#a8a196",
     labelStrong: "#3c414c",
     halo: "#f5f2ec",
+    transitPin: "#a8a196",
+    transitGlyph: "#ffffff",
   },
   dark: {
     ...DARK,
-    land: "#161a23",
-    building: "#1c212c",
-    park: "#17302a",
-    wood: "#1a3029",
-    water: "#0f2a3f",
-    waterLabel: "#5b8db3",
-    road: "#262c38",
-    casing: "#161a23",
-    arterial: "#2e3543",
-    arterialCasing: "#1b202a",
-    motorway: "#5a4330",
-    motorwayCasing: "#2b2119",
-    rail: "#2a303c",
-    boundary: "#3a4150",
-    label: "#8a93a5",
-    roadLabel: "#8790a2",
-    localLabel: "#7a8496",
-    labelStrong: "#d6dae3",
-    halo: "#161a23",
+    land: "#1a1917",
+    urban: "#1d1c1a",
+    building: "#252320",
+    buildingLine: "#2c2a26",
+    park: "#1e2a21",
+    parkLabel: "#86a38c",
+    wood: "#1c261f",
+    water: "#151b1f",
+    waterLabel: "#7f97a6",
+    road: "#2d2b27",
+    casing: "#1f1d1b",
+    arterial: "#36332e",
+    arterialCasing: "#24221f",
+    motorway: "#4d3b2c",
+    motorwayCasing: "#2f251d",
+    rail: "#34312d",
+    boundary: "#4a4640",
+    label: "#a19b92",
+    roadLabel: "#a29d95",
+    localLabel: "#8d887f",
+    labelStrong: "#ece9e3",
+    halo: "#1a1917",
+    transitPin: "#3d3a35",
+    transitGlyph: "#b5b0a8",
   },
 };
 export const googlePaletteFor = (theme) => GOOGLE_PALETTES[theme] || GOOGLE_PALETTES.light;
@@ -244,6 +255,43 @@ export function googleStyle(theme = "light") {
     rule("administrative.locality", "labels.text.fill", color(p.labelStrong)),
     rule("administrative.neighborhood", "labels.text.fill", color(p.label)),
   ];
+}
+
+// The cloud style for a theme: Google's cloud JSON (variant, backgroundColor, styles of { id,
+// geometry, label }), as Cloud Console's Map Styles imports it. npm run map-styles writes both to
+// docs/map-styles; a test keeps those files equal to this.
+export function cloudStyle(theme = "light") {
+  const dark = theme === "dark";
+  const p = googlePaletteFor(theme);
+  const halo = { textStrokeColor: p.halo, textStrokeWeight: 2 };
+  const text = (c) => ({ textFillColor: c, ...halo });
+  return {
+    variant: dark ? "dark" : "light",
+    backgroundColor: p.land,
+    styles: [
+      { id: "natural.land", geometry: { fillColor: p.land }, label: text(p.label) },
+      { id: "natural.land.landCover.forest", geometry: { fillColor: p.wood } },
+      { id: "natural.land.landCover.shrub", geometry: { fillColor: p.wood } },
+      { id: "infrastructure.urbanArea", geometry: { fillColor: p.urban } },
+      { id: "infrastructure.building", geometry: { fillColor: p.building, strokeColor: p.buildingLine } },
+      { id: "natural.water", geometry: { fillColor: p.water }, label: text(p.waterLabel) },
+      { id: "pointOfInterest", geometry: { fillColor: p.urban }, label: { visible: false } },
+      { id: "pointOfInterest.recreation.park", geometry: { fillColor: p.park }, label: { visible: true, ...text(p.parkLabel) } },
+      { id: "infrastructure.roadNetwork.road", geometry: { fillColor: p.road, strokeColor: p.casing }, label: text(p.roadLabel) },
+      { id: "infrastructure.roadNetwork.road.local", label: text(p.localLabel) },
+      { id: "infrastructure.roadNetwork.road.arterial", geometry: { fillColor: p.arterial, strokeColor: p.arterialCasing } },
+      { id: "infrastructure.roadNetwork.road.highway", geometry: { fillColor: p.motorway, strokeColor: p.motorwayCasing } },
+      { id: "infrastructure.roadNetwork.roadShield", label: { visible: false } },
+      { id: "infrastructure.railwayTrack", geometry: { fillColor: p.rail } },
+      { id: "infrastructure.transitStation", label: { pinFillColor: p.transitPin, pinGlyphColor: p.transitGlyph, ...text(p.label) } },
+      { id: "infrastructure.transitStation.busStation", label: { visible: false } },
+      { id: "political.border", geometry: { strokeColor: p.boundary } },
+      { id: "political.landParcel", geometry: { visible: false }, label: { visible: false } },
+      { id: "political.city", label: text(p.labelStrong) },
+      { id: "political.sublocality", label: text(p.label) },
+      { id: "political.neighborhood", label: text(p.label) },
+    ],
+  };
 }
 
 export function restyle(style, palette = PALETTE) {
