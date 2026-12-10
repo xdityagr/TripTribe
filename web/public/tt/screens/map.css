@@ -439,12 +439,8 @@ body:has(.tt-map) {
   padding: 0 14px 14px;
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent);
-}
-.tt-map-chips.is-end {
-  -webkit-mask-image: none;
-  mask-image: none;
+  /* no edge fade: a mask would stop the chips' glass from blurring the map. A chip cut by the
+     screen's edge says the row scrolls. */
 }
 .tt-map-chips::-webkit-scrollbar {
   display: none;
@@ -461,8 +457,11 @@ body:has(.tt-map) {
   font: 700 15.5px/1 var(--tt-sans);
   white-space: nowrap;
   color: var(--tt-ink);
-  background: var(--tt-card);
-  box-shadow: 0 0 0 0.5px rgba(var(--tt-ink-rgb), 0.07), 0 8px 20px -10px rgba(var(--tt-shadow-rgb), 0.38);
+  /* the search bar's glass; the chosen chip is the navbar's raised pill (its lens, made solid) */
+  background: var(--tt-map-glass);
+  backdrop-filter: var(--tt-map-glass-filter);
+  -webkit-backdrop-filter: var(--tt-map-glass-filter);
+  box-shadow: inset 0 1px 0 var(--tt-map-rim), var(--tt-map-shadow);
   transition: background 0.24s, color 0.24s, box-shadow 0.24s;
   cursor: pointer;
 }
@@ -478,9 +477,31 @@ body:has(.tt-map) {
   transition: background 0.24s, color 0.24s;
 }
 .tt-map-chip.is-on {
-  color: var(--tt-on-ink);
-  background: var(--tt-ink);
-  box-shadow: 0 10px 22px -10px rgba(var(--tt-shadow-rgb), 0.6);
+  color: var(--tt-ink);
+  background: var(--tt-glass-solid-lens);
+  box-shadow: var(--tt-glass-lens-edge), 0 8px 18px -8px rgba(var(--tt-shadow-rgb), 0.45);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tt-map-chip {
+    background: var(--tt-glass-solid);
+    box-shadow: var(--tt-glass-solid-edge);
+  }
+  .tt-map-chip.is-on {
+    background: var(--tt-glass-solid-lens);
+    box-shadow: var(--tt-glass-solid-lens-edge);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tt-map-chip {
+    background: var(--tt-glass-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--tt-glass-solid-edge);
+  }
+  .tt-map-chip.is-on {
+    background: var(--tt-glass-solid-lens);
+    box-shadow: var(--tt-glass-solid-lens-edge);
+  }
 }
 .tt-map-chip.is-on .tt-map-chip-disc {
   color: #fff;
@@ -2750,13 +2771,7 @@ body:has(.tt-map.has-search) .tt-toast {
   --tt-ticket: rgba(255, 255, 255, 0.055);
   background: #1b1a18; /* the dark map's land (DARK.land in map/style.js) while tiles load */
 }
-:root[data-theme="dark"] .tt-map-chip {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px -10px rgba(0, 0, 0, 0.8);
-}
 :root[data-theme="dark"] .tt-map-chip.is-on {
-  /* the navbar's selected pill: its lens (13% white) over the dark glass, made solid on the map */
-  color: var(--tt-ink);
-  background: #3a3936;
   box-shadow: var(--tt-glass-lens-edge), 0 10px 22px -10px rgba(0, 0, 0, 0.85);
 }
 :root[data-theme="dark"] .tt-map-note.is-error {
