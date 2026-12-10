@@ -41,3 +41,41 @@ This instance uses browser-bound profiles, private photo storage inside SQLite, 
 Public posts are scoped to this instance. Safety reports and reported posts are held for local review. Run python -m backend.moderate list, then python -m backend.moderate approve POST_ID or python -m backend.moderate remove POST_ID after review. For public operation the social and ride features need verified identities, staffed moderation and escalation, transport-specific review and production account recovery.
 
 Trip data lives in data/trips.sqlite3. Override the directory with TRIPTRIBE_DATA. Keep the database private. The local MVP supports single-destination trips across six cities. Multi-city connections within one itinerary, live booking/payment processing, continuous GPS, native mobile clients and background push are future work.
+
+## Accounts and deploying
+
+Guests can still plan without an account. Signing in with Google or an email link keeps everything they made: a guest's trips, posts and photos move into the account, including an account first made in another browser. An account adds a username, profile photo and cover, people search, the tribe, adding people to trips by username, photo posts, likes and comments.
+
+The server signs in through the triptribe-auth Firebase project out of the box. Its public web config is in backend/firebase_web.json. In the Firebase console under Authentication, enable the Google and Email link providers, and list every domain the app is served from under Authorized domains (localhost is there by default).
+
+To try sign-in with throwaway accounts, use the Firebase Auth emulator. It needs no Firebase login, because demo- projects never reach Google:
+
+```sh
+npm run emulators        # the Auth emulator on 127.0.0.1:9099 (project demo-triptribe)
+npm run start:emulator   # this server on 127.0.0.1:8765, using the emulator, with its data in data/emulator
+```
+
+`python -m backend.dev --port 8780` runs the second one on another port. For scripts, TT_DEV_AUTH=1 enables `POST /api/auth/dev {name, username}`, which signs in without Firebase. Dev sign-in stays off on Vercel whatever the setting.
+
+Tests: `npm run test:py` runs the Python suite on SQLite. `npm run test:pg` runs it on a throwaway Postgres, which comes from one of three places: `pip install pgserver` (Python 3.12 or older), TT_PG_BIN pointing at a folder with initdb and pg_ctl, or TT_TEST_DATABASE_URL naming an empty database.
+
+| Variable | What it does |
+| --- | --- |
+| DATABASE_URL | Postgres connection string; use the pooled one. Required on Vercel. Without it the server uses SQLite in data/. |
+| BLOB_READ_WRITE_TOKEN | Vercel Blob store (public) for profile and post photos. Without it, photos go to data/media locally, and uploads are refused on Vercel. |
+| FIREBASE_PROJECT_ID, FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_APP_ID | Override backend/firebase_web.json. If FIREBASE_PROJECT_ID names another project, none of the file's values are used. |
+| FIREBASE_AUTH_EMULATOR_HOST | Accept tokens from the Auth emulator at this host. Ignored in production. |
+| TT_DEV_AUTH | 1 enables dev sign-in (never on Vercel). |
+| TT_AUTH_PHONE | 1 tells the app to offer phone sign-in. |
+| TT_ENV | production makes a server outside Vercel refuse emulator tokens too. |
+| TRIPTRIBE_DATA | Local data folder (default data/, or /tmp/triptribe on Vercel). |
+
+### Deploying to Vercel
+
+vercel.json builds the front end with `npm run build` and serves web/public from Vercel's CDN. api/index.py runs the FastAPI app as one Python function for /api/* and /media/*. Before the first deploy:
+
+1. Add a Postgres database (Neon from the Vercel Marketplace sets DATABASE_URL) and a public Blob store (it sets BLOB_READ_WRITE_TOKEN). The tables are created on first start.
+2. To bring local data along, run `python -m backend.store copy data/trips.sqlite3 "postgresql://..."` against the empty database. Photos saved under data/media stay local.
+3. Add the deployment's domain to Firebase's authorized domains.
+
+Vercel's disk doesn't keep files, so the function won't start without DATABASE_URL and refuses photo uploads without Blob. Uploads are limited to 4 MB, under Vercel's 4.5 MB request limit. With DATABASE_URL set, `python -m backend.moderate list`, `approve ID` and `remove ID` work on the live database, for both posts and comments.
