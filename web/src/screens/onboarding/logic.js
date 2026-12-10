@@ -69,12 +69,12 @@ const mrz = (s) => fold(s).toUpperCase().replace(/[^A-Z0-9]+/g, "<").replace(/^<
 const pad = (s, n) => (s + "<".repeat(n)).slice(0, n);
 
 // The machine-readable lines along the foot of the traveller card.
-export function passportLines({ name, code, username, year }) {
+export function passportLines({ name, code, username, guest = !username, year }) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
   const given = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0] || "";
   const sur = parts.length > 1 ? parts[parts.length - 1] : "";
   const l1 = `TT<${mrz(code) || "<<<"}<${mrz(sur)}<<${mrz(given)}`;
-  const id = username ? mrz(username.replace(/\./g, " ")) : "GUEST";
+  const id = username ? mrz(username.replace(/\./g, " ")) : guest ? "GUEST" : "";
   const l2 = pad(id, 30) + String(year || "").slice(-4);
   return [pad(l1, 34), pad(l2, 34)];
 }

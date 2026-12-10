@@ -8,7 +8,7 @@ import { TTIcon } from "../kit/icons";
 import { springs } from "../kit/motion.js";
 import { afterSignIn, isGuest, setGuest, takePendingSignIn } from "../app/firstrun.js";
 import {
-  authConfig, authMessage, cleanEmail, finishEmailLink, finishRedirect, googleSignIn, phoneE164, phoneLabel,
+  authConfig, authFix, authMessage, cleanEmail, finishEmailLink, finishRedirect, googleSignIn, phoneE164, phoneLabel,
   sendEmailLink, sendPhoneCode, storedEmail, validEmail, warmUp,
 } from "../app/auth.js";
 import { SLIDES, returnRoute, signedInNote, waitLeft } from "./welcome/logic.js";
@@ -70,7 +70,7 @@ export default function Welcome() {
     const next = afterSignIn(d);
     const first = d.name && d.name !== "Traveller" ? firstName(d.name) : "";
     go(next === "onboarding" ? "onboarding" : onPurpose ? from.current : "home");
-    const note = signedInNote({ first, merged: res.merged, returning: next === "home" });
+    const note = signedInNote({ first, merged: res.merged && !!data.trips?.length, returning: next === "home" });
     if (note) notify(note);
   };
 
@@ -88,11 +88,12 @@ export default function Welcome() {
       await landed(res);
     } catch (e) {
       const msg = authMessage(e);
+      const fix = authFix(e); // e.g. sign-in only works at localhost, not 127.0.0.1
       setBusy("");
       setStage(onFail);
       if (!msg) return;
-      if (inline) setError(msg);
-      else notify(msg);
+      if (inline) setError(fix ? { text: msg, fix } : msg);
+      else notify(msg, fix && { label: fix.label, onPress: () => location.assign(fix.href) });
     }
   };
 
@@ -146,14 +147,16 @@ export default function Welcome() {
   };
 
   const sheet = stage !== "intro";
+  // Editing the answer clears the last complaint about it.
+  const edit = (set) => (v) => { set(v); setError(""); };
   const panel = {
-    email: <EmailPanel email={email} setEmail={setEmail} error={error} busy={busy} valid={validEmail(email)} onSubmit={sendLink} />,
-    confirm: <EmailPanel confirm email={email} setEmail={setEmail} error={error} busy={busy} valid={validEmail(email)} onSubmit={confirmLink} />,
+    email: <EmailPanel email={email} setEmail={edit(setEmail)} error={error} busy={busy} valid={validEmail(email)} onSubmit={sendLink} />,
+    confirm: <EmailPanel confirm email={email} setEmail={edit(setEmail)} error={error} busy={busy} valid={validEmail(email)} onSubmit={confirmLink} />,
     sent: <SentPanel email={email} city={city} wait={wait} busy={busy} error={error} onResend={sendLink}
       onChange={() => { setError(""); setStage("email"); }} />,
     finishing: <FinishingPanel />,
-    phone: <PhonePanel phone={phone} setPhone={setPhone} valid={!!phoneE164(phone)} busy={busy} error={error} onSubmit={sendCode} anchorRef={captcha} />,
-    code: <CodePanel to={phoneLabel(phoneE164(phone))} code={code} setCode={setCode} busy={busy} error={error} wait={wait}
+    phone: <PhonePanel phone={phone} setPhone={edit(setPhone)} valid={!!phoneE164(phone)} busy={busy} error={error} onSubmit={sendCode} anchorRef={captcha} />,
+    code: <CodePanel to={phoneLabel(phoneE164(phone))} code={code} setCode={edit(setCode)} busy={busy} error={error} wait={wait}
       onSubmit={verify} onResend={sendCode} onChange={() => { setError(""); setStage("phone"); }} />,
   }[stage];
   const fade = reduce ? { opacity: 0 } : { opacity: 0, y: 18 };

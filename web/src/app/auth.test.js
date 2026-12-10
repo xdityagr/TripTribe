@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { authConfig, authMessage, validEmail, cleanEmail, phoneE164, phoneLabel, linkTarget, emailLinkIn } from "./auth.js";
+import { authConfig, authMessage, authFix, localhostHref, validEmail, cleanEmail, phoneE164, phoneLabel, linkTarget, emailLinkIn } from "./auth.js";
 
 test("auth config defaults when the server sends nothing yet", () => {
   assert.deepEqual(authConfig({}), { firebase: null, emulator: null, providers: ["google", "email"], phone: false });
@@ -82,4 +82,24 @@ test("only sign-in links count", () => {
 test("the canonical link keeps only what Firebase reads", () => {
   const link = emailLinkIn(`https://app.example/?utm=x&${params}&continueUrl=https%3A%2F%2Fapp.example%2F`);
   assert.deepEqual([...new URL(link).searchParams.keys()].sort(), ["apiKey", "lang", "mode", "oobCode"]);
+});
+
+test("a loopback IP maps to the same page at localhost", () => {
+  assert.equal(localhostHref("http://127.0.0.1:8781/#welcome"), "http://localhost:8781/#welcome");
+  assert.equal(localhostHref("http://[::1]:8781/?a=1#plan"), "http://localhost:8781/?a=1#plan");
+  assert.equal(localhostHref("http://localhost:8781/"), null);
+  assert.equal(localhostHref("https://triptribe.vercel.app/#welcome"), null);
+  assert.equal(localhostHref("not a url"), null);
+});
+
+test("an unauthorised domain at 127.0.0.1 points to localhost", () => {
+  const err = { code: "auth/unauthorized-domain" };
+  const at = "http://127.0.0.1:8781/#welcome";
+  assert.match(authMessage(err, at), /localhost/);
+  assert.deepEqual(authFix(err, at), { label: "Open at localhost", href: "http://localhost:8781/#welcome" });
+  assert.equal(authFix({ code: "auth/unauthorized-continue-uri" }, at).href, "http://localhost:8781/#welcome");
+  // Anywhere else there is nothing better to open.
+  assert.doesNotMatch(authMessage(err, "https://triptribe.vercel.app/"), /localhost/);
+  assert.equal(authFix(err, "https://triptribe.vercel.app/"), null);
+  assert.equal(authFix({ code: "auth/network-request-failed" }, at), null);
 });

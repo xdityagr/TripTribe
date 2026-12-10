@@ -111,7 +111,7 @@ export default function Onboarding() {
       if (firstRunView(d, "home") !== null) throw Error("Couldn't save everything. Please try again.");
       setGuest(false);
       go("home");
-      notify(guest ? `Welcome to TripTribe, ${first}. Where to first?` : `You're all set, ${first}. Your passport is in Profile.`);
+      notify(guest ? `Welcome to TripTribe, ${first}.` : `You're all set, ${first}. Welcome to TripTribe.`);
     } catch (e) {
       notify(e.message);
       setStamped(false);

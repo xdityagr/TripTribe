@@ -26,12 +26,22 @@ function Ask({ kicker, light, bold, sub, id }) {
   );
 }
 
-function Problem({ text }) {
-  if (!text) return null;
+// An error is a sentence, or { text, fix: { label, href } } when there is somewhere better to go.
+function Problem({ text: error }) {
+  if (!error) return null;
+  const { text, fix } = typeof error === "string" ? { text: error } : error;
   return (
     <m.p className="tt-welcome-err" role="alert" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
       <TTIcon name="info" size={17} />
-      <span>{text}</span>
+      <span>
+        {text}
+        {fix && (
+          <a className="tt-welcome-fix" href={fix.href}>
+            {fix.label}
+            <TTIcon name="arrow" size={16} />
+          </a>
+        )}
+      </span>
     </m.p>
   );
 }
@@ -43,7 +53,7 @@ export function EmailPanel({ email, setEmail, error, busy, valid, onSubmit, conf
         id="tt-welcome-q-email"
         kicker={confirm ? "One last step" : "Continue with email"}
         light={confirm ? "Confirm your" : "What's your"}
-        bold="email?"
+        bold={confirm ? "email." : "email?"}
         sub={confirm
           ? "This link was opened in a different browser. Type the email you used and we'll finish signing you in."
           : "We'll send you a link that signs you in. No password to remember."}

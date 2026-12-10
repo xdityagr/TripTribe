@@ -356,6 +356,21 @@
   flex: none;
   margin-top: 1px;
 }
+.tt-welcome-fix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--tt-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.tt-welcome-fix svg {
+  margin-top: 0;
+}
 .tt-btn.tt-welcome-cta {
   margin-top: 20px;
 }

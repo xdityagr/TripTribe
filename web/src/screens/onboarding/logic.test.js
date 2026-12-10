@@ -61,6 +61,10 @@ test("the traveller card's machine lines are fixed width", () => {
   const [g1, g2] = passportLines({ name: "", code: "", username: null, year: 2026 });
   assert.equal(g1.length, 34);
   assert.ok(g2.startsWith("GUEST<"));
+  // An account still choosing its username isn't a guest.
+  const [, a2] = passportLines({ name: "Kabir", code: "", username: "", guest: false, year: 2026 });
+  assert.ok(a2.startsWith("<<<<<"));
+  assert.ok(a2.endsWith("2026"));
 });
 
 test("home codes come from the airport, or the city's first letters", () => {

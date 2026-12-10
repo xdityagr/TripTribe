@@ -70,7 +70,7 @@ function Face({ name, src, live }) {
 // travel-style stamp, with machine lines along the foot. It becomes your passport in Profile.
 export function Passport({ name, username, avatar, home, code, style, live, guest, stamped }) {
   const now = new Date();
-  const [l1, l2] = passportLines({ name, code, username: guest ? null : username, year: now.getFullYear() });
+  const [l1, l2] = passportLines({ name, code, username: guest ? null : username, guest, year: now.getFullYear() });
   const def = styleByName(style);
   return (
     <div className="tt-onboarding-passw">

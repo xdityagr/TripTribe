@@ -110,10 +110,38 @@ const MESSAGES = [
   [["auth/web-storage-unsupported"], "This browser is blocking the storage sign-in needs. Try another browser, or look around as a guest."],
 ];
 
+// Firebase's authorised domains name "localhost", never a loopback IP, so sign-in started at
+// http://127.0.0.1 fails with auth/unauthorized-domain. The same page at localhost works.
+const DOMAIN = ["auth/unauthorized-domain", "auth/unauthorized-continue-uri", "auth/invalid-continue-uri"];
+const here = () => {
+  try {
+    return location.href;
+  } catch {
+    return "";
+  }
+};
+export function localhostHref(href) {
+  try {
+    const url = new URL(href);
+    if (url.hostname !== "127.0.0.1" && url.hostname !== "[::1]") return null;
+    url.hostname = "localhost";
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+// The way out of an error, when there is one: { label, href }.
+export function authFix(err, href = here()) {
+  const to = DOMAIN.includes(err?.code) ? localhostHref(href) : null;
+  return to ? { label: "Open at localhost", href: to } : null;
+}
+
 // A message for the person, or null when they simply cancelled.
-export function authMessage(err) {
+export function authMessage(err, href = here()) {
   const code = err?.code || "";
   if (CANCELLED.includes(code)) return null;
+  if (DOMAIN.includes(code) && localhostHref(href)) return "Sign-in only works at localhost on this computer. Open TripTribe there to sign in.";
   for (const [codes, text] of MESSAGES) if (codes.includes(code)) return text;
   if (err?.status) return err.message; // from our own API, already written for people
   return "Sign-in didn't work this time. Please try again.";
