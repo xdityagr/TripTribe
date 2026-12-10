@@ -104,7 +104,7 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
     let dead = false;
     let map = null;
     let undo = []; // what to stop when this map goes
-    const theme = currentTheme();
+    let theme = currentTheme();
     const waitStart = beforeStart?.();
     const teardown = () => {
       for (const fn of undo) fn();
@@ -179,10 +179,8 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
         .catch(() => !dead && cb.current.onFail("offline"));
     };
 
-    // Google turned the map away after all (the key, or no first draw): the free map, from where
-    // Google's was.
-    const instead = () => {
-      if (dead) return;
+    // Close the map, keeping where it was, so the next one opens there.
+    const close = () => {
       const m = map;
       if (m?.loaded()) {
         const c = m.getCenter();
@@ -190,10 +188,16 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
       }
       teardown();
       setCtx(null);
+    };
+    // Google turned the map away after all (the key, or no first draw): the free map, from where
+    // Google's was.
+    const instead = () => {
+      if (dead) return;
+      close();
       openMapLibre();
     };
 
-    const openGoogle = (key) => {
+    const openGoogle = (key, mapId) => {
       setEngine("google");
       Promise.all([loadGoogle(key), waitStart])
         .then(([{ createGoogleMap, Marker }]) => {
@@ -203,7 +207,7 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
           el.current.appendChild(host);
           const start = startRef.current;
           const m = createGoogleMap(host, {
-            center: [start.lon, start.lat], zoom: start.zoom, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxBounds: MAX_BOUNDS, theme,
+            center: [start.lon, start.lat], zoom: start.zoom, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxBounds: MAX_BOUNDS, theme, mapId,
           });
           map = m;
           const late = setTimeout(() => !m.loaded() && instead(), GOOGLE_DRAW_WAIT);
@@ -212,7 +216,12 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
             clearTimeout(late);
             let showing = theme;
             undo.push(onThemeChange((next) => {
-              if (next !== showing) m.setTheme((showing = next));
+              if (next === showing || dead) return;
+              if (!m.fixedTheme) return m.setTheme((showing = next));
+              // A Map ID map keeps its colour scheme: open a new one in the new theme, here.
+              theme = next;
+              close();
+              openGoogle(key, mapId);
             }));
             undo.push(watchChrome(el.current, m));
           });
@@ -224,7 +233,7 @@ export function MapCanvas({ startRef, beforeStart, label, onReady, onFail, onVie
     const unsure = new Promise((resolve) => setTimeout(() => resolve({ enabled: false, mapsKey: null }), CONFIG_WAIT));
     Promise.race([placesConfig(), unsure]).then((cfg) => {
       if (dead) return;
-      if (cfg.enabled && cfg.mapsKey) openGoogle(cfg.mapsKey);
+      if (cfg.enabled && cfg.mapsKey) openGoogle(cfg.mapsKey, cfg.mapId);
       else openMapLibre();
     });
     return () => {

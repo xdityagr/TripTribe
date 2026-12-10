@@ -134,13 +134,23 @@ export function googleEngine(g) {
       this._lastEnd = "";
       this._route = [];
       this._routeWidth = "";
+      // With a Map ID Google draws its vector map, styled in Cloud Console; its colour scheme is
+      // fixed when the map is made, so a change of theme makes a new map (MapCanvas does that).
+      const mapId = opts.mapId || null;
+      this.fixedTheme = !!mapId;
+      const look = mapId
+        ? {
+          mapId, colorScheme: this._theme === "dark" ? (g.ColorScheme?.DARK ?? "DARK") : (g.ColorScheme?.LIGHT ?? "LIGHT"),
+          renderingType: g.RenderingType?.VECTOR ?? "VECTOR", headingInteractionEnabled: false, tiltInteractionEnabled: false,
+        }
+        : { styles: googleStyle(this._theme) };
       const start = toPoint(opts.center);
       const [[w, s], [e, n]] = opts.maxBounds;
       this._gm = new g.Map(container, {
         center: { lat: start.lat, lng: start.lon }, zoom: toGoogleZoom(opts.zoom),
         minZoom: toGoogleZoom(this._minZoom), maxZoom: toGoogleZoom(this._maxZoom),
         restriction: { latLngBounds: { west: w, south: s, east: e, north: n }, strictBounds: true },
-        styles: googleStyle(this._theme), backgroundColor: googlePaletteFor(this._theme).land,
+        ...look, backgroundColor: googlePaletteFor(this._theme).land,
         disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false,
         isFractionalZoomEnabled: true, tilt: 0, heading: 0,
       });
@@ -431,7 +441,7 @@ export function googleEngine(g) {
       const next = theme === "dark" ? "dark" : "light";
       if (next === this._theme) return this;
       this._theme = next;
-      this._gm.setOptions({ styles: googleStyle(next) });
+      if (!this.fixedTheme) this._gm.setOptions({ styles: googleStyle(next) });
       this._styleRoute(true);
       return this;
     }

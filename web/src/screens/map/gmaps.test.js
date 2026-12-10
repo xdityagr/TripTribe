@@ -106,6 +106,19 @@ const heard = (map, ...types) => {
   return log;
 };
 
+test("with a Map ID Google draws its modern vector map: its colour scheme, no JSON styles, no turning or tilting", () => {
+  const { map, gm } = open({ theme: "dark", mapId: "4f1c2b9e8d7a6c5b" });
+  assert.equal(gm.opts.mapId, "4f1c2b9e8d7a6c5b");
+  assert.equal(gm.opts.colorScheme, "DARK");
+  assert.equal(gm.opts.renderingType, "VECTOR");
+  assert.equal(gm.opts.styles, undefined);
+  assert.equal(gm.opts.headingInteractionEnabled, false);
+  assert.equal(gm.opts.tiltInteractionEnabled, false);
+  assert.equal(map.fixedTheme, true);
+  assert.equal(open({ theme: "light", mapId: "4f1c2b9e8d7a6c5b" }).gm.opts.colorScheme, "LIGHT");
+  assert.equal(open().map.fixedTheme, false);
+});
+
 test("Google's map opens with our options, a zoom higher for the same scale", () => {
   const { map, gm } = open({ theme: "dark" });
   const o = gm.opts;

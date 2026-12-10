@@ -73,7 +73,7 @@ Tests: `npm run test:py` runs the Python suite on SQLite. `npm run test:pg` runs
 | TT_AUTH_PHONE | 1 tells the app to offer phone sign-in. |
 | TT_ENV | production makes a server outside Vercel refuse emulator tokens too. |
 | TRIPTRIBE_DATA | Local data folder (default data/, or /tmp/triptribe on Vercel). |
-| GOOGLE_PLACES_KEY, GOOGLE_MAPS_BROWSER_KEY, GOOGLE_MAPS_API_KEY | Google Places (server key) and the Maps base map (browser key); the third stands in for either. Without a server key /api/places answers 503. Locally these and the caps may also go in .env. See docs/google-maps-setup.md. |
+| GOOGLE_PLACES_KEY, GOOGLE_MAPS_BROWSER_KEY, GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID | Google Places (server key) and the Maps base map (browser key); the third stands in for either; the optional Map ID switches on Google's vector map. Without a server key /api/places answers 503. Locally these and the caps may also go in .env. See docs/google-maps-setup.md. |
 | PLACES_CAP_LIST, PLACES_CAP_DETAILS, PLACES_CAP_PHOTO, PLACES_CAP_FREE | Daily caps on calls to Google per UTC day (defaults 800, 500, 4000, 5000). |
 
 ### Deploying to Vercel

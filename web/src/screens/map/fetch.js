@@ -36,15 +36,18 @@ export async function postJson(path, body, signal, fetcher = fetch) {
 // GET /api/places/config -> { enabled, mapsKey }: whether the server answers the Places
 // endpoints, and the browser key for Google's base map. Asked once a session. A server without
 // Places (or one that can't say) means off, and the map and its data stay on the free services.
-const OFF = Object.freeze({ enabled: false, mapsKey: null });
+const OFF = Object.freeze({ enabled: false, mapsKey: null, mapId: null });
 let config = null;
 
 export function placesConfig(fetcher = fetch) {
   config ||= getJson("places/config", undefined, fetcher)
-    .then((b) => Object.freeze({
-      enabled: b?.enabled === true,
-      mapsKey: b?.enabled === true && typeof b.mapsKey === "string" && b.mapsKey.trim() ? b.mapsKey.trim() : null,
-    }))
+    .then((b) => {
+      const on = b?.enabled === true;
+      const text = (v) => (on && typeof v === "string" && v.trim() ? v.trim() : null);
+      const mapsKey = text(b?.mapsKey);
+      // A Map ID means nothing without the key that opens the map.
+      return Object.freeze({ enabled: on, mapsKey, mapId: mapsKey ? text(b?.mapId) : null });
+    })
     .catch((e) => {
       if (!e?.status) config = null; // no answer at all (offline): ask again next time
       return OFF;

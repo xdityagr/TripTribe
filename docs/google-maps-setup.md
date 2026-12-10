@@ -100,6 +100,22 @@ per catalogue place, so it stays far inside the free usage.
 links). Then open **Deployments**, click **⋯** on the latest one, and choose **Redeploy**: new
 variables only reach a new deployment.
 
+## 9. Optional: the modern vector map (Map ID)
+
+Without a Map ID, Google draws the map with its older flat renderer in the app's own colours. A
+Map ID switches on its vector map: crisp at every zoom, smooth zooming, and styled in Google's
+visual editor. Map IDs are free.
+
+1. In Cloud Console open **Google Maps Platform → Map Management** and click **Create Map ID**.
+2. Name it `TripTribe`, choose **JavaScript** and **Vector** (leave tilt and rotation unticked),
+   and save. Copy the Map ID it shows. It is not a secret.
+3. Optional: open **Map Styles**, create a style (start from a light one), and attach it to the
+   Map ID. The style also has a dark variant: the app uses it when TripTribe is in dark mode.
+4. Add `GOOGLE_MAPS_MAP_ID=<the id>` to `.env` and to Vercel, as in step 8, then restart or
+   redeploy.
+
+To go back to the app's own colours, remove `GOOGLE_MAPS_MAP_ID`.
+
 If places still say they're off, check `/api/places/config` on the live site. If places fail
 with "Couldn't reach Google", the server log names the reason Google gave, such as an API that
 isn't enabled or a key restricted to the wrong API.

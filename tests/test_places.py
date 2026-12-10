@@ -229,19 +229,28 @@ class KeyTests(PlacesCase):
             self.assertRefused(r, 503, "places_off")
         r = self.get("config")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json(), {"enabled": False, "mapsKey": None})
+        self.assertEqual(r.json(), {"enabled": False, "mapsKey": None, "mapId": None})
         self.assertEqual(fake.calls, [])
 
     def test_config_says_whether_places_are_on_and_hands_out_only_the_browser_key(self):
-        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": None})
+        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": None, "mapId": None})
         os.environ["GOOGLE_MAPS_BROWSER_KEY"] = BROWSER
-        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": BROWSER})
+        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": BROWSER, "mapId": None})
         self.assertNotIn(KEY, self.get("config").text)
+
+    def test_config_hands_out_a_well_formed_map_id_and_nothing_else(self):
+        try:
+            os.environ["GOOGLE_MAPS_MAP_ID"] = "4f1c2b9e8d7a6c5b"
+            self.assertEqual(self.get("config").json()["mapId"], "4f1c2b9e8d7a6c5b")
+            os.environ["GOOGLE_MAPS_MAP_ID"] = "<script>alert(1)</script>"
+            self.assertIsNone(self.get("config").json()["mapId"])
+        finally:
+            os.environ.pop("GOOGLE_MAPS_MAP_ID", None)
 
     def test_the_shared_key_stands_in_for_either_one(self):
         os.environ.pop("GOOGLE_PLACES_KEY")
         os.environ["GOOGLE_MAPS_API_KEY"] = "shared-key"
-        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "shared-key"})
+        self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "shared-key", "mapId": None})
         fake = self.google()
         self.assertEqual(self.get("search", q="India Gate").status_code, 200)
         self.assertEqual(fake.calls[0]["headers"]["x-goog-api-key"], "shared-key")
@@ -266,7 +275,7 @@ class KeyTests(PlacesCase):
             "GOOGLE_PLACES_KEY=from-dotenv  # server\nexport GOOGLE_MAPS_BROWSER_KEY='browser-dotenv'\n# local settings\n"
             "DATABASE_URL=postgres://not-read\nPLACES_CAP_LIST=\"7\"\n", encoding="utf-8-sig")
         with mock.patch.object(places, "ROOT", Path(folder.name)), mock.patch.object(places, "_dotenv", None):
-            self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "browser-dotenv"})
+            self.assertEqual(self.get("config").json(), {"enabled": True, "mapsKey": "browser-dotenv", "mapId": None})
             self.assertEqual(places.server_key(), "from-dotenv")
             self.assertEqual(places.cap("list"), 7)
             self.assertNotIn("DATABASE_URL", places._dotenv)
@@ -275,7 +284,7 @@ class KeyTests(PlacesCase):
         with mock.patch.object(places, "ROOT", Path(folder.name)), mock.patch.object(places, "_dotenv", None), \
                 mock.patch.dict(os.environ, {"VERCEL": "1"}):
             os.environ.pop("GOOGLE_MAPS_BROWSER_KEY")
-            self.assertEqual(self.get("config").json(), {"enabled": False, "mapsKey": None})  # not on Vercel
+            self.assertEqual(self.get("config").json(), {"enabled": False, "mapsKey": None, "mapId": None})  # not on Vercel
 
     def test_guests_can_use_places(self):
         # The Map opens for guests who chose to look around first, so places don't need an account.

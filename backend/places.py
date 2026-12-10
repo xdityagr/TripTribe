@@ -1,6 +1,6 @@
 """Places from Google for the map: a thin, safe proxy to Places API (New).
 
-GET  /api/places/config                        {"enabled", "mapsKey"}: whether places are on, and the browser
+GET  /api/places/config                        {"enabled", "mapsKey", "mapId"}: whether places are on, and the browser
                                                key for the Maps JavaScript base map. Never refused.
 GET  /api/places/nearby?lat=&lon=&kind=&radius= popular places of one kind around a point in India.
 GET  /api/places/search?q=&lat=&lon=           places by name, biased towards the map centre.
@@ -547,9 +547,19 @@ def circle(lat, lon, radius):
     return {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(radius)}}
 
 
+# A Map ID (Cloud Console, Map Management) turns on Google's vector map and its cloud styling.
+# It is not a secret, but only a well-formed one is handed to the page.
+MAP_ID = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+
+
+def map_id():
+    value = (setting("GOOGLE_MAPS_MAP_ID") or "").strip()
+    return value if MAP_ID.match(value) else None
+
+
 @router.get("/api/places/config")
 def config():
-    return {"enabled": bool(server_key()), "mapsKey": browser_key()}
+    return {"enabled": bool(server_key()), "mapsKey": browser_key(), "mapId": map_id()}
 
 
 @router.get("/api/places/nearby")

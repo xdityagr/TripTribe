@@ -51,21 +51,26 @@ test("Places config: on with a key, off otherwise, asked once a session", async 
   resetPlacesConfig();
   let calls = 0;
   const on = async () => (calls++, { ok: true, status: 200, json: async () => ({ enabled: true, mapsKey: " AIza " }) });
-  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza" });
-  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza" });
+  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza", mapId: null });
+  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza", mapId: null });
   assert.equal(calls, 1);
   resetPlacesConfig();
-  assert.deepEqual(await placesConfig(answer(200, () => ({ enabled: false, mapsKey: "AIza" }))), { enabled: false, mapsKey: null });
+  const withId = answer(200, () => ({ enabled: true, mapsKey: "AIza", mapId: " 4f1c2b9e8d7a6c5b " }));
+  assert.deepEqual(await placesConfig(withId), { enabled: true, mapsKey: "AIza", mapId: "4f1c2b9e8d7a6c5b" });
   resetPlacesConfig();
-  assert.deepEqual(await placesConfig(answer(200, () => ({ enabled: true, mapsKey: null }))), { enabled: true, mapsKey: null });
+  assert.deepEqual(await placesConfig(answer(200, () => ({ enabled: true, mapsKey: null, mapId: "4f1c2b9e8d7a6c5b" }))), { enabled: true, mapsKey: null, mapId: null });
+  resetPlacesConfig();
+  assert.deepEqual(await placesConfig(answer(200, () => ({ enabled: false, mapsKey: "AIza", mapId: null }))), { enabled: false, mapsKey: null, mapId: null });
+  resetPlacesConfig();
+  assert.deepEqual(await placesConfig(answer(200, () => ({ enabled: true, mapsKey: null, mapId: null }))), { enabled: true, mapsKey: null, mapId: null });
   // A server without Places (404) is off for the session; no answer at all is asked again.
   resetPlacesConfig();
-  assert.deepEqual(await placesConfig(answer(404, () => ({ detail: "Not Found" }))), { enabled: false, mapsKey: null });
-  assert.deepEqual(await placesConfig(on), { enabled: false, mapsKey: null });
+  assert.deepEqual(await placesConfig(answer(404, () => ({ detail: "Not Found" }))), { enabled: false, mapsKey: null, mapId: null });
+  assert.deepEqual(await placesConfig(on), { enabled: false, mapsKey: null, mapId: null });
   resetPlacesConfig();
   const offline = async () => { throw new TypeError("Failed to fetch"); };
-  assert.deepEqual(await placesConfig(offline), { enabled: false, mapsKey: null });
-  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza" });
+  assert.deepEqual(await placesConfig(offline), { enabled: false, mapsKey: null, mapId: null });
+  assert.deepEqual(await placesConfig(on), { enabled: true, mapsKey: "AIza", mapId: null });
   resetPlacesConfig();
 });
 
