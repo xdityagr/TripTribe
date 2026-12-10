@@ -6,10 +6,6 @@
       "id": "natural.land",
       "geometry": {
         "fillColor": "#f4f5f7"
-      },
-      "label": {
-        "textFillColor": "#858b97",
-        "textStrokeColor": "#f4f5f7"
       }
     },
     {
@@ -81,10 +77,6 @@
     {
       "id": "infrastructure.roadNetwork.road.local",
       "label": {
-        "visible": {
-          "z0": false,
-          "z16": true
-        },
         "textFillColor": "#a6abb5",
         "textStrokeColor": "#f4f5f7"
       }
@@ -94,12 +86,6 @@
       "geometry": {
         "fillColor": "#ffffff",
         "strokeColor": "#d8dce4"
-      },
-      "label": {
-        "visible": {
-          "z0": false,
-          "z13": true
-        }
       }
     },
     {

@@ -317,11 +317,16 @@ test("the cloud style files in docs/map-styles are the code's styles, as Cloud C
   }
 });
 
-test("a modern map: lane names only up close, side-street names from mid zoom, no border or parcel rules the editor flags", () => {
+test("only what Cloud Console accepts: no zoom-keyed values (it rejects visible: false at z0), no label on land", () => {
   for (const theme of ["light", "dark"]) {
     const s = cloudStyle(theme);
-    assert.deepEqual(cloudRule(s, "infrastructure.roadNetwork.road.local").label.visible, { z0: false, z16: true });
-    assert.deepEqual(cloudRule(s, "infrastructure.roadNetwork.road.arterial").label.visible, { z0: false, z13: true });
+    for (const r of s.styles) {
+      for (const part of [r.geometry, r.label]) {
+        for (const [k, v] of Object.entries(part || {})) assert.notEqual(typeof v, "object", `${r.id} ${k} is zoom-keyed`);
+      }
+    }
+    assert.equal(cloudRule(s, "natural.land").label, undefined);
+    assert.equal(cloudRule(s, "infrastructure.roadNetwork.road.local").label.textFillColor, GOOGLE_PALETTES[theme].localLabel);
     assert.equal(cloudRule(s, "political.border"), undefined);
     assert.equal(cloudRule(s, "political.landParcel").label, undefined);
   }

@@ -153,7 +153,7 @@ export function paintsFor(layer, palette = PALETTE) {
 // highways, mint parks, sky water, cool grey labels. Dark: neutral charcoal (neither navy nor
 // brown) with lively pastel accents: streets that read, green parks, deep blue water, lavender
 // highways. Google's own place icons, business names, bus stops and
-// road shields are hidden (our pins show places); lane names appear only up close.
+// road shields are hidden (our pins show places); lane names are a quiet grey.
 export const GOOGLE_PALETTES = {
   light: {
     ...PALETTE,
@@ -266,7 +266,7 @@ export function cloudStyle(theme = "light") {
     variant: dark ? "dark" : "light",
     backgroundColor: p.land,
     styles: [
-      { id: "natural.land", geometry: { fillColor: p.land }, label: text(p.label) },
+      { id: "natural.land", geometry: { fillColor: p.land } },
       { id: "natural.land.landCover.forest", geometry: { fillColor: p.wood } },
       { id: "natural.land.landCover.shrub", geometry: { fillColor: p.wood } },
       { id: "infrastructure.urbanArea", geometry: { fillColor: p.urban } },
@@ -275,9 +275,8 @@ export function cloudStyle(theme = "light") {
       { id: "pointOfInterest", geometry: { fillColor: p.urban }, label: { visible: false } },
       { id: "pointOfInterest.recreation.park", geometry: { fillColor: p.park }, label: { visible: true, ...text(p.parkLabel) } },
       { id: "infrastructure.roadNetwork.road", geometry: { fillColor: p.road, strokeColor: p.casing }, label: text(p.roadLabel) },
-      { id: "infrastructure.roadNetwork.road.local", label: { visible: { z0: false, z16: true }, ...text(p.localLabel) } },
-      { id: "infrastructure.roadNetwork.road.arterial", geometry: { fillColor: p.arterial, strokeColor: p.arterialCasing },
-        label: { visible: { z0: false, z13: true } } },
+      { id: "infrastructure.roadNetwork.road.local", label: text(p.localLabel) },
+      { id: "infrastructure.roadNetwork.road.arterial", geometry: { fillColor: p.arterial, strokeColor: p.arterialCasing } },
       { id: "infrastructure.roadNetwork.road.highway", geometry: { fillColor: p.motorway, strokeColor: p.motorwayCasing } },
       { id: "infrastructure.roadNetwork.roadShield", label: { visible: false } },
       { id: "infrastructure.railwayTrack", geometry: { fillColor: p.rail } },
