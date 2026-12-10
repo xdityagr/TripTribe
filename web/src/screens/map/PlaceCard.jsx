@@ -1,19 +1,22 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, m, useDragControls, useReducedMotion } from "motion/react";
+import React, { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useApp } from "../../app/context.js";
 import { clock, duration, inr } from "../../app/format.js";
 import { failure } from "../../app/signin.js";
 import { useSaved } from "../../app/saved.js";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
-import { shouldDismissSheet, springs } from "../../kit/motion.js";
 import { firstSentence, hoursLabel, nowMinutes, openState } from "../place/hours.js";
 import { placeInTrip } from "../place/fit.js";
 import { distanceLabel, haversineKm, walkMinutes } from "../place/near.js";
-import { photoSpot } from "../place/spot.js";
 import { planTripTo, useCityTrip } from "../place/useCityTrip.js";
 import { directionsUrl, shareFor } from "./links.js";
-import { spotPhoto } from "./Pins";
+import { MapSheet } from "./MapSheet";
+import { ownPhoto } from "./photo.js";
+import { cardPhotos, countText, hostOf, openLine, priceText, ratingText, safeUrl, starShare, telHref, tileWidth, weekRows } from "./place-info.js";
+import { KindTile } from "./Thumb";
+
+const STRIP_H = 148;
 
 // How far, and on foot when that's reasonable.
 function distanceText(spot, from) {
@@ -23,25 +26,19 @@ function distanceText(spot, from) {
   return km <= 3 ? `${distanceLabel(km)} away · about ${duration(walkMinutes(km))} on foot` : `${distanceLabel(km)} from you`;
 }
 
-// The card for whatever is picked on the map: a floating sheet above the navbar. Drag it
-// down, press Escape or tap the map to close it; the map stays usable behind it.
-// onHeight(px) reports how tall it stands (controls included), so the map can aim above it.
-export function PlaceCard({ spot, from, tripCtx, mapSaved, above, onClose, searchOpen, onHeight }) {
+// The card for whatever is picked on the map: a bottom sheet that rests at peek, half or full,
+// with the place's photos, rating, hours and contact when we have them (info, from details.js).
+// Drag it down, press Escape or tap the map to close it; the map stays usable behind it.
+export function PlaceCard({ spot, info, from, tripCtx, mapSaved, geometry, onRest, onClose, searchOpen }) {
   const reduce = useReducedMotion();
-  const drag = useDragControls();
   const panel = useRef(null);
-  const whole = useRef(null);
   const title = useId();
-  const report = useRef(onHeight);
-  report.current = onHeight;
-
-  useLayoutEffect(() => {
-    const el = whole.current;
-    if (!el || typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(() => report.current?.(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const [snap, setSnap] = useState("half");
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else setSnap("half");
+  }, [spot.id]);
 
   // Escape closes the card, unless a sheet above it is open (or already took the key): that closes first.
   useEffect(() => {
@@ -71,118 +68,228 @@ export function PlaceCard({ spot, from, tripCtx, mapSaved, above, onClose, searc
     panel.current?.focus({ preventScroll: true });
   }, [spot.id]);
 
+  const fade = reduce ? {} : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.22 } };
   return (
-    <m.section ref={whole} className="tt-map-float tt-map-pc" role="dialog" aria-modal="false" aria-labelledby={title}
-      initial={reduce ? { opacity: 0 } : { y: "115%" }} animate={reduce ? { opacity: 1 } : { y: 0 }}
-      exit={reduce ? { opacity: 0 } : { y: "115%" }} transition={springs.sheet}
-      drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0.04, bottom: 1 }}
-      onDragEnd={(e, info) => shouldDismissSheet(info.offset.y, info.velocity.y, 280) && onClose()}>
-      <div className="tt-map-above">{above}</div>
-      <div ref={panel} className="tt-map-pc-panel" tabIndex={-1}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <m.div key={spot.id} className="tt-map-pc-in" initial={reduce ? false : { opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.2 }}>
-            <Head spot={spot} drag={drag} onClose={onClose} />
-            <div className="tt-map-pc-body">
-              <Body spot={spot} from={from} titleId={title} />
-              <Actions spot={spot} tripCtx={tripCtx} mapSaved={mapSaved} />
-            </div>
-          </m.div>
-        </AnimatePresence>
-      </div>
-    </m.section>
+    <MapSheet ref={panel} tabIndex={-1} className="tt-map-card" role="dialog" aria-modal="false" aria-labelledby={title}
+      geometry={geometry} fit snap={snap} onSnap={setSnap} onClose={onClose} onRest={onRest}
+      grab={(
+        <m.div key={spot.id} {...fade}>
+          <Head spot={spot} info={info} titleId={title} onClose={onClose} />
+        </m.div>
+      )}>
+      <m.div key={spot.id} className="tt-map-card-body" {...fade}>
+        <Body spot={spot} info={info} from={from} tripCtx={tripCtx} mapSaved={mapSaved} />
+      </m.div>
+    </MapSheet>
   );
 }
 
-function Head({ spot, drag, onClose }) {
-  const ph = spotPhoto(spot);
+function Stars({ rating }) {
+  const row = [0, 1, 2, 3, 4].map((i) => <TTIcon key={i} name="star" size={13} />);
   return (
-    <div className={"tt-map-pc-head" + (ph ? " is-photo" : "")} style={{ "--pin": spot.color }}
-      onPointerDown={(e) => !e.target.closest("button") && drag.start(e)}>
-      {ph ? (
-        <span className="tt-map-pc-photo" style={{ backgroundImage: `url(${ph.small || ph.src})`,
-          backgroundPosition: spot.place ? photoSpot(spot.place.id) : ph.position }} />
-      ) : (
-        <span className="tt-map-pc-band">
-          <span className="tt-map-pc-badge">
-            <TTIcon name={spot.icon} size={26} />
-          </span>
+    <span className="tt-map-stars" aria-hidden="true">
+      <span className="tt-map-stars-row">{row}</span>
+      <span className="tt-map-stars-row is-fill" style={{ width: `${starShare(rating) * 100}%` }}>{row}</span>
+    </span>
+  );
+}
+
+// Rating, price and "hidden gem", on one line under the name.
+function Meta({ details, gem }) {
+  const r = ratingText(details?.rating);
+  const count = countText(details?.ratings);
+  const price = priceText(details?.price);
+  if (!r && !price && !gem) return null;
+  return (
+    <p className="tt-map-card-meta">
+      {r && (
+        <span className="tt-map-rating" role="img" aria-label={`Rated ${r} out of 5${count ? `, ${count} reviews` : ""}`}>
+          <b className="tt-num">{r}</b>
+          <Stars rating={details.rating} />
+          {count && <small className="tt-num">({count})</small>}
         </span>
       )}
-      <span className="tt-map-pc-handle" aria-hidden="true" />
-      {spot.gem && (
-        <span className="tt-map-pc-gem">
-          <TTIcon name="spark" size={14} />
+      {price && <span className="tt-map-price" role="img" aria-label={price.words}>{price.text}</span>}
+      {gem && (
+        <span className="tt-map-gem">
+          <TTIcon name="spark" size={12} />
           Hidden gem
         </span>
       )}
-      <Pressable className="tt-map-pc-x" aria-label="Close" onClick={onClose}>
-        <TTIcon name="x" size={18} />
+    </p>
+  );
+}
+
+function Head({ spot, info, titleId, onClose }) {
+  const p = spot.place;
+  const where = [spot.area, spot.city !== spot.name && spot.city, spot.source === "city" && spot.state].filter(Boolean);
+  const kicker = p ? `${p.tag} · ${p.city}` : [spot.label, where[0]].filter(Boolean).join(" · ");
+  return (
+    <div className="tt-map-card-head">
+      <KindTile color={spot.color} icon={spot.icon} size={46} />
+      <div className="tt-map-card-hd">
+        <p className="tt-map-kicker">{kicker}</p>
+        <h2 id={titleId} className={"tt-map-card-name" + (spot.name.length > 22 ? " is-long" : "")}>{spot.name}</h2>
+        {info.status === "loading" ? <span className="tt-map-skel is-line" aria-hidden="true" /> : <Meta details={info.details} gem={spot.gem} />}
+      </div>
+      <Pressable className="tt-map-card-x" aria-label="Close" onClick={onClose}>
+        <TTIcon name="x" size={17} />
       </Pressable>
     </div>
   );
 }
 
-function Body({ spot, from, titleId }) {
-  const { data } = useApp();
-  const p = spot.place;
-  const where = [spot.area, spot.city !== spot.name && spot.city, spot.source === "city" && spot.state].filter(Boolean);
-  const kicker = p ? `${p.tag} · ${p.city}` : [spot.label, where[0]].filter(Boolean).join(" · ");
-  const near = distanceText(spot, from);
-  const open = p ? openState(p, nowMinutes()) : null;
-  const blurb = p ? firstSentence(p.note) : spot.source === "city" && spot.catalogue ? data.cities?.[spot.name]?.[1] : null;
+// The place's photos, swiped sideways. Each shows who took it (the photo's terms ask for that).
+function PhotoStrip({ photos, name }) {
+  const [broken, setBroken] = useState(() => new Set());
+  const list = photos.filter((p) => !broken.has(p.url));
+  if (!list.length) return null;
+  const single = list.length === 1;
   return (
-    <>
-      <p className="tt-map-kicker">{kicker}</p>
-      <h2 id={titleId} className={"tt-map-pc-name tt-serif" + (spot.name.length > 24 ? " is-long" : "")}>{spot.name}</h2>
-      {blurb && <p className="tt-map-pc-note">{blurb}</p>}
-      <ul className="tt-map-pc-facts">
-        {near && (
-          <li>
-            <TTIcon name="walk" size={16} />
-            <span className="tt-num">{near}</span>
-          </li>
-        )}
-        {!near && where.length > 0 && !p && (
-          <li>
-            <TTIcon name="pin" size={16} />
-            <span>{where.join(", ")}</span>
-          </li>
-        )}
-        {p && (
-          <li>
-            <TTIcon name="clock" size={16} />
-            <span className="tt-num">
-              <b className={open.open ? "is-open" : "is-shut"}>{open.label}</b> · {hoursLabel(p.opens, p.closes)} · about {duration(p.minutes)}
-            </span>
-          </li>
-        )}
-        {p && (
-          <li>
-            <TTIcon name="ticket2" size={16} />
-            <span className="tt-num">{p.fee ? `${inr(p.fee)} a person` : "Free to visit"}</span>
-          </li>
-        )}
-        {!p && spot.hours && (
-          <li>
-            <TTIcon name="clock" size={16} />
-            <span className="tt-num">
-              {spot.hours}
-              <small className="tt-map-pc-src">Hours from OpenStreetMap</small>
-            </span>
-          </li>
-        )}
-      </ul>
-    </>
+    <div className={"tt-map-photos" + (single ? " is-single" : "")} role="group" aria-label={`Photos of ${name}`}>
+      {list.map((p, i) => (
+        <figure key={p.url} className="tt-map-photo" style={single ? undefined : { width: tileWidth(p.ratio, STRIP_H) }}>
+          <img src={p.url} alt={single ? `${name}` : `${name}, photo ${i + 1} of ${list.length}`} loading={i < 2 ? "eager" : "lazy"}
+            decoding="async" draggable={false} style={p.position ? { objectPosition: p.position } : undefined}
+            onError={() => setBroken((b) => new Set(b).add(p.url))} />
+          {(p.author || p.caption) && (
+            <figcaption>
+              {p.caption ? p.caption : p.author.uri ? (
+                <a href={p.author.uri} target="_blank" rel="noopener noreferrer">{p.author.name}</a>
+              ) : p.author.name}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
   );
 }
 
-function Actions({ spot, tripCtx, mapSaved }) {
+function StripSkeleton() {
+  return (
+    <div className="tt-map-photos is-loading" aria-hidden="true">
+      <span className="tt-map-skel is-photo" />
+      <span className="tt-map-skel is-photo" />
+      <span className="tt-map-skel is-photo" />
+    </div>
+  );
+}
+
+// "Open now · 9 am – 11 pm", opening to the whole week.
+function OpenRow({ open }) {
+  const reduce = useReducedMotion();
+  const [show, setShow] = useState(false);
+  const line = openLine(open);
+  const week = weekRows(open?.week);
+  if (!line) return null;
+  const text = (
+    <>
+      <TTIcon name="clock" size={16} />
+      <span className="tt-map-fact-tx tt-num">
+        <b className={line.state === "open" ? "is-open" : line.state === "shut" ? "is-shut" : ""}>{line.label}</b>
+        {line.hours && ` · ${line.hours}`}
+      </span>
+    </>
+  );
+  return (
+    <li className="tt-map-fact-open">
+      {week.length > 0 ? (
+        <button type="button" className="tt-map-fact-btn" aria-expanded={show} onClick={() => setShow((s) => !s)}>
+          {text}
+          <span className="tt-map-fact-more">
+            {show ? "Less" : "Week"}
+            <TTIcon name="down" size={14} />
+          </span>
+        </button>
+      ) : (
+        <div className="tt-map-fact-row">{text}</div>
+      )}
+      <AnimatePresence initial={false}>
+        {show && (
+          <m.ul key="week" className="tt-map-week" initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }} exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}>
+            {week.map((r) => (
+              <li key={r.day || r.hours} className={r.today ? "is-today" : undefined}>
+                <span>{r.day}</span>
+                <span className="tt-num">{r.hours}</span>
+              </li>
+            ))}
+          </m.ul>
+        )}
+      </AnimatePresence>
+    </li>
+  );
+}
+
+function Facts({ spot, details, from }) {
+  const p = spot.place;
+  const near = distanceText(spot, from);
+  const where = [spot.area, spot.city !== spot.name && spot.city, spot.source === "city" && spot.state].filter(Boolean);
+  const open = p ? openState(p, nowMinutes()) : null;
+  const rich = !!openLine(details?.open);
+  return (
+    <ul className="tt-map-facts">
+      {rich && <OpenRow open={details.open} />}
+      {!rich && p && (
+        <li>
+          <TTIcon name="clock" size={16} />
+          <span className="tt-map-fact-tx tt-num">
+            <b className={open.open ? "is-open" : "is-shut"}>{open.label}</b> · {hoursLabel(p.opens, p.closes)} · about {duration(p.minutes)}
+          </span>
+        </li>
+      )}
+      {!rich && !p && spot.hours && (
+        <li>
+          <TTIcon name="clock" size={16} />
+          <span className="tt-map-fact-tx tt-num">
+            {spot.hours}
+            <small className="tt-map-fact-src">Hours from OpenStreetMap</small>
+          </span>
+        </li>
+      )}
+      {p && (
+        <li>
+          <TTIcon name="ticket2" size={16} />
+          <span className="tt-map-fact-tx tt-num">{p.fee ? `${inr(p.fee)} a person` : "Free to visit"}</span>
+        </li>
+      )}
+      {near && (
+        <li>
+          <TTIcon name="walk" size={16} />
+          <span className="tt-map-fact-tx tt-num">{near}</span>
+        </li>
+      )}
+      {!near && !p && !details?.address && where.length > 0 && (
+        <li>
+          <TTIcon name="pin" size={16} />
+          <span className="tt-map-fact-tx">{where.join(", ")}</span>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+// A quiet round button with its name under it.
+const Tool = forwardRef(function Tool({ icon, label, href, onPress, pressed, className = "", children, ...rest }, ref) {
+  const link = href ? { as: "a", href, target: href.startsWith("tel:") ? undefined : "_blank", rel: "noopener noreferrer" } : {};
+  return (
+    <Pressable ref={ref} className={"tt-map-tool " + className} onClick={onPress} aria-pressed={pressed} {...link} {...rest}>
+      <span className="tt-map-tool-ic">{children || <TTIcon name={icon} size={20} />}</span>
+      <span className="tt-map-tool-tx">{label}</span>
+    </Pressable>
+  );
+});
+
+function Actions({ spot, details, tripCtx, mapSaved }) {
   const { go, notify } = useApp();
   const saved = useSaved();
   const p = spot.place;
   const isSaved = p ? saved.places.includes(p.id) : mapSaved.has(spot.id);
+  const city = spot.source === "city";
+  const guideCity = city && spot.catalogue;
+  const phone = telHref(details?.phone);
+  const web = safeUrl(details?.website);
 
   const onSave = () => {
     if (p) {
@@ -211,54 +318,143 @@ function Actions({ spot, tripCtx, mapSaved }) {
     }
   };
 
-  const city = spot.source === "city";
-  return (
-    <div className="tt-map-pc-acts">
-      {p && (tripCtx?.trip && tripCtx.trip.city === p.city ? <DayAdd place={p} tripCtx={tripCtx} /> : <CityTripAdd place={p} />)}
-      {city && spot.catalogue && (
-        <div className="tt-map-pc-row">
-          <Pressable className="tt-map-btn is-coral" onClick={() => planTripTo(spot.name, go)}>
-            <TTIcon name="plane" size={18} />
-            Plan a trip
-          </Pressable>
-          <Pressable className="tt-map-btn is-soft" onClick={() => go("guide/" + encodeURIComponent(spot.name))}>
-            <TTIcon name="map" size={18} />
-            City guide
-          </Pressable>
-        </div>
-      )}
-      <div className="tt-map-pc-row">
-        {!(city && spot.catalogue) && (
-          <Pressable as="a" className={"tt-map-btn " + (p ? "is-soft" : "is-dark")} href={directionsUrl(spot)} target="_blank"
-            rel="noopener noreferrer">
-            <TTIcon name="dir" size={18} />
-            Directions
-          </Pressable>
-        )}
-        <Pressable className="tt-map-btn is-round" aria-label={`Share ${spot.name}`} onClick={onShare}>
-          <TTIcon name="share" size={19} />
+  let primary;
+  if (p) primary = tripCtx?.trip && tripCtx.trip.city === p.city ? <DayAdd place={p} tripCtx={tripCtx} /> : <CityTripAdd place={p} />;
+  else if (guideCity) {
+    primary = (
+      <div className="tt-map-card-pair">
+        <Pressable className="tt-map-btn is-coral" onClick={() => planTripTo(spot.name, go)}>
+          <TTIcon name="plane" size={18} />
+          Plan a trip
         </Pressable>
-        {!(city && spot.catalogue) && (
-          <Pressable className={"tt-map-btn is-round tt-map-heart" + (isSaved ? " is-on" : "")} aria-pressed={isSaved}
-            aria-label={isSaved ? `Saved. Remove ${spot.name} from saved` : `Save ${spot.name}`} onClick={onSave}>
+        <Pressable className="tt-map-btn is-soft" onClick={() => go("guide/" + encodeURIComponent(spot.name))}>
+          <TTIcon name="map" size={18} />
+          City guide
+        </Pressable>
+      </div>
+    );
+  } else {
+    primary = (
+      <Pressable as="a" className="tt-map-btn is-wide is-dark" href={directionsUrl(spot)} target="_blank" rel="noopener noreferrer">
+        <TTIcon name="dir" size={19} />
+        Directions
+      </Pressable>
+    );
+  }
+  const directionsTool = !!p;
+  return (
+    <div className="tt-map-card-acts">
+      {primary}
+      <div className="tt-map-tools">
+        {directionsTool && <Tool icon="dir" label="Directions" href={directionsUrl(spot)} aria-label={`Directions to ${spot.name}`} />}
+        {phone && <Tool icon="phone" label="Call" href={phone} aria-label={`Call ${spot.name}`} />}
+        {web && <Tool icon="globe" label="Website" href={web} aria-label={`${spot.name} website`} />}
+        {!guideCity && (
+          <Tool label={isSaved ? "Saved" : "Save"} pressed={isSaved} className={"tt-map-heart" + (isSaved ? " is-on" : "")}
+            aria-label={isSaved ? `Saved. Remove ${spot.name} from saved` : `Save ${spot.name}`} onPress={onSave}>
             <AnimatePresence mode="popLayout" initial={false}>
               <m.span key={isSaved ? "on" : "off"} className="tt-map-heart-ic" initial={{ scale: 0.5 }} animate={{ scale: 1 }}
                 exit={{ scale: 0.5, opacity: 0 }} transition={{ type: "spring", stiffness: 600, damping: 18 }}>
                 <TTIcon name={isSaved ? "heartf" : "heart"} size={20} />
               </m.span>
             </AnimatePresence>
-          </Pressable>
+          </Tool>
         )}
-        {p && (
-          <Pressable className="tt-map-btn is-round" aria-label={`Open the ${p.name} page`} onClick={() => go("place/" + p.id)}>
-            <TTIcon name="chev" size={19} />
-          </Pressable>
-        )}
+        <Tool icon="share" label="Share" aria-label={`Share ${spot.name}`} onPress={onShare} />
       </div>
-      {!p && !city && tripCtx?.trip && (
-        <p className="tt-map-pc-aside">Trip plans use places from our guide for now. Save this one and it stays on your map.</p>
-      )}
     </div>
+  );
+}
+
+// Address, phone, website, Google Maps, and our own guide page: each a row you can tap.
+function InfoRows({ spot, details }) {
+  const { go } = useApp();
+  const p = spot.place;
+  const phone = telHref(details?.phone);
+  const web = safeUrl(details?.website);
+  const maps = safeUrl(details?.mapsUrl);
+  const host = hostOf(web);
+  const rows = [];
+  if (p) {
+    rows.push(
+      <li key="guide">
+        <Pressable className="tt-map-info-row is-guide" onClick={() => go("place/" + p.id)}>
+          <TTIcon name="spark" size={18} />
+          <span className="tt-map-info-tx">
+            Our guide to {p.name}
+            <small>Best time to go, tips and what's near</small>
+          </span>
+          <TTIcon name="chev" size={18} />
+        </Pressable>
+      </li>,
+    );
+  }
+  if (details?.address) {
+    rows.push(
+      <li key="address">
+        <div className="tt-map-info-row">
+          <TTIcon name="pin" size={18} />
+          <span className="tt-map-info-tx">{details.address}</span>
+        </div>
+      </li>,
+    );
+  }
+  if (phone) {
+    rows.push(
+      <li key="phone">
+        <a className="tt-map-info-row" href={phone}>
+          <TTIcon name="phone" size={18} />
+          <span className="tt-map-info-tx tt-num">{details.phone}</span>
+        </a>
+      </li>,
+    );
+  }
+  if (web && host) {
+    rows.push(
+      <li key="web">
+        <a className="tt-map-info-row" href={web} target="_blank" rel="noopener noreferrer">
+          <TTIcon name="globe" size={18} />
+          <span className="tt-map-info-tx">{host}</span>
+          <TTIcon name="arrowne" size={16} />
+        </a>
+      </li>,
+    );
+  }
+  if (maps) {
+    rows.push(
+      <li key="maps">
+        <a className="tt-map-info-row" href={maps} target="_blank" rel="noopener noreferrer">
+          <TTIcon name="map" size={18} />
+          <span className="tt-map-info-tx">Open in Google Maps</span>
+          <TTIcon name="arrowne" size={16} />
+        </a>
+      </li>,
+    );
+  }
+  return rows.length ? <ul className="tt-map-info">{rows}</ul> : null;
+}
+
+function Body({ spot, info, from, tripCtx, mapSaved }) {
+  const { data } = useApp();
+  const p = spot.place;
+  const d = info.details;
+  const loading = info.status === "loading";
+  const photos = cardPhotos(d);
+  const own = ownPhoto(spot);
+  const strip = photos.length ? photos : own ? [{ url: own.small || own.src, ratio: 16 / 9, position: own.position, caption: own.caption }] : [];
+  const blurb = d?.summary || (p ? firstSentence(p.note) : spot.source === "city" && spot.catalogue ? data.cities?.[spot.name]?.[1] : null);
+  return (
+    <>
+      {loading ? <StripSkeleton /> : strip.length > 0 && <PhotoStrip photos={strip} name={spot.name} />}
+      {blurb && <p className="tt-map-card-note">{blurb}</p>}
+      <Facts spot={spot} details={d} from={from} />
+      <Actions spot={spot} details={d} tripCtx={tripCtx} mapSaved={mapSaved} />
+      <InfoRows spot={spot} details={d} />
+      {!p && spot.source !== "city" && tripCtx?.trip && (
+        <p className="tt-map-card-aside">Trip plans use places from our guide for now. Save this one and it stays on your map.</p>
+      )}
+      {d?.source === "google" && <p className="tt-map-card-src">Places data © Google</p>}
+    </>
   );
 }
 
@@ -307,7 +503,7 @@ function CityTripAdd({ place }) {
   if (plan.kind === "none") {
     text = `Plan a trip to ${place.city}`;
     onPress = () => planTripTo(place.city, go);
-    tone = "is-soft";
+    tone = "is-dark";
   } else if (plan.kind === "loading") {
     text = `Add to your ${place.city} trip`;
     sub = "Finding the best day…";

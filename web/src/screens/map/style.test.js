@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ATTRIBUTION, DARK, ENGLISH, PALETTE, PALETTES, STYLE_URL, paintsFor, paletteFor, restyle } from "./style.js";
+import { readFileSync } from "node:fs";
+import { ATTRIBUTION, DARK, ENGLISH, HIDDEN_IDS, PALETTE, PALETTES, STYLE_URL, paintsFor, paletteFor, restyle } from "./style.js";
 
 const nameField = ["case", ["has", "name:nonlatin"], ["concat", ["get", "name:latin"], "\n", ["get", "name:nonlatin"]],
   ["coalesce", ["get", "name_en"], ["get", "name"]]];
@@ -116,5 +117,54 @@ test("paintsFor lists only colours, so a drawn map can switch palettes in place"
     const repainted = { ...layer.paint };
     for (const [prop, colour] of paintsFor(layer, DARK)) repainted[prop] = colour;
     assert.deepEqual(repainted, darkMap.layers.find((l) => l.id === layer.id).paint, layer.id);
+  }
+});
+
+// The base style's layers as OpenFreeMap serves them: id, type, the paint properties each sets,
+// and text: true when it draws text. Saved from STYLE_URL; refresh it when the style changes.
+const BASE = JSON.parse(readFileSync(new URL("./style-layers.json", import.meta.url), "utf8"));
+const asLayer = (l) => ({ id: l.id, type: l.type, layout: l.text ? { "text-field": ["get", "name"] } : {} });
+const shown = BASE.filter((l) => !HIDDEN_IDS.has(l.id));
+
+test("the saved base style lists the whole style, aeroways and railway dashes included", () => {
+  assert.ok(BASE.length > 40);
+  for (const l of BASE) assert.ok(typeof l.id === "string" && Array.isArray(l.paint), JSON.stringify(l));
+  for (const id of ["background", "building", "aeroway-runway", "aeroway-area", "aeroway-taxiway", "railway_dashline"]) {
+    assert.ok(BASE.some((l) => l.id === id), id);
+  }
+});
+
+test("every colour the base style paints is repainted in both palettes, so none of its light greys survive", () => {
+  for (const palette of [PALETTE, DARK]) {
+    for (const layer of shown) {
+      const painted = new Map(paintsFor(asLayer(layer), palette));
+      for (const prop of layer.paint.filter((p) => p.endsWith("-color"))) {
+        assert.ok(painted.has(prop), `${layer.id}: ${prop} keeps the base style's colour`);
+      }
+      if (layer.text) assert.ok(painted.has("text-halo-color"), `${layer.id}: halo`);
+      for (const [prop, colour] of painted) assert.match(colour, /^#[0-9a-f]{6}$/, `${layer.id}: ${prop}`);
+    }
+  }
+});
+
+test("on the dark map every area, line and halo is dark and every label is light", () => {
+  for (const layer of shown) {
+    for (const [prop, colour] of paintsFor(asLayer(layer), DARK)) {
+      if (prop === "text-color") {
+        assert.ok(ratio(colour, DARK.land) >= 4.5, `${layer.id}: ${prop} ${colour} on dark land`);
+      } else {
+        // 0.1 is about #595959: state lines are the brightest strokes, the base style's white runway is 1
+        assert.ok(lum(colour) < 0.1, `${layer.id}: ${prop} ${colour} is too bright (${lum(colour).toFixed(3)})`);
+      }
+    }
+  }
+});
+
+test("runways and airport areas are no brighter than a road, on either map", () => {
+  for (const palette of [PALETTE, DARK]) {
+    for (const id of ["aeroway-runway", "aeroway-taxiway", "aeroway-area"]) {
+      const layer = BASE.find((l) => l.id === id);
+      for (const [, colour] of paintsFor(asLayer(layer), palette)) assert.ok(lum(colour) <= lum(palette.road), `${id} ${colour}`);
+    }
   }
 });

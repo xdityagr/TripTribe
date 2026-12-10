@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeTrip, dayFor, dayStops, legMode, routeLines, snapSheet } from "./trip.js";
+import { activeTrip, dayFor, dayStops, legMode, routeLines } from "./trip.js";
 
 const trips = [
   { id: "past", date: "2026-11-01", duration: 2 },
@@ -24,13 +24,6 @@ test("leg mode", () => {
   assert.equal(legMode({ leg: { km: 0.4, mode: "Auto" } }), "Auto");
   assert.equal(legMode({ leg: { km: 0.4 } }), "Walk");
   assert.equal(legMode({ leg: { km: 3 } }, "Taxi"), "Taxi");
-});
-
-test("sheet snaps by position, or by a flick", () => {
-  assert.equal(snapSheet(10, 0, 200), "half");
-  assert.equal(snapSheet(150, 0, 200), "peek");
-  assert.equal(snapSheet(10, 900, 200), "peek");
-  assert.equal(snapSheet(190, -900, 200), "half");
 });
 
 test("a day's stops in visit order, with their catalogue places", () => {

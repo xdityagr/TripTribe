@@ -1,4 +1,4 @@
-// Which trip and day the Map shows, its stops and route, and how the sheet snaps. Pure functions.
+// Which trip and day the Map shows, its stops and route. Pure functions.
 
 const DAY = 86400000;
 const ms = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
@@ -22,14 +22,6 @@ export function dayFor(trip, today) {
 export function legMode(stop, tripMode = "Auto") {
   if (stop?.leg?.mode) return stop.leg.mode;
   return stop?.leg && stop.leg.km < 1 ? "Walk" : tripMode;
-}
-
-// The sheet rests at "peek" or "half". offset: px dragged down from half (0 = half,
-// travel = peek). Released past the middle, or flicked, it goes that way.
-export function snapSheet(offset, velocity, travel) {
-  if (velocity > 500) return "peek";
-  if (velocity < -500) return "half";
-  return offset > travel / 2 ? "peek" : "half";
 }
 
 // The day's stops in visit order, numbered, each with its catalogue place. Unknown ids are left out.

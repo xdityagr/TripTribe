@@ -30,6 +30,10 @@ export const PALETTE = {
   motorway: "#fde4d4",
   motorwayCasing: "#f1cbb4",
   rail: "#d7dae0",
+  railDash: "#ffffff", // the light dashes drawn along a railway
+  aeroway: "#e9ebef", // runways, taxiways and apron areas
+  aerowayCasing: "#dfe1e6",
+  ice: "#f7f9fa",
   boundary: "#c3c7cf",
   label: "#2b2e36",
   labelSoft: "#6b7080",
@@ -56,6 +60,10 @@ export const DARK = {
   motorway: "#563f30",
   motorwayCasing: "#3b2c22",
   rail: "#38352f",
+  railDash: "#24221f",
+  aeroway: "#2c2a26",
+  aerowayCasing: "#24221f",
+  ice: "#22211e",
   boundary: "#5a564f",
   label: "#e8e5df",
   labelSoft: "#aaa59d",
@@ -68,12 +76,17 @@ export const DARK = {
 export const PALETTES = { light: PALETTE, dark: DARK };
 export const paletteFor = (theme) => PALETTES[theme] || PALETTE;
 
+// Every layer of the base style that paints a colour, and the palette colour it takes, so
+// nothing keeps positron's light grey or white on the dark map (style.test.js checks this
+// against style-layers.json, a saved list of the base style's layers).
 const PAINT = {
   background: { "background-color": "land" },
   park: { "fill-color": "park" },
   water: { "fill-color": "water" },
   landuse_residential: { "fill-color": "residential" },
   landcover_wood: { "fill-color": "wood" },
+  landcover_ice_shelf: { "fill-color": "ice" },
+  landcover_glacier: { "fill-color": "ice" },
   waterway: { "line-color": "waterway" },
   building: { "fill-color": "building", "fill-outline-color": "buildingLine" },
   road_area_pier: { "fill-color": "land" },
@@ -85,6 +98,10 @@ const PAINT = {
   highway_major_subtle: { "line-color": "casing" },
   tunnel_motorway_casing: { "line-color": "motorwayCasing" },
   tunnel_motorway_inner: { "line-color": "motorway" },
+  "aeroway-taxiway": { "line-color": "aeroway" },
+  "aeroway-runway-casing": { "line-color": "aerowayCasing" },
+  "aeroway-area": { "fill-color": "aeroway" },
+  "aeroway-runway": { "line-color": "aeroway" },
   highway_motorway_casing: { "line-color": "motorwayCasing" },
   highway_motorway_inner: { "line-color": "motorway" },
   highway_motorway_subtle: { "line-color": "motorwayCasing" },
@@ -93,6 +110,9 @@ const PAINT = {
   railway: { "line-color": "rail" },
   railway_transit: { "line-color": "rail" },
   railway_service: { "line-color": "rail" },
+  railway_dashline: { "line-color": "railDash" },
+  railway_transit_dashline: { "line-color": "railDash" },
+  railway_service_dashline: { "line-color": "railDash" },
   boundary_3: { "line-color": "boundary" },
   label_city: { "text-color": "label" },
   label_city_capital: { "text-color": "label" },
@@ -100,6 +120,9 @@ const PAINT = {
   label_village: { "text-color": "labelSoft" },
   label_other: { "text-color": "labelSoft" },
   label_state: { "text-color": "labelSoft" },
+  label_country_1: { "text-color": "label" },
+  label_country_2: { "text-color": "label" },
+  label_country_3: { "text-color": "label" },
   airport: { "text-color": "labelSoft" },
   "highway-name-path": { "text-color": "roadLabel" },
   "highway-name-minor": { "text-color": "roadLabel" },
@@ -110,7 +133,7 @@ const PAINT = {
 };
 // International and disputed boundary lines are left out: the app is about travel inside India,
 // and the lines OpenStreetMap draws there are not the ones Indian maps must show.
-const HIDDEN = new Set(["boundary_2", "boundary_disputed"]);
+export const HIDDEN_IDS = new Set(["boundary_2", "boundary_disputed"]);
 
 const mentionsName = (field) => JSON.stringify(field).includes('"name');
 
@@ -126,7 +149,7 @@ export function paintsFor(layer, palette = PALETTE) {
 export function restyle(style, palette = PALETTE) {
   const out = JSON.parse(JSON.stringify(style));
   out.layers = out.layers.map((layer) => {
-    if (HIDDEN.has(layer.id)) layer.layout = { ...layer.layout, visibility: "none" };
+    if (HIDDEN_IDS.has(layer.id)) layer.layout = { ...layer.layout, visibility: "none" };
     const field = layer.layout?.["text-field"];
     if (field && mentionsName(field)) layer.layout["text-field"] = ENGLISH;
     for (const [prop, colour] of paintsFor(layer, palette)) layer.paint = { ...layer.paint, [prop]: colour };

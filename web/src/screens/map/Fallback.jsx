@@ -2,7 +2,8 @@ import React from "react";
 import { Pressable } from "../../kit/Pressable";
 import { TTIcon } from "../../kit/icons";
 import { distanceLabel } from "../place/near.js";
-import { SpotThumb, spotLine } from "./SearchBar";
+import { spotLine } from "./SearchBar";
+import { SpotThumb } from "./Thumb";
 
 const WHY = {
   webgl: {

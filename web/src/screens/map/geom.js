@@ -63,6 +63,18 @@ export function cluster(points, zoom, radius = 44) {
   });
 }
 
+// The groups that don't sit on top of a pin of another set: a layer's pins give way to the
+// Tribe picks drawn over them, as a map hides the labels that would collide. (They stay in the
+// sheet's list.) `radius` is in screen px at this zoom.
+export function clearOf(groups, others, zoom, radius = 30) {
+  const taken = others.filter(ok).map((o) => world(o, zoom));
+  if (!taken.length) return groups;
+  return groups.filter((g) => {
+    const at = world(g, zoom);
+    return !taken.some((t) => Math.hypot(t.x - at.x, t.y - at.y) < radius);
+  });
+}
+
 // Clusters are worked out again only when the zoom crosses a half level.
 export const zoomBucket = (z) => Math.floor(z * 2) / 2;
 
