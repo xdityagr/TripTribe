@@ -16,7 +16,7 @@ import { GroupPin, IconPin, PhotoPin, StopPin, YouDot } from "./map/Pins";
 import { PlaceCard } from "./map/PlaceCard";
 import { FilterPills, SearchBar, SearchScreen } from "./map/SearchBar";
 import { MIN_NEARBY_ZOOM, boundsOf, boxAround, capBox, clearOf, cluster, inIndia, movedFar, zoomBucket } from "./map/geom.js";
-import { pickFor, useDevice, useGeoSearch, useMapSaved, useMapTrip, useNearby, usePicks } from "./map/hooks.js";
+import { askCompass, pickFor, useDevice, useGeoSearch, useHeading, useMapSaved, useMapTrip, useNearby, usePicks } from "./map/hooks.js";
 import { KINDS } from "./map/kinds.js";
 import { spotPhotoUrl } from "./map/photo-url.js";
 import { localMatches, mergeResults, spotFromCity, spotFromOsm, spotFromPlace, withDistance } from "./map/results.js";
@@ -47,6 +47,7 @@ const inBox = (s, [w, so, e, n], grow = 0) => {
 const savedSpot = (s) => ({ ...s, source: s.source === "osm" || !s.source ? "saved" : s.source });
 const pinPhoto = (s) => spotPhotoUrl(s, 160);
 const pop = (i) => Math.min(i * 35, 420);
+const PLACE_TILT = 30; // degrees: enough for the buildings to stand up, not so much the map tips over
 
 // The screen's size, where the layer chips end and the safe areas (a phone's notch and home bar),
 // measured from the page so the sheets' rests and the camera agree with the CSS.
@@ -95,6 +96,7 @@ export default function MapScreen() {
   const root = useRef(null);
   const lay = useLayout(root);
   const device = useDevice();
+  const heading = useHeading(!!device.pos);
   const nearby = useNearby();
   const mapSaved = useMapSaved();
   const save = useSpotSave(mapSaved);
@@ -162,11 +164,14 @@ export default function MapScreen() {
     const y = m.project([spot.lon, spot.lat]).y;
     if (y > lay.h - h - 28 || y < lay.chips + 8) m.easeTo({ center: [spot.lon, spot.lat], offset: centreShift(cameraPad({ screen: lay.h, top: lay.chips + 16, bottom: h, right: SIDE })), duration: 320 });
   };
-  const flyTo = (p, zoom, spot = null) => {
+  const flyTo = (p, zoom, spot = null, extra = {}) => {
     const m = mapRef.current;
     if (!m) return;
-    m.flyTo({ center: [p.lon, p.lat], zoom: zoom ?? m.getZoom(), offset: shift(spot), speed: 1.6, curve: 1.3 });
+    m.flyTo({ center: [p.lon, p.lat], zoom: zoom ?? m.getZoom(), offset: shift(spot), speed: 1.6, curve: 1.3, ...extra });
   };
+  // Opening a place tilts Google's vector map (a Map ID) so the buildings round it stand up;
+  // closing it levels the map again. The flat maps never tilt.
+  const tiltFor = (m) => (m?.canTilt?.() ? { pitch: PLACE_TILT } : {});
   const fitTo = (points, maxZoom = 15.5) => {
     const m = mapRef.current;
     const b = boundsOf(points);
@@ -200,6 +205,7 @@ export default function MapScreen() {
   const beforeStart = () => (["home", "default"].includes(start.source) ? deviceRead.current.promise : null);
 
   const onLocate = async () => {
+    askCompass(); // iOS shares the compass only when asked from a tap
     const r = await device.locate();
     if (r.pos) {
       if (!inIndia(r.pos)) return notify("You seem to be outside India. The map covers India.");
@@ -284,9 +290,13 @@ export default function MapScreen() {
     if (fail) return setView(viewAround(spot));
     const m = mapRef.current;
     if (!m) return;
-    if (fly) flyTo(spot, zoom, spot);
-    else m.easeTo({ center: [spot.lon, spot.lat], offset: shift(spot), duration: 450 });
+    if (fly) flyTo(spot, zoom, spot, tiltFor(m));
+    else m.easeTo({ center: [spot.lon, spot.lat], offset: shift(spot), duration: 450, ...tiltFor(m) });
   };
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!selected && m?.canTilt?.() && m.getPitch() > 0) m.easeTo({ pitch: 0, duration: 500 });
+  }, [selected]);
   const pickResult = (spot) => select(spot, { fly: true, zoom: spot.source === "city" ? 12 : Math.max(16, mapRef.current?.getZoom() || 0) });
   const zoomInto = (c) => {
     const m = mapRef.current;
@@ -518,7 +528,7 @@ export default function MapScreen() {
           {tripMode && stops.map((s, i) => (
             <StopPin key={s.id} stop={s} url={pinPhoto(s.spot)} on={selId === s.spot.id} next={i === nextIdx} onPress={() => select(s.spot)} />
           ))}
-          {device.pos && <YouDot pos={device.pos} />}
+          {device.pos && <YouDot pos={device.pos} heading={heading} />}
           {selected && !stopIds.has(selId) && pinFor(selected, 0, { on: true })}
         </MapCanvas>
       )}

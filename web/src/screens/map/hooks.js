@@ -5,6 +5,7 @@ import { api } from "../../app/api.js";
 import { idPath } from "../../app/ids.js";
 import { fallsBack, getJson, placesConfig, postJson } from "./fetch.js";
 import { boxParam } from "./geom.js";
+import { headingFrom } from "./heading.js";
 import { readSaved, toggleSaved, writeSaved } from "./links.js";
 import { nearbyCircle, pickKey, picksToAsk, recordPicks, spotsFromGoogle, withPick } from "./results.js";
 
@@ -40,6 +41,18 @@ export function useDevice() {
     );
   }), []);
 
+  // Once we know where you are, the dot follows you (gently: no high accuracy, answers up to 10 s old).
+  const here = status === "here";
+  useEffect(() => {
+    if (!here || !supported() || !navigator.geolocation.watchPosition) return undefined;
+    const id = navigator.geolocation.watchPosition(
+      (p) => live.current && setPos({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy }),
+      () => {},
+      { maximumAge: 10 * 1000, timeout: 20 * 1000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [here]);
+
   useEffect(() => {
     if (!supported()) return;
     if (!navigator.permissions?.query) return setStatus("idle");
@@ -49,6 +62,38 @@ export function useDevice() {
   }, [read]);
 
   return { pos, status, locate: () => read(false) };
+}
+
+// iOS asks before it shares the compass, and only from a tap: call this first thing in the tap.
+export function askCompass() {
+  const ask = globalThis.DeviceOrientationEvent?.requestPermission;
+  if (typeof ask === "function") ask.call(globalThis.DeviceOrientationEvent).catch(() => {});
+}
+
+// Which way the phone faces (degrees from north), or null: while `on`, from the compass, at most
+// ten times a second and only for a turn of 3 degrees or more.
+export function useHeading(on) {
+  const [heading, setHeading] = useState(null);
+  useEffect(() => {
+    const win = globalThis.window;
+    if (!on || !win) return undefined;
+    const type = "ondeviceorientationabsolute" in win ? "deviceorientationabsolute" : "deviceorientation";
+    let last = 0, shown = null;
+    const onTurn = (e) => {
+      const now = Date.now();
+      if (now - last < 100) return;
+      const h = headingFrom(e, win.screen?.orientation?.angle ?? win.orientation ?? 0);
+      if (h === null) return;
+      const moved = shown === null ? 360 : Math.abs(((h - shown + 540) % 360) - 180);
+      if (moved < 3) return;
+      last = now;
+      shown = h;
+      setHeading(h);
+    };
+    win.addEventListener(type, onTurn);
+    return () => win.removeEventListener(type, onTurn);
+  }, [on]);
+  return heading;
 }
 
 // Asks Google Places (backend/places.py) when the server has it on; when it's off, busy or

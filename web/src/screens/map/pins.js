@@ -20,3 +20,7 @@ export function groupLook(members) {
 
 // The badge on a group: "12", and "99+" past that.
 export const countLabel = (n) => (n > 99 ? "99+" : String(Math.max(0, n | 0)));
+
+// A green "open now" dot: on cafés and food places Google says are open right now, nowhere else.
+const OPEN_KINDS = new Set(["cafes", "food"]);
+export const opensNow = (spot) => !!spot && OPEN_KINDS.has(spot.kind) && spot.openNow === true;

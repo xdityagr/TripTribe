@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countLabel, groupLook } from "./pins.js";
+import { countLabel, groupLook, opensNow } from "./pins.js";
 
 const cafe = (id) => ({ id, kind: "cafes", icon: "cup", color: "#8b5e3c" });
 const food = (id) => ({ id, kind: "food", icon: "bowl", color: "#d97706" });
@@ -31,4 +31,13 @@ test("the count badge", () => {
   assert.equal(countLabel(2), "2");
   assert.equal(countLabel(99), "99");
   assert.equal(countLabel(140), "99+");
+});
+
+test("open now: a green dot on cafés and food places open right now, and on nothing else", () => {
+  assert.equal(opensNow({ kind: "cafes", openNow: true }), true);
+  assert.equal(opensNow({ kind: "food", openNow: true }), true);
+  assert.equal(opensNow({ kind: "food", openNow: false }), false);
+  assert.equal(opensNow({ kind: "food", openNow: null }), false);
+  assert.equal(opensNow({ kind: "sights", openNow: true }), false);
+  assert.equal(opensNow(null), false);
 });

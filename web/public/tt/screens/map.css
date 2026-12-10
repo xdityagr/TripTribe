@@ -727,15 +727,15 @@ body:has(.tt-map) {
 }
 @keyframes tt-pin-in {
   0% {
-    transform: scale(0.3);
+    transform: translateY(-16px) scale(0.55);
     opacity: 0;
   }
-  60% {
-    transform: scale(1.08);
+  55% {
+    transform: translateY(2px) scale(1.05);
     opacity: 1;
   }
   100% {
-    transform: scale(1);
+    transform: none;
   }
 }
 .tt-pin::after {
@@ -810,7 +810,7 @@ body:has(.tt-map) {
 }
 .tt-pin.is-photo.is-on .tt-pin-ph {
   --ring: var(--tt-ink);
-  transform: scale(1.14);
+  transform: translateY(-4px) scale(1.14); /* lifted */
   box-shadow: 0 0 0 3px var(--tt-ink), 0 0 0 6px var(--tt-pin-ring), 0 12px 24px -8px rgba(var(--tt-shadow-rgb), 0.6);
 }
 .tt-pin.is-photo.is-on .tt-pin-badge {
@@ -984,7 +984,7 @@ body:has(.tt-map) {
   box-shadow: 0 0 0 3px var(--tt-coral), 0 0 0 8px rgba(255, 106, 61, 0.28), 0 8px 18px -6px rgba(226, 85, 42, 0.6);
 }
 .tt-pin.is-stop.has-photo.is-on .tt-pin-ph {
-  transform: scale(1.14);
+  transform: translateY(-4px) scale(1.14);
   box-shadow: 0 0 0 3px var(--tt-coral), 0 0 0 6px var(--tt-pin-ring), 0 12px 24px -8px rgba(226, 85, 42, 0.7);
 }
 .tt-pin.is-stop.has-photo.is-on .tt-pin-stopn {
@@ -1006,6 +1006,23 @@ body:has(.tt-map) {
   box-shadow: 0 0 0 2px #c5c9d1;
 }
 
+/* open now: a small green dot, top left (badges and marks sit on the right) */
+.tt-pin-open {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1fae5b;
+  box-shadow: 0 0 0 2.5px var(--tt-pin-ring);
+  pointer-events: none;
+}
+.tt-pin.is-photo .tt-pin-open {
+  left: 1px;
+  top: 1px;
+}
+
 /* you: a blue dot that breathes */
 .tt-you {
   position: relative;
@@ -1020,6 +1037,18 @@ body:has(.tt-map) {
   border-radius: 50%;
   background: #1a73e8;
   box-shadow: 0 0 0 3.5px #fff, 0 3px 10px rgba(var(--tt-shadow-rgb), 0.4);
+}
+.tt-you-cone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  background: conic-gradient(from -32deg, rgba(26, 115, 232, 0.42), rgba(26, 115, 232, 0.42) 64deg, transparent 64deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 68%);
+  mask: radial-gradient(circle, #000 12%, transparent 68%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .tt-you-halo {
   position: absolute;
@@ -2694,6 +2723,7 @@ body:has(.tt-map.has-search) .tt-toast {
   .tt-pin-ph,
   .tt-pin-disc,
   .tt-pin-badge,
+  .tt-you-cone,
   .tt-map-compass svg,
   .tt-map-chip,
   .tt-map-chip-disc,

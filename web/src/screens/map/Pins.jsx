@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { TTIcon } from "../../kit/icons";
 import { ratingText } from "./card.js";
 import { kindVars, typeLook } from "./kinds.js";
 import { Pin } from "./MapCanvas";
-import { countLabel, groupLook } from "./pins.js";
+import { turnTo } from "./heading.js";
+import { countLabel, groupLook, opensNow } from "./pins.js";
 
 // The map's pins. The best places in view are round photos of the place itself (a coral ring
 // and sparkle for Tribe picks, a white ring and the type's glyph otherwise), with their name
@@ -14,8 +15,11 @@ import { countLabel, groupLook } from "./pins.js";
 const what = (spot, pick) => {
   if (pick) return `${spot.gem ? "hidden gem, " : ""}Tribe pick`;
   const r = ratingText(spot.rating);
-  return [spot.type || spot.label || "place", r ? `rated ${r}` : null].filter(Boolean).join(", ");
+  return [spot.type || spot.label || "place", r ? `rated ${r}` : null, opensNow(spot) ? "open now" : null].filter(Boolean).join(", ");
 };
+
+// A small green dot: open right now (cafés and food).
+const OpenDot = ({ spot }) => (opensNow(spot) ? <span className="tt-pin-open" aria-hidden="true" /> : null);
 
 function Name({ children }) {
   return <span className="tt-pin-name">{children}</span>;
@@ -37,6 +41,7 @@ export function PhotoPin({ spot, url, pick = false, on = false, saved = false, d
         <span className="tt-pin-badge" aria-hidden="true">
           <TTIcon name={pick ? "spark" : look.icon} size={13} />
         </span>
+        <OpenDot spot={spot} />
         <Name>{spot.name}</Name>
       </button>
     </Pin>
@@ -64,6 +69,7 @@ export function IconPin({ spot, pick = false, on = false, saved = false, named =
             <TTIcon name="heartf" size={9} />
           </span>
         )}
+        <OpenDot spot={spot} />
         {(on || named) && <Name>{spot.name}</Name>}
       </button>
     </Pin>
@@ -136,11 +142,16 @@ export function StopPin({ stop, url, on, next, onPress }) {
   );
 }
 
-// You: a blue dot that breathes.
-export function YouDot({ pos }) {
+// You: a blue dot that breathes, with a soft cone the way the phone faces (heading, degrees from
+// north) when the phone has a compass. The map never turns, so the cone turns by the heading alone,
+// the short way round.
+export function YouDot({ pos, heading = null }) {
+  const turn = useRef(null);
+  if (Number.isFinite(heading)) turn.current = turnTo(turn.current, heading);
   return (
     <Pin lat={pos.lat} lon={pos.lon} z={25}>
       <span className="tt-you" role="img" aria-label="You are here">
+        {Number.isFinite(heading) && <span className="tt-you-cone" style={{ transform: `rotate(${turn.current}deg)` }} />}
         <span className="tt-you-halo" />
         <span className="tt-you-dot" />
       </span>
