@@ -170,7 +170,7 @@ export function MoreSheet({ open, onClose, trip, go }) {
 
 // While the trip loads: the city photo if Home already knows it, and soft placeholders.
 export function TripSkeleton({ city, tab }) {
-  const src = city ? `/${city.toLowerCase()}.webp` : null;
+  const src = city ? cityPhoto(city).src : null;
   return (
     <div className="tt-trip" aria-busy="true" aria-label="Opening your trip">
       {tab === "today" ? (

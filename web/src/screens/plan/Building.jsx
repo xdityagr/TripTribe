@@ -86,7 +86,7 @@ export function Building({ draft, onDone, onFix }) {
 
   return (
     <div className="tt-plan-build">
-      <PhotoMelt src={cityPhoto(draft.city).src} position="center 45%">
+      <PhotoMelt src={cityPhoto(draft.city).src} position={cityPhoto(draft.city).position}>
         <div className="tt-plan-bh">
           <small className="tt-num">{line.filter(Boolean).join(" · ")}</small>
           <h1>
